@@ -84,7 +84,7 @@ const briefing=handle(async(req,res)=>{
   const date=req.query.date||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kuala_Lumpur',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const parsed=new Date(`${date}T00:00:00Z`);
   if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(parsed.valueOf())||parsed.toISOString().slice(0,10)!==date)throw Object.assign(new Error('Tarikh ringkasan tidak sah'),{status:400});
-  const reports=await pool.query(`select l.id_laporan,l.tajuk_laporan,l.tarikh_laporan::text,l.status_laporan,p.nama_pos,n.ringkasan_automatik,n.tahap_risiko,n.metadata->'review'->>'status' as review_status,
+  const reports=await pool.query(`select l.id_laporan,l.tajuk_laporan,l.tarikh_laporan::text,l.status_laporan,p.nama_pos,n.ringkasan_automatik,n.tahap_risiko,
     (select count(*)::int from tbl_tindakan_susulan a where a.id_laporan=l.id_laporan and a.status_tindakan<>'Selesai') as open_actions
     from tbl_laporan_harian l left join tbl_pos_kawalan p using(id_pos)
     left join lateral(select * from tbl_hasil_nlp where id_laporan=l.id_laporan order by tarikh_analisis desc,id_nlp desc limit 1)n on true
@@ -92,9 +92,9 @@ const briefing=handle(async(req,res)=>{
   res.set('Cache-Control','no-store').json({date,timezone:'Asia/Kuala_Lumpur',method:'extractive_records',items:reports.rows,limit:50,notice:'Ringkasan rekod tersimpan; semak laporan asal. Tiada kesimpulan keselamatan atau pengesahan lokasi fizikal.'});
 });
 const status=handle(async(_req,res)=>{
-  const cfg=require('../ml/geminiReviewer').configuration();const ready=await schemaReady(pool);
+  const ready=await schemaReady(pool);
   const counts=ready?(await pool.query('select status,count(*)::int as count from tbl_job_nlp group by status')).rows:[];
   const model=await require('../services/automaticLearning').activeModel(pool,require('../ml/nlpService').loadModel());
-  res.set('Cache-Control','no-store').json({ready,provider:cfg.provider,model:cfg.model,configured:cfg.configured,enabled:cfg.enabled,promptVersion:cfg.promptVersion,localModel:{type:model?.modelType||null,version:model?.version||null},queue:counts});
+  res.set('Cache-Control','no-store').json({ready,localModel:{type:model?.modelType||null,version:model?.version||null},queue:counts});
 });
 module.exports={assist,analysis,reanalyse,feedback,similar,search,briefing,status,rank,ownedReport,draftBudget,analysisBudget,similarityBudget};

@@ -10,10 +10,6 @@ The pipeline distinguishes reported, suspected, negated, drill and unclear event
 
 `npm run train:nlp` replaces the local count model using synthetic training samples. The runtime reloads changed model files. Confidence denotes an uncalibrated relative model score or keyword coverage; it is not an incident probability. Independent labelled operational evaluation is still required.
 
-## Persistence and optional external review
+## Persistence
 
-Reports are committed with a durable local-analysis job. The local worker persists classification, evidence and deduplicated conservative notifications in one transaction. A separate worker claims pending review metadata on that saved analysis and invokes optional Gemini review. Provider latency never holds up the local queue or initial alerts.
-
-Review leases expire after three minutes and are reclaimed at most three times. A crashed process leaves recoverable pending/processing metadata. Provider errors produce an unavailable review without undoing local results. The review worker checks the narrative/post/clarification hash again before attaching results, and cannot change risk scores, report decisions or mappings. Existing completed historical analyses are not automatically reanalysed or reviewed.
-
-Enable external review explicitly using deployment configuration and a server-side API key. Tests mock provider responses; they do not establish live provider accuracy.
+Reports are committed with a durable local-analysis job. The local worker persists classification, evidence and deduplicated conservative notifications in one transaction. Before saving, it checks the narrative/post/clarification hash again. All analysis runs locally; no report text is sent to an external service.

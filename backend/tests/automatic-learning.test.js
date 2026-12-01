@@ -1,6 +1,5 @@
 process.env.NLP_WORKER_ENABLED='false';
 process.env.NLP_AUTO_TRAIN_ENABLED='false';
-process.env.NLP_AI_REVIEW_ENABLED='false';
 process.env.PORT='0';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');

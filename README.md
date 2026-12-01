@@ -55,7 +55,6 @@ More screenshots: [`docs/psm/evidence/`](docs/psm/evidence/) (17 screens), [`doc
 - Mobile-friendly daily reports with checklist and evidence attachments; chief review (approve/reject with comment); follow-up actions.
 - **Local NLP**: trained Multinomial Naive Bayes model plus context-aware rules and database-configured keywords. Produces category, risk score (0-100), risk level and a short summary, stored in `tbl_hasil_nlp`; High/Critical risk notifies the Ketua Pengawal.
 - Reports can contain reported, suspected, negated, drill or unclear events, with optional clarification questions stored separately from the original narrative.
-- Optional Gemini review runs in an independent recoverable queue; it cannot suppress alerts or make official decisions.
 - Automatic retraining only after the chief explicitly confirms a category (batches of 20 eligible new families, demo data excluded, candidate activated only after regression checks). See [automatic learning](docs/testing/AUTOMATIC_LEARNING.md).
 - 3D command centre: eight building identities using six exterior models and 15 official security posts, with building-scoped operational records. See [building integration](docs/testing/BUILDING_LIBRARY_INTEGRATION.md).
 - Not included: CCTV, IoT sensor or door access control integration. Scheduling and forecasts are not predicted by the model.
@@ -67,7 +66,7 @@ More screenshots: [`docs/psm/evidence/`](docs/psm/evidence/) (17 screens), [`doc
 | Frontend | React, Vite, Tailwind CSS, React Router, Axios, Recharts |
 | Backend | Node.js, Express.js, JWT, bcrypt |
 | Database | PostgreSQL relational schema |
-| NLP | Local multinomial Naive Bayes count model + rules (`backend/ml/`), optional Gemini review |
+| NLP | Local multinomial Naive Bayes count model + rules (`backend/ml/`) |
 | 3D | Blender-authored GLB exterior models ([catalogue](artifacts/README.md)) |
 
 ## Quick start
@@ -159,7 +158,7 @@ When a guard submits a report, the backend: cleans the text, lowercases it, remo
 
 Risk levels: Low 0-30, Medium 31-60, High 61-80, Critical 81-100.
 
-Confidence is an uncalibrated relative model score or keyword coverage, not a probability of a real incident. Unsupported classifications remain Unknown. Local analysis and conservative risk alerts are committed first; optional external review comes after.
+Confidence is an uncalibrated relative model score or keyword coverage, not a probability of a real incident. Unsupported classifications remain Unknown.
 
 Training data (synthetic, disclosed): `backend/ml/data/nlp-training-samples.json`.
 

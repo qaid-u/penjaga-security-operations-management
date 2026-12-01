@@ -2,7 +2,6 @@
 // East of UTC, pg's default Date parsing serialises it as the previous day.
 process.env.TZ='Asia/Kuala_Lumpur'; // CI runs in UTC, where the shift never appears
 process.env.NLP_WORKER_ENABLED='false';
-process.env.NLP_AI_REVIEW_ENABLED='false';
 process.env.NLP_AUTO_TRAIN_ENABLED='false';
 process.env.PORT='0';
 const {test}=require('node:test');

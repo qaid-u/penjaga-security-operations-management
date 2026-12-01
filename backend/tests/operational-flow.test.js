@@ -1,6 +1,5 @@
 // Real authentication + HTTP + automatic worker, confined to a disposable PostgreSQL schema.
 process.env.NLP_WORKER_ENABLED='true';
-process.env.NLP_AI_REVIEW_ENABLED='false';
 process.env.PORT='0';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');

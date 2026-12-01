@@ -83,14 +83,14 @@ test('password form submits current and new password and clears on success',asyn
   await expect(page.getByLabel('Kata laluan semasa',{exact:true})).toHaveValue('');
 });
 
-test('completed classification is shown without exposing the optional AI reviewer',async({page})=>{
+test('completed classification is shown on the review page',async({page})=>{
   let polls=0;
   const report={id_laporan:66,tajuk_laporan:'Local result available',kandungan_laporan:'Routine patrol',status_laporan:'Dihantar',nama_pos:'Post A',tarikh_laporan:'2026-10-29'};
-  const analysis={id_nlp:7,id_laporan:66,kategori_dikesan:'Rondaan Biasa',tahap_risiko:'Low',skor_risiko:10,metadata:{review:{status:'pending'}}};
+  const analysis={id_nlp:7,id_laporan:66,kategori_dikesan:'Rondaan Biasa',tahap_risiko:'Low',skor_risiko:10,metadata:{}};
   await session(page,'Ketua Pengawal',async(route,url)=>{
     if(url.pathname==='/api/reports/66'){await route.fulfill({json:{report,analysis,analysisJob:{status:'completed'},checklist:[],reviews:[],actions:[]}});return true;}
     if(url.pathname==='/api/reports/66/analysis'){
-      polls++;await route.fulfill({json:{analysis:{...analysis,metadata:{review:{status:polls<2?'processing':'consistent'}}},job:{status:'completed'}}});return true;
+      polls++;await route.fulfill({json:{analysis,job:{status:'completed'}}});return true;
     }
     if(url.pathname==='/api/reports'){await route.fulfill({json:{data:[report],meta:{totalPages:1}}});return true;}
     return false;
@@ -98,6 +98,5 @@ test('completed classification is shown without exposing the optional AI reviewe
   await page.goto('/semakan?report=66');
   await expect(page.getByRole('region',{name:'Klasifikasi automatik'})).toBeVisible();
   await expect(page.getByRole('region',{name:'Klasifikasi automatik'}).getByText('Rondaan Biasa',{exact:true})).toBeVisible();
-  await expect(page.getByText('Semakan AI sedang diproses',{exact:true})).toHaveCount(0);
   expect(polls).toBeGreaterThanOrEqual(1);
 });
