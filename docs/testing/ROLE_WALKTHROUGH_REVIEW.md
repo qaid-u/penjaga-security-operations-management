@@ -102,3 +102,33 @@ The frontend talks to an API on port 3000 that was started at 6:15 PM, before th
 - Uploading real evidence files
 - Report rejection
 - The admin "minta kemas kini" request loop
+
+## Status after fixes (branch `role-review-fixes`)
+
+Verified with `npm run check`, `npm run test:backend` (161 of 161 pass) and the phase8 browser specs on Edge. The week creation, the review queue order, the off-duty badge and the guard form defaults were also checked by hand in the browser.
+
+| Problem | Status |
+| --- | --- |
+| Chief cannot create the current week | Fixed. `POST /mingguan` and a "Cipta minggu baharu" control. A Monday-only, overlap-checked draft week is created. |
+| Schedule notification opens an empty page | Fixed. Guards also see their shifts from the last 14 days under "Tugasan lepas". |
+| Shift defaults to "Pagi" | Fixed. It follows the time field and today's assignment. "Office Hour" was added to the list. |
+| Guard can report with no shift | Report still accepted. The chief now sees a "Tiada tugasan direkod" badge and a warning in the detail. It does not check which shift the guard was on. |
+| Step 5 has no summary, label touches button | Fixed. |
+| Checklist buttons have no context | Fixed. Each has an `aria-label` and `aria-pressed`. |
+| English file picker | Fixed. "Pilih fail" and "N fail dipilih". |
+| Training checkbox wording, weak confirmation feedback | Fixed. |
+| Review queue not sorted by risk | Fixed for the "Menunggu" tab. |
+| Sticky modal header hides rows | Fixed. The body scrolls below the header. |
+| Role change saves with no confirmation | Fixed. A confirmation dialog names the user and both roles. |
+| User list breaks at 1024px | Fixed in code, not re-checked in a browser at that width. |
+| Chief not told when an action is created | Fixed. |
+| Action form: priority, start date, officer | Fixed. Priority follows the report, the start date is today, and chief names are suggested. |
+| Audit dates in US format, module "Operasi" | Fixed in the display only. Login and logout rows show "Akaun". Stored rows and the CSV are unchanged. |
+| Risk badge on schedule notifications | Fixed. |
+| Dashboard hides the backlog | Fixed. "Tindakan sekarang" now comes first. |
+
+Not fixed:
+- **3D view framing.** The camera deliberately aims at 22% of the model height (`overviewPose` in `modelGeometry.js`). Changing it needs a look at the real model bounds.
+- **Action status.** The chief still cannot change an action's status. This is a business rule, not a bug.
+- **Confirmed category.** `id_kategori_insiden` on the report is still empty after the chief confirms. This needs a decision.
+- **Old API process.** It was restarted for this check. Do the same before any demo.

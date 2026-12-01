@@ -51,12 +51,13 @@ export function ReportClassificationValidation({ detail, categories, trainingEna
       {trainingEnabled && <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" className="mt-1" checked={allowTraining} disabled={mutation.isPending}
           onChange={event => { setAllowTraining(event.target.checked); mutation.reset(); }} />
-        Pertimbangkan kategori ini untuk latihan selepas saya meluluskan laporan (pilihan).
+        <span>Benarkan kategori ini digunakan untuk melatih model selepas laporan diluluskan (pilihan).
+          <small className="block text-secondary-token">Jika tidak ditanda, pengesahan ini tidak digunakan untuk latihan model.</small></span>
       </label>}
       {mutation.isError && <AlertMessage>{mutation.error.response?.data?.message || 'Kategori gagal disahkan. Cuba lagi.'}</AlertMessage>}
-      {mutation.isSuccess && <p className="workspace-note" role="status">Pengesahan kategori disimpan.</p>}
+      {saved?.category && unchanged && <div role="status"><AlertMessage type="success">✓ Kategori disahkan: <strong>{saved.category}</strong>. Anda masih boleh menukarnya dan mengesahkan semula.</AlertMessage></div>}
       <Button type="submit" disabled={mutation.isPending || unchanged || !hasCategory(category)}>
-        {mutation.isPending ? 'Menyimpan…' : 'Sahkan kategori'}
+        {mutation.isPending ? 'Menyimpan…' : saved?.category && unchanged ? '✓ Disahkan' : 'Sahkan kategori'}
       </Button>
     </form>
   );

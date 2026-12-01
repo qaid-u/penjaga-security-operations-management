@@ -57,9 +57,9 @@ export function Button({ children, variant = 'primary', ...props }) {
   return <button {...props} className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-60 ${variants[variant]} ${props.className || ''}`}>{children}</button>;
 }
 
-export function ChecklistChoice({ active, children, onClick }) {
+export function ChecklistChoice({ active, children, onClick, ...props }) {
   return (
-    <button type="button" onClick={onClick} className={`min-h-10 rounded-lg border px-3 py-2 text-sm font-medium ${active ? 'app-button-primary' : 'app-button-ghost'}`}>
+    <button type="button" aria-pressed={Boolean(active)} onClick={onClick} {...props} className={`min-h-10 rounded-lg border px-3 py-2 text-sm font-medium ${active ? 'app-button-primary' : 'app-button-ghost'}`}>
       {active ? '✓ ' : ''}{children}
     </button>
   );

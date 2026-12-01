@@ -87,7 +87,7 @@ test('workflow regressions use disposable schema and real authenticated APIs',as
     await t.test('overnight assignment remains visible and checkout enforces owner and prior check-in',async()=>{
       const schedule=await request('/jadual/my-schedule');assert.equal(schedule.status,200);
       const night=schedule.data.find(r=>r.id_jadual===1);assert.equal(night.can_check_out,true);
-      assert.ok(!schedule.data.some(r=>r.id_jadual===2));
+      const past=schedule.data.find(r=>r.id_jadual===2);assert.equal(past.upcoming,false);assert.equal(past.can_check_in||past.can_check_out,false);
       assert.equal((await request('/jadual/assignments/1/check-out',4,'POST')).status,404);
       assert.equal((await request('/jadual/assignments/3/check-in',3,'POST')).status,404);
       assert.equal((await request('/jadual/assignments/1/check-out',3,'POST')).status,200);

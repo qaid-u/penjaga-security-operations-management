@@ -140,6 +140,14 @@ export const shiftTimes = {
   'Office Hour': { start: '07:00', end: '17:00', label: '07:00-17:00' },
 };
 
+// Shift windows overlap and Malam crosses midnight; the later-starting shift wins.
+export function shiftForTime(time) {
+  const minutes = (value) => { const [h, m] = value.split(':').map(Number); return h * 60 + m; };
+  const now = minutes(time || '00:00');
+  if (now >= minutes(shiftTimes.Malam.start) || now < minutes(shiftTimes.Malam.end)) return 'Malam';
+  return now >= minutes(shiftTimes.Petang.start) ? 'Petang' : 'Pagi';
+}
+
 export function shiftTimeLabel(shift) {
   return shiftTimes[shift]?.label || 'Masa belum ditetapkan';
 }

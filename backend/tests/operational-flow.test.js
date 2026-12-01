@@ -70,6 +70,7 @@ test('a submitted report is automatically classified, reviewed and resolved thro
     assert.equal((await request('/actions',tokens.flow_chief,'POST',{id_laporan:reportId,pegawai_bertanggungjawab:'Synthetic officer',tindakan_diambil:'Synthetic follow-up'})).status,403);
     const action=await request('/actions',tokens.flow_admin,'POST',{id_laporan:reportId,pegawai_bertanggungjawab:'Synthetic officer',tindakan_diambil:'Inspect and repair synthetic equipment',tahap_keutamaan:'Critical'});
     assert.equal(action.status,201);const actionId=action.data.id_tindakan;
+    assert.equal((await pool.query("select count(*)::int n from tbl_notifikasi where id_tindakan=$1 and id_pengguna=2 and jenis_notifikasi='Tindakan Susulan' and tahap_keutamaan='Critical'",[actionId])).rows[0].n,1,'Chief is notified when admin creates the action');
     assert.equal((await request('/actions',tokens.flow_admin,'POST',{id_laporan:reportId,pegawai_bertanggungjawab:'Duplicate',tindakan_diambil:'Duplicate'})).status,409);
     assert.equal((await request(`/actions/${actionId}`,tokens.flow_admin,'PATCH',{status_tindakan:'Dalam Tindakan'})).status,200);
     assert.equal((await request(`/actions/${actionId}/progress`,tokens.flow_chief,'POST',{catatan_progress:'Synthetic inspection completed; repair verified.'})).status,201);
