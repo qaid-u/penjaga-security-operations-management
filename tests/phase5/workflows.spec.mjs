@@ -2,6 +2,9 @@ import {test,expect}from'@playwright/test';
 async function login(page,user='demo_admin'){
   await page.goto('/login');await page.getByLabel('Nama pengguna').fill(user);await page.getByLabel('Kata laluan',{exact:true}).fill(process.env.PHASE5_DEMO_PASSWORD || 'Demo-Penjaga-2026!');await page.getByRole('button',{name:'Log Masuk',exact:true}).click();await expect(page).toHaveURL(user.includes('guard')?/pengawal$/:/dashboard$/);
 }
+async function openMyReports(page){
+  await page.getByRole('link',{name:'Laporan harian',exact:true}).click();await page.getByRole('button',{name:'Laporan saya',exact:true}).click();
+}
 test('R01 genuine login, database-connected mapped hotspot, history, module and return',async({page})=>{
   const errors=[];page.on('pageerror',(e)=>errors.push(e.message));
   await page.emulateMedia({reducedMotion:'reduce'});await login(page);
@@ -11,7 +14,7 @@ test('R01 genuine login, database-connected mapped hotspot, history, module and 
   await expect(page.getByRole('heading',{name:'Pos Lobi Utama',exact:true})).toBeVisible();
   await expect(page.getByText('Demo guard_a',{exact:true})).toBeVisible();
   await expect(page.getByText(/23\/10\/(?:20)?26/).first()).toBeVisible();
-  await page.getByLabel('Paparan operasi').selectOption('incidents');await page.getByLabel('Tahap risiko').selectOption('High');
+  await page.getByLabel('Paparan operasi').selectOption('incidents');await page.getByText('Penapis lanjutan & julat pantas',{exact:true}).click();await page.getByLabel('Tahap risiko').selectOption('High');
   const history=page.getByRole('region',{name:'Sejarah laporan'});await history.getByRole('button',{name:/DEMO Laporan 1\s+High/}).click();
   await expect(page.getByLabel('Butiran laporan dipilih')).toContainText('Dalam Tindakan');
   await page.getByLabel('Butiran laporan dipilih').getByRole('link',{name:'Buka modul laporan'}).click();await expect(page).toHaveURL(/semakan$/);
@@ -20,13 +23,13 @@ test('R01 genuine login, database-connected mapped hotspot, history, module and 
 });
 test('R02 account switches never display the previous guard report cache',async({page})=>{
   const consoleErrors=[];page.on('console',(message)=>{if(message.type()==='error')consoleErrors.push(message.text());});
-  await login(page,'demo_guard_a');await page.getByRole('link',{name:'Hantar Laporan',exact:true}).click();
+  await login(page,'demo_guard_a');await openMyReports(page);
   await expect(page.getByText('DEMO Laporan 1',{exact:true})).toBeVisible();
   page.once('dialog',dialog=>dialog.accept());
   await page.getByRole('button',{name:'Logout',exact:true}).click();
   await page.getByLabel('Nama pengguna').fill('demo_guard_b');await page.getByLabel('Kata laluan',{exact:true}).fill(process.env.PHASE5_DEMO_PASSWORD || 'Demo-Penjaga-2026!');await page.getByRole('button',{name:'Log Masuk',exact:true}).click();await expect(page).toHaveURL(/pengawal$/);
   await page.route('**/api/reports?**',async(route)=>{await new Promise((resolve)=>setTimeout(resolve,700));await route.continue();});
-  await page.getByRole('link',{name:'Hantar Laporan',exact:true}).click();await expect(page.getByText('DEMO Laporan 1',{exact:true})).toHaveCount(0);
+  await openMyReports(page);await expect(page.getByText('DEMO Laporan 1',{exact:true})).toHaveCount(0);
   await expect(page.getByText('DEMO Laporan 2',{exact:true})).toBeVisible();await expect(page.getByText('DEMO Laporan 1',{exact:true})).toHaveCount(0);
   expect(consoleErrors.filter((m)=>/unique.*key|same key/.test(m))).toEqual([]);
 });
@@ -50,6 +53,8 @@ test('A02 chief mobile touch, keyboard and two-finger pinch use the real demo ba
     const x=box.x+box.width*.5,y=box.y+box.height*.3;
     await touch('touchStart',[p(x-25,y,1),p(x+25,y,2)]);await touch('touchMove',[p(x-55,y,1),p(x+55,y,2)]);await touch('touchEnd',[]);
     await touch('touchStart',[p(x,y,1)]);await touch('touchMove',[p(x+40,y+10,1)]);await touch('touchEnd',[]);
+    // Chromium drops the click of a tap sent straight after a synthetic drag.
+    await page.waitForTimeout(1500);
     await page.getByRole('button',{name:/01.*Pos Lobi Utama/}).tap();await expect(page.getByRole('button',{name:'Tutup maklumat lokasi'})).toBeVisible();await page.getByRole('button',{name:'Tutup maklumat lokasi'}).tap();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await expect(page.getByText('Pemetaan lokasi — Pentadbir Sistem',{exact:true})).toHaveCount(0);

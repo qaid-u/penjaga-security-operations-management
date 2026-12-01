@@ -17,7 +17,6 @@ const reportSelect = `
          nlp.kata_kunci_dikesan, nlp.ringkasan_automatik, nlp.tahap_keyakinan,
          nlp.id_nlp, nlp.metadata as nlp_metadata,
          coalesce(job.status,case when nlp.id_nlp is not null then 'completed' else 'not_requested' end) as analysis_status,
-         coalesce(nlp.metadata->'review'->>'status','unavailable') as nlp_review_status,
          case when job.id_job is not null then jsonb_build_object('id_job',job.id_job,'status',job.status,'attempts',job.attempts,'last_error',job.last_error) end as analysis_job,
          exists (select 1 from tbl_tindakan_susulan a where a.id_laporan = l.id_laporan) as ada_tindakan_susulan
   from tbl_laporan_harian l
@@ -47,7 +46,7 @@ const getReports = async (req, res) => {
       ? 'id_laporan, masa_laporan, tajuk_laporan, nama_penuh, nama_pos, syif, status_laporan, kategori_dikesan, tahap_risiko, kandungan_laporan'
       : `id_laporan, id_pengguna, id_pos, masa_laporan, tajuk_laporan, nama_penuh, nama_pos, syif, status_laporan,
          kategori_dikesan, tahap_risiko, lampiran_fail, ada_tindakan_susulan, perlu_tindakan_susulan, analysis_status,
-         nlp_review_status, jsonb_build_object('sourceChecks', jsonb_build_object('status', nlp_metadata#>>'{sourceChecks,status}')) as nlp_metadata`;
+         jsonb_build_object('sourceChecks', jsonb_build_object('status', nlp_metadata#>>'{sourceChecks,status}')) as nlp_metadata`;
     const result = await client.query(
       `${base} select ${columns}, to_char(tarikh_laporan, 'YYYY-MM-DD') as tarikh_laporan from report_rows${where}
        order by report_rows.tarikh_laporan desc, masa_laporan desc, id_laporan desc

@@ -46,7 +46,6 @@ For local use, `npm run dev:system` starts or reuses the frontend and API agains
 
 - **Local classification.** A Multinomial Naive Bayes model and contextual rules suggest a category and risk level. The rules consider wording such as negation and drills. Suggestions are visible to reviewers alongside the source report.
 - **Human validation and training.** A chief guard can accept or correct a category separately from report approval. Validation is kept in the report record. Training requires a separate opt-in and starts after at least 20 eligible new examples accumulate. Demo examples are excluded, and a candidate must pass regression checks before activation.
-- **Optional external review.** Gemini review requires explicit opt-in. Report text is handled as untrusted input, the request gives the model no tools, and the response must match a validated schema and cite text from the report. The chief guard retains authority over review decisions.
 
 See the [classification notes](testing/AUTOMATIC_CLASSIFICATION.md) and [automatic learning notes](testing/AUTOMATIC_LEARNING.md) for the training data, evaluation criteria, and activation process.
 

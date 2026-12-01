@@ -40,7 +40,7 @@ Test environment notes:
 
 ### Backend (`backend/`)
 - `server.js` wires helmet, CORS (`FRONTEND_URL`, comma-separated), `no-store` caching and IP rate limiting on `/api` and `/uploads`, then mounts `routes/*` → `controllers/*`. User and post CRUD, plus the authenticated `/uploads/:filename` evidence download, are defined inline in `server.js`. A download is served only when a DB row references the file and the caller's role or ownership allows it. The MIME type comes from file-signature sniffing, never from the filename.
-- `server.js` also starts two long-running background workers on the same process: the NLP job worker (`services/nlpJobs.js`) and the automatic retraining worker (`services/automaticLearning.js`). Environment flags control them: `NLP_WORKER_ENABLED`, `NLP_AI_REVIEW_ENABLED`, `NLP_AUTO_TRAIN_ENABLED`, `NLP_RETRAIN_MIN_LABELS`. Express must stay a long-running service, not serverless.
+- `server.js` also starts two long-running background workers on the same process: the NLP job worker (`services/nlpJobs.js`) and the automatic retraining worker (`services/automaticLearning.js`). Environment flags control them: `NLP_WORKER_ENABLED`, `NLP_AUTO_TRAIN_ENABLED`, `NLP_RETRAIN_MIN_LABELS`. Express must stay a long-running service, not serverless.
 - `middleware/auth.js`: `auth` verifies an HS256 JWT, then reloads the user from `tbl_pengguna` on every request and rejects inactive accounts. `requireRole(...)` enforces roles. Routes compare against `req.user.nama_peranan`. Guards are scoped to their own records inside the controllers, so enforce that on the backend for any new endpoint.
 - In production, `JWT_SECRET` must be at least 32 characters and must not look like a placeholder, and `FRONTEND_URL` must be set. The server exits at startup if either check fails.
 - Some routers are mounted twice under Malay and English paths (`/api/jadual` and `/api/schedules`, `/api/nlp` and `/api/nlp-training`).
@@ -55,8 +55,7 @@ Test environment notes:
 1. Submitting a report commits it together with a durable row in `tbl_job_nlp`, keyed by an input hash of narrative + post + clarification answers.
 2. The local worker runs `ml/nlpService.processNLP`. `textModel.js` validates and runs the Multinomial Naive Bayes count model. `reportAnalysis.js` combines it with the DB-configured keywords from `tbl_kategori_insiden` and with source-context rules for negation, drills and suspected or unclear events, producing per-event spans. `eventDialogue.js` and `clarificationInput.js` handle the optional clarification questions.
 3. A single transaction saves the result to `tbl_hasil_nlp` (rich `metadata` JSON), updates the report's `tahap_risiko`, and inserts a deduplicated High/Critical notification for chiefs.
-4. Optional Gemini review (`ml/geminiReviewer.js`) runs in a separate lease-based queue. It is advisory only: it cannot change risk scores or decisions, and it can never suppress the conservative alert. Before attaching its result, the worker re-checks the input hash.
-5. Risk bands: Low 0–30, Medium 31–60, High 61–80, Critical 81–100. Confidence is an uncalibrated score, so do not present it as a probability.
+4. Risk bands: Low 0–30, Medium 31–60, High 61–80, Critical 81–100. Confidence is an uncalibrated score, so do not present it as a probability.
 
 Automatic learning: a chief's explicit category confirmation (separate from report approval) is captured as a label. Once 20 or more eligible new label families exist, a candidate model is trained in a worker thread. It is activated only if it passes regression checks, and it is stored in PostgreSQL. The tracked `nlp-model.json` is the fallback baseline. Demo data and the model's own predictions are never used for training.
 
