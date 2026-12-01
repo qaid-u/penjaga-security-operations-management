@@ -497,7 +497,7 @@ Jadual 6.1: Pencapaian objektif projek
 5. **Prestasi pada peranti sebenar.** Ujian prestasi dijalankan menggunakan WebGL perisian. Sasaran 30 FPS bagi Pusat Kawalan 3D belum disahkan pada GPU fizikal dan telefon pintar.
 6. **Lokasi dan integrasi fizikal.** Kedudukan pos dalam model 3D ialah anggaran visual. Sistem tidak berintegrasi dengan CCTV, sensor IoT, kawalan akses pintu atau GPS, dan rekod kehadiran tidak membuktikan kedudukan fizikal pengawal. Daftar masuk dan keluar hanya dibenarkan pada tarikh tugasan, maka daftar keluar bagi syif malam semalam belum disokong. **[SEMAK]** sama ada batasan ini masih wujud.
 7. **Keselamatan.** Ujian penembusan luaran, imbasan perisian hasad dan latihan pemulihan sandaran belum dijalankan. Pengehad kadar permintaan disimpan dalam memori satu proses, dan token disimpan dalam *localStorage*.
-8. **Fungsi yang belum dibangunkan.** Eskalasi automatik bagi tindakan yang melepasi tempoh, eksport audit dalam format PDF, dan rekod alamat IP serta peranti dalam audit trail. Lajur bagi alamat IP dan peranti telah wujud dalam skema pangkalan data, tetapi belum diisi dengan nilai sebenar.
+8. **Fungsi yang belum dibangunkan.** Eskalasi automatik bagi tindakan yang melepasi tempoh dan eksport audit dalam format PDF.
 
 ## 6.5 Cadangan Penambahbaikan
 
@@ -508,7 +508,7 @@ Cadangan berikut disusun mengikut keutamaan.
 3. **UAT yang lebih luas.** Menjalankan UAT dengan bilangan pengawal dan penyelia yang lebih besar di premis sebenar, termasuk pengujian pada telefon pintar pengawal, dan menggunakan instrumen piawai seperti SUS sebagai pelengkap.
 4. **Model bahasa yang lebih maju.** Membandingkan model Naive Bayes dengan model berasaskan *embedding* atau model transformer kecil yang dijalankan secara tempatan, selepas data sebenar tersedia.
 5. **Eskalasi dan notifikasi.** Membangunkan eskalasi automatik bagi tindakan susulan yang melepasi tempoh, serta notifikasi melalui e-mel atau aplikasi pesanan.
-6. **Audit trail.** Merekod alamat IP dan peranti dalam audit trail, serta menyediakan eksport audit dalam format PDF.
+6. **Audit trail.** Menyediakan eksport audit dalam format PDF.
 7. **Keselamatan pengehosan.** Memindahkan pengehad kadar permintaan ke storan kongsi seperti Redis, menyimpan sesi dalam kuki *HttpOnly*, serta menjalankan ujian penembusan dan latihan pemulihan sandaran sebelum penggunaan operasi.
 8. **Pusat Kawalan 3D.** Mengesahkan koordinat pos di lapangan, menambah pelan aras dalaman, dan mengukur prestasi pada GPU dan telefon sebenar.
 9. **Integrasi peranti.** Meneroka integrasi dengan CCTV, GPS atau sistem kawalan akses bagi mengesahkan kehadiran dan laporan dengan data sensor.
