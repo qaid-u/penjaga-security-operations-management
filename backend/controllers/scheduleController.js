@@ -191,7 +191,7 @@ const getMySchedule = async (req, res) => {
        join tbl_jadual_mingguan w using(id_jadual_mingguan)
        ${latestAssignmentChange}
        left join tbl_kehadiran_tugas a on a.id_jadual = s.id_jadual
-       where s.id_pengguna = $1 and (s.tarikh_tugas >= ${todaySql} or ${eligibleSql('s')})
+       where s.id_pengguna = $1 and (s.tarikh_tugas >= ${todaySql} - 14 or ${eligibleSql('s')})
        order by s.tarikh_tugas, s.masa_mula`,
       [req.user.id_pengguna]
     );
@@ -288,6 +288,38 @@ const checkConflict = async (req, res) => {
     res.status(500).json({ message: 'Gagal menyemak konflik jadual' });
   } finally {
     client?.release();
+  }
+};
+
+const createWeek = async (req, res) => {
+  const start = req.body?.tarikh_mula;
+  if (!validDate(start) || new Date(`${start}T00:00:00Z`).getUTCDay() !== 1) {
+    return res.status(400).json({ message: 'Tarikh mula mesti hari Isnin yang sah.' });
+  }
+  const client = await pool.connect();
+  try {
+    await client.query('begin');
+    await client.query('select pg_advisory_xact_lock(7413, 1)');
+    const end = (await client.query('select ($1::date + 6)::text as end', [start])).rows[0].end;
+    const overlap = await client.query('select 1 from tbl_jadual_mingguan where tarikh_mula <= $2 and tarikh_tamat >= $1 limit 1', [start, end]);
+    if (overlap.rowCount) {
+      await client.query('rollback');
+      return res.status(409).json({ message: 'Minggu ini bertindih dengan jadual sedia ada.' });
+    }
+    const week = (await client.query(
+      `insert into tbl_jadual_mingguan(tarikh_mula, tarikh_tamat, dicipta_oleh) values($1,$2,$3)
+       returning *, tarikh_mula::text as tarikh_mula, tarikh_tamat::text as tarikh_tamat`,
+      [start, end, req.user.id_pengguna]
+    )).rows[0];
+    await logAudit(client, req.user.id_pengguna, 'CREATE_SCHEDULE_WEEK', `Jadual #${week.id_jadual_mingguan}`, `${start} hingga ${end}`);
+    await client.query('commit');
+    res.status(201).json(week);
+  } catch (error) {
+    await client.query('rollback');
+    console.error('Create schedule week error:', error.code || error.name);
+    res.status(500).json({ message: 'Gagal mencipta minggu jadual.' });
+  } finally {
+    client.release();
   }
 };
 
@@ -881,6 +913,7 @@ module.exports = require('../utils/asyncHandlers')({
   getPosReqs,
   addPosReq,
   checkConflict,
+  createWeek,
   copyWeek,
   saveAssignment,
   saveDailyAssignments,

@@ -111,6 +111,14 @@ const createAction = async (req, res) => {
         catatan_tindakan?.trim() || null,
       ]
     );
+    await client.query(
+      `insert into tbl_notifikasi(id_pengguna,id_laporan,id_tindakan,tajuk_notifikasi,mesej_notifikasi,jenis_notifikasi,tahap_keutamaan)
+       select u.id_pengguna,a.id_laporan,a.id_tindakan,'Tindakan susulan baharu','Tindakan susulan dicipta untuk laporan: '||l.tajuk_laporan,'Tindakan Susulan',a.tahap_keutamaan
+       from tbl_pengguna u join tbl_peranan r on r.id_peranan=u.id_peranan
+       cross join tbl_tindakan_susulan a join tbl_laporan_harian l on l.id_laporan=a.id_laporan
+       where a.id_tindakan=$1 and u.status_akaun='Aktif' and r.nama_peranan='Ketua Pengawal'`,
+      [result.rows[0].id_tindakan]
+    );
     await logAudit(client, req.user.id_pengguna, 'CREATE_ACTION', `Laporan #${id_laporan}`, 'Cipta tindakan susulan');
     await client.query('commit');
     res.status(201).json(result.rows[0]);

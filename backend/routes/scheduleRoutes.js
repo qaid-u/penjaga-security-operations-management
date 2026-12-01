@@ -7,6 +7,7 @@ const {
   getPosReqs,
   addPosReq,
   checkConflict,
+  createWeek,
   copyWeek,
   saveAssignment,
   saveDailyAssignments,
@@ -24,6 +25,7 @@ const router = express.Router();
 router.use(cleanupFailedUploads);
 
 router.get('/mingguan', auth, requireRole(roles.admin, roles.chief), getWeeks);
+router.post('/mingguan', auth, requireRole(roles.admin, roles.chief), createWeek);
 router.get('/mingguan/:id', auth, requireRole(roles.admin, roles.chief), getWeek);
 router.get('/mingguan/:id/coverage-summary', auth, requireRole(roles.admin, roles.chief), getCoverage);
 router.get('/mingguan/:id/copy-next', auth, requireRole(roles.admin, roles.chief), copyWeek);

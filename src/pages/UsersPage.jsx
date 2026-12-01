@@ -10,6 +10,8 @@ export function UsersPage({ auth }) {
   const [form, setForm] = useState({});
   const [error, setError] = useState('');
   const [confirmUser, setConfirmUser] = useState(null);
+  const [roleChange, setRoleChange] = useState(null);
+  const roleName = (id) => meta.roles.find((r) => r.id_peranan === Number(id))?.nama_peranan || '-';
   
   const load = useCallback(() => Promise.all([api.get('/meta'), api.get('/users')]).then(([m, u]) => { setMeta(m.data); setUsers(u.data); }), []);
   useEffect(() => { load(); }, [load]);
@@ -42,7 +44,7 @@ export function UsersPage({ auth }) {
   const filteredUsers = users.filter((user) => !query || [user.nama_penuh, user.nama_pengguna, user.emel, user.nama_peranan].some((value) => String(value || '').toLowerCase().includes(query)));
   
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[0.8fr_1.2fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[0.8fr_1.2fr]">
       <Card title="Tambah Pengguna">
         <form onSubmit={create} className="space-y-3">
           <Field label="Peranan">
@@ -65,24 +67,38 @@ export function UsersPage({ auth }) {
         {filteredUsers.length ? filteredUsers.map((u) => { 
           const isSelf = Number(u.id_pengguna) === Number(auth.user?.id_pengguna); 
           return (
-            <div key={u.id_pengguna} className="app-row mb-2 grid gap-2 rounded-md border p-3 text-sm md:grid-cols-[1fr_220px_auto]">
+            <div key={u.id_pengguna} className="app-row mb-2 grid gap-2 rounded-md border p-3 text-sm">
               <span className="min-w-0 break-words">
                 <span className="font-medium text-primary-token">{u.nama_penuh}</span>
                 {isSelf && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">Akaun saya</span>}<br />
                 {u.nama_pengguna} - {u.emel}
               </span>
-              <div>
-                <Select value={u.id_peranan} disabled={isSelf} onChange={(e) => update(u.id_pengguna, { id_peranan: Number(e.target.value) })}>
+              <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+                <div className="min-w-0">
+                <Select value={u.id_peranan} disabled={isSelf} onChange={(e) => setRoleChange({ user: u, id_peranan: Number(e.target.value) })}>
                   {meta.roles.map((r) => <option key={r.id_peranan} value={r.id_peranan}>{r.nama_peranan}</option>)}
                 </Select>
                 {isSelf && <p className="mt-1 text-xs text-secondary-token">Peranan dan status akaun sendiri tidak boleh ditukar.</p>}
+                </div>
+                <Button variant="ghost" disabled={isSelf} onClick={() => setConfirmUser(u)}>{u.status_akaun}</Button>
               </div>
-              <Button variant="ghost" disabled={isSelf} onClick={() => setConfirmUser(u)}>{u.status_akaun}</Button>
             </div>
           ); 
         }) : <EmptyState title="Tiada pengguna" description="Tiada pengguna sepadan dengan carian semasa." />}
       </Card>
       
+      <ConfirmModal
+        open={!!roleChange}
+        title="Tukar peranan pengguna?"
+        message={`Peranan ${roleChange?.user.nama_penuh || ''} akan ditukar daripada ${roleChange?.user.nama_peranan || ''} kepada ${roleName(roleChange?.id_peranan)}.`}
+        confirmLabel="Sahkan"
+        danger
+        onCancel={() => setRoleChange(null)}
+        onConfirm={async () => {
+          await update(roleChange.user.id_pengguna, { id_peranan: roleChange.id_peranan });
+          setRoleChange(null);
+        }}
+      />
       <ConfirmModal 
         open={!!confirmUser} 
         title="Tukar status akaun?" 
