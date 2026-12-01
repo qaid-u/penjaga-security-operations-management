@@ -8,6 +8,10 @@ import api from '../api/axios';
 import { monthLabel, recentMonthOptions } from '../utils/helpers';
 import { Card, Button, AlertMessage, Field, Input, Select, EmptyState, Pagination, LoadingState } from '../components/ui';
 
+const auditTime = (r) => new Date(r.tarikh_masa_aktiviti || r.tarikh_tindakan).toLocaleString('ms-MY', { timeZone: 'Asia/Kuala_Lumpur' });
+// Stored module is always 'Operasi'; only the display groups sign-in events under Akaun.
+const auditModule = (r) => /^(LOGIN_|LOGOUT)/.test(r.jenis_aktiviti || '') ? 'Akaun' : (r.modul_sistem || r.sasaran_sumber);
+
 export function AuditTrail() {
   const [meta, setMeta] = useState({ roles: [], posts: [] });
   const [users, setUsers] = useState([]);
@@ -91,9 +95,9 @@ export function AuditTrail() {
             <div className="space-y-3 md:hidden">
               {rows.length ? rows.map((r) => (
                 <div key={r.id_audit} className="app-row rounded-md border p-3 text-sm">
-                  <p className="text-data">{new Date(r.tarikh_masa_aktiviti || r.tarikh_tindakan).toLocaleString()}</p>
+                  <p className="text-data">{auditTime(r)}</p>
                   <p className="font-medium text-primary-token">{r.jenis_aktiviti || r.tindakan}</p>
-                  <p>{r.modul_sistem || r.sasaran_sumber} - {r.status_aktiviti || r.status_tindakan}</p>
+                  <p>{auditModule(r)} - {r.status_aktiviti || r.status_tindakan}</p>
                   <p>{r.nama_penuh || '-'} - {r.nama_peranan || '-'}</p>
                 </div>
               )) : <EmptyState title="Tiada audit" description="Log audit akan dipaparkan selepas aktiviti sistem." />}
@@ -113,11 +117,11 @@ export function AuditTrail() {
                 <tbody>
                   {rows.map((r) => (
                     <tr key={r.id_audit} className="app-divider border-b">
-                      <td className="text-data py-2">{new Date(r.tarikh_masa_aktiviti || r.tarikh_tindakan).toLocaleString()}</td>
+                      <td className="text-data py-2">{auditTime(r)}</td>
                       <td>{r.nama_penuh || '-'}</td>
                       <td>{r.nama_peranan || '-'}</td>
                       <td>{r.jenis_aktiviti || r.tindakan}</td>
-                      <td>{r.modul_sistem || r.sasaran_sumber}</td>
+                      <td>{auditModule(r)}</td>
                       <td>{r.status_aktiviti || r.status_tindakan}</td>
                     </tr>
                   ))}

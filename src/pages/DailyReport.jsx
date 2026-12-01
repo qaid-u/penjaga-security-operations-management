@@ -4,11 +4,16 @@ import { useSearchParams } from 'react-router-dom';
 import { ReportDetailContent } from '../components/ReportDetailContent';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../api/axios';
-import { maxEvidenceFiles, notifyError, notifyAction, notifySuccess, statusTone } from '../utils/helpers';
+import { maxEvidenceFiles, shiftForTime, shiftTimeLabel, notifyError, notifyAction, notifySuccess, statusTone } from '../utils/helpers';
 
 import { ClassificationSummary } from '../components/ClassificationSummary';
 import '../components/nlp.css';
 import { PageHeader, Card, Field, Select, Input, Textarea, ChecklistChoice, Button, AlertMessage, Badge, EmptyState, AttachmentLinks, LoadingState, Pagination } from '../components/ui';
+
+const freshForm = () => {
+  const masa_laporan = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+  return { tarikh_laporan: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()), masa_laporan, checklist: [] };
+};
 
 export function DailyReport() {
   const [view, setView] = useState('write');
@@ -19,7 +24,7 @@ export function DailyReport() {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedReport = searchParams.get('report');
   const selectedReportId = /^[1-9]\d*$/.test(requestedReport || '') ? Number(requestedReport) : null;
-  const [form, setForm] = useState({ syif: 'Pagi', tarikh_laporan: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()), masa_laporan: new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()), checklist: [] });
+  const [form, setForm] = useState(freshForm);
   const [fileKey, setFileKey] = useState(0);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [cameraError, setCameraError] = useState('');
@@ -45,6 +50,15 @@ export function DailyReport() {
     }
   });
 
+  const scheduleQuery = useQuery({
+    queryKey: ['my-schedule'],
+    queryFn: async () => (await api.get('/jadual/my-schedule')).data,
+    retry: false,
+  });
+  const todayDuty = (Array.isArray(scheduleQuery.data) ? scheduleQuery.data : []).find((row) => row.tarikh_tugas === form.tarikh_laporan);
+  const idPos = form.id_pos ?? (todayDuty ? String(todayDuty.id_pos) : '');
+  const syif = form.syif || todayDuty?.syif || shiftForTime(form.masa_laporan);
+
   const detailQuery = useQuery({
     queryKey: ['ownReportDetail', selectedReportId],
     queryFn: async () => (await api.get(`/reports/${selectedReportId}`)).data,
@@ -69,7 +83,7 @@ export function DailyReport() {
       setAnalysisJob(data.analysisJob || null);
       setSubmitted(data.report);
       setHistoryPage(1);
-      setForm({ syif: 'Pagi', tarikh_laporan: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()), masa_laporan: new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()), checklist: [] });
+      setForm(freshForm());
       clearEvidenceFiles();
       setFileKey((prev) => prev + 1);
       notifySuccess('Laporan berjaya dihantar');
@@ -158,6 +172,7 @@ export function DailyReport() {
     }, 'image/jpeg', 0.9);
   };
   
+  const evidenceCount = (form.lampiran_fail || []).length;
   const getChecklistValue = (id) => form.checklist.find((item) => item.id_checklist === id);
   const setChecklist = (id, key, value) => setForm((prev) => ({ ...prev, checklist: [...prev.checklist.filter((i) => i.id_checklist !== id), { ...(prev.checklist.find((i) => i.id_checklist === id) || { id_checklist: id, jawapan: '' }), [key]: value }] }));
   
@@ -170,7 +185,7 @@ export function DailyReport() {
     }
     
     const body = new FormData();
-    Object.entries({ ...form, id_pos: Number(form.id_pos), id_kategori_insiden: form.id_kategori_insiden ? Number(form.id_kategori_insiden) : '' }).forEach(([key, value]) => {
+    Object.entries({ ...form, syif, id_pos: Number(idPos), id_kategori_insiden: form.id_kategori_insiden ? Number(form.id_kategori_insiden) : '' }).forEach(([key, value]) => {
       if (key === 'checklist') body.append(key, JSON.stringify(value));
       else if (key !== 'lampiran_fail' && value !== undefined && value !== null) body.append(key, value);
     });
@@ -190,8 +205,8 @@ export function DailyReport() {
         {metaPending ? <LoadingState message="Memuatkan borang laporan..." /> : metaError ? <AlertMessage>Borang laporan belum dapat dimuatkan. <button type="button" className="underline" onClick={() => retryMeta()}>Cuba lagi</button></AlertMessage> : <form onSubmit={submit} className="space-y-4">
           <p className="nlp-step-label"><span>1</span> Tugasan dan pos</p>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Pos kawalan"><Select required value={form.id_pos || ''} onChange={(e) => { setForm({ ...form, id_pos: e.target.value }); }}><option value="">Pilih pos</option>{meta.posts.map((p) => <option key={p.id_pos} value={p.id_pos}>{p.nama_pos}</option>)}</Select></Field>
-            <Field label="Syif"><Select value={form.syif} onChange={(e) => setForm({ ...form, syif: e.target.value })}><option>Pagi</option><option>Petang</option><option>Malam</option></Select></Field>
+            <Field label="Pos kawalan"><Select required value={idPos} onChange={(e) => { setForm({ ...form, id_pos: e.target.value }); }}><option value="">Pilih pos</option>{meta.posts.map((p) => <option key={p.id_pos} value={p.id_pos}>{p.nama_pos}</option>)}</Select></Field>
+            <Field label="Syif"><Select value={syif} onChange={(e) => { setForm({ ...form, syif: e.target.value }); }}><option>Pagi</option><option>Petang</option><option>Malam</option><option>Office Hour</option></Select></Field>
             <Field label="Tarikh"><Input type="date" required value={form.tarikh_laporan} onChange={(e) => setForm({ ...form, tarikh_laporan: e.target.value })} /></Field>
             <Field label="Masa"><Input type="time" required value={form.masa_laporan} onChange={(e) => setForm({ ...form, masa_laporan: e.target.value })} /></Field>
           </div>
@@ -209,7 +224,7 @@ export function DailyReport() {
                 <div key={item.id_checklist} className="app-row grid gap-3 rounded-md border p-3">
                   <span className="text-sm font-medium text-primary-token">{item.nama_checklist}</span>
                   <div className="grid gap-2 sm:grid-cols-3">
-                    {['Ya', 'Tidak', 'Tidak Berkaitan'].map((answer) => <ChecklistChoice key={answer} active={current === answer} onClick={() => setChecklist(item.id_checklist, 'jawapan', answer)}>{answer}</ChecklistChoice>)}
+                    {['Ya', 'Tidak', 'Tidak Berkaitan'].map((answer) => <ChecklistChoice key={answer} active={current === answer} aria-label={`${item.nama_checklist}: ${answer}`} onClick={() => setChecklist(item.id_checklist, 'jawapan', answer)}>{answer}</ChecklistChoice>)}
                   </div>
                   <Input placeholder="Catatan jika perlu" value={getChecklistValue(item.id_checklist)?.catatan || ''} onChange={(e) => setChecklist(item.id_checklist, 'catatan', e.target.value)} />
                 </div>
@@ -221,7 +236,13 @@ export function DailyReport() {
             <p className="text-sm">Muat naik sehingga {maxEvidenceFiles} gambar/PDF, atau gunakan kamera beberapa kali jika terdapat lebih daripada satu isu.</p>
             <div className="grid gap-2 sm:grid-cols-2">
               <Button type="button" variant="ghost" onClick={openCamera}><Camera size={16} /> Guna kamera</Button>
-              <Field label="Lampiran bukti"><Input key={fileKey} type="file" multiple accept="image/png,image/jpeg,image/webp,application/pdf" onChange={(e) => { addEvidenceFiles(e.target.files || []); setFileKey((prev) => prev + 1); }} /></Field>
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="app-button-ghost inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border px-4 py-2 text-sm font-medium focus-within:ring-2">
+                  Pilih fail
+                  <input key={fileKey} className="sr-only" type="file" multiple accept="image/png,image/jpeg,image/webp,application/pdf" onChange={(e) => { addEvidenceFiles(e.target.files || []); setFileKey((prev) => prev + 1); }} />
+                </label>
+                <span className="text-sm text-secondary-token">{evidenceCount ? `${evidenceCount} fail dipilih` : 'Tiada fail dipilih'}</span>
+              </div>
             </div>
             {cameraError && <AlertMessage>{cameraError}</AlertMessage>}
             {cameraOpen && (
@@ -249,8 +270,15 @@ export function DailyReport() {
             )}
             {(form.lampiran_fail || []).length > 0 && <p className="text-data">{form.lampiran_fail.length} lampiran dipilih.</p>}
           </div>
-          <div className="space-y-2">
-            <p className="nlp-step-label"><span>5</span> Semak dan hantar</p>
+          <p className="nlp-step-label"><span>5</span> Semak dan hantar</p>
+          <dl className="app-row grid gap-x-4 gap-y-1 rounded-md border p-3 text-sm sm:grid-cols-2">
+            <div><dt className="inline font-medium">Pos: </dt><dd className="inline">{meta.posts.find((p) => String(p.id_pos) === String(idPos))?.nama_pos || 'Belum dipilih'}</dd></div>
+            <div><dt className="inline font-medium">Syif: </dt><dd className="inline">{syif} ({shiftTimeLabel(syif)})</dd></div>
+            <div><dt className="inline font-medium">Tarikh / masa: </dt><dd className="inline">{form.tarikh_laporan} {form.masa_laporan}</dd></div>
+            <div><dt className="inline font-medium">Checklist: </dt><dd className="inline">{form.checklist.filter((item) => item.jawapan).length} / {meta.checklist.length} dijawab</dd></div>
+            <div><dt className="inline font-medium">Lampiran: </dt><dd className="inline">{evidenceCount}</dd></div>
+          </dl>
+          <div>
             <Button className="w-full sm:w-auto" disabled={submitMutation.isPending}>{submitMutation.isPending ? 'Menghantar...' : 'Hantar laporan'}</Button>
           </div>
         </form>}

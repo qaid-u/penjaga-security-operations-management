@@ -41,6 +41,8 @@ export function ReportDetailContent({ detail, classificationValidation }) {
         {detail.confirmedCategory.reviewer && <> · {detail.confirmedCategory.reviewer}</>}
       </p>}
 
+      {detail.report.ada_tugasan === false && <p className="status-error rounded-md border px-3 py-2"><strong>Tiada tugasan direkod.</strong> Pengawal tiada tugasan di pos ini pada tarikh laporan.</p>}
+
       <div className="grid gap-3 md:grid-cols-2">
         <div className="document-field"><span>Pengawal</span><strong>{detail.report.nama_penuh || '-'}</strong></div>
         <div className="document-field"><span>Pos Kawalan</span><strong>{detail.report.nama_pos || '-'}</strong></div>

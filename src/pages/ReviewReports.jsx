@@ -152,6 +152,7 @@ export function ReviewReports({ auth }) {
                   {['pending', 'processing'].includes(r.analysis_status) && <Badge>Sedang dianalisis</Badge>}
                   {r.analysis_status === 'failed' && <Badge>Analisis belum selesai</Badge>}
                   {r.nlp_metadata?.sourceChecks?.status === 'needs_review' && <Badge tone="Medium">Perhatian semakan teks</Badge>}
+                  {r.ada_tugasan === false && <Badge tone="Medium">Tiada tugasan direkod</Badge>}
                 </div>
                 {r.status_laporan === 'Diluluskan' && r.perlu_tindakan_susulan && !r.ada_tindakan_susulan && <p className="mt-3 workspace-note">Memerlukan tindakan susulan Admin.</p>}
                 <div className="workspace-record-actions">
@@ -167,14 +168,15 @@ export function ReviewReports({ auth }) {
       </Card>
       {detail && (
         <div ref={detailDialog} role="dialog" aria-modal="true" aria-labelledby="report-review-title" className="fixed inset-0 z-50 flex items-end justify-center bg-[rgba(0,0,0,0.55)] p-0 sm:items-center sm:p-4">
-          <div className="app-elevated motion-sheet max-h-[94vh] w-full overflow-y-auto rounded-t-lg border p-4 shadow-xl sm:max-w-5xl sm:rounded-lg lg:p-6">
-            <div className="sticky top-0 z-10 -mx-4 -mt-4 mb-4 flex items-start justify-between gap-3 border-b bg-white px-4 py-4 lg:-mx-6 lg:-mt-6 lg:px-6">
+          <div className="app-elevated motion-sheet flex max-h-[94vh] w-full flex-col overflow-hidden rounded-t-lg border shadow-xl sm:max-w-5xl sm:rounded-lg">
+            <div className="flex shrink-0 items-start justify-between gap-3 border-b bg-white px-4 py-4 lg:px-6">
               <div>
                 <h2 id="report-review-title">Dokumen Laporan #{detail.report.id_laporan}</h2>
                 <p className="text-sm">Paparan lengkap laporan harian untuk semakan Ketua dan pemantauan Admin.</p>
               </div>
               <Button variant="ghost" onClick={closeDetail}><X size={16} /> Tutup</Button>
             </div>
+            <div className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-6">
             <ReportDetailContent detail={detail} classificationValidation={
               canReviewReports && reviewMeta?.classificationValidation && ['Dihantar', 'Diluluskan'].includes(detail.report.status_laporan)
                 ? <ReportClassificationValidation key={`validation-${detail.report.id_laporan}`} detail={detail}
@@ -199,6 +201,7 @@ export function ReviewReports({ auth }) {
                 <Button variant="danger" disabled={reviewMutation.isPending} onClick={() => setConfirmReview({ id: detail.report.id_laporan, status: 'rejected', title: detail.report.tajuk_laporan })}>Tolak</Button>
               </div>
             </section>}
+            </div>
           </div>
         </div>
       )}

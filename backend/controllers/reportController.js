@@ -18,7 +18,8 @@ const reportSelect = `
          nlp.id_nlp, nlp.metadata as nlp_metadata,
          coalesce(job.status,case when nlp.id_nlp is not null then 'completed' else 'not_requested' end) as analysis_status,
          case when job.id_job is not null then jsonb_build_object('id_job',job.id_job,'status',job.status,'attempts',job.attempts,'last_error',job.last_error) end as analysis_job,
-         exists (select 1 from tbl_tindakan_susulan a where a.id_laporan = l.id_laporan) as ada_tindakan_susulan
+         exists (select 1 from tbl_tindakan_susulan a where a.id_laporan = l.id_laporan) as ada_tindakan_susulan,
+         exists (select 1 from tbl_jadual_bertugas j where j.id_pengguna = l.id_pengguna and j.id_pos = l.id_pos and j.tarikh_tugas = l.tarikh_laporan) as ada_tugasan
   from tbl_laporan_harian l
   join tbl_pengguna p on p.id_pengguna = l.id_pengguna
   left join tbl_pos_kawalan pos on pos.id_pos = l.id_pos
@@ -45,11 +46,12 @@ const getReports = async (req, res) => {
     const columns = isCsv
       ? 'id_laporan, masa_laporan, tajuk_laporan, nama_penuh, nama_pos, syif, status_laporan, kategori_dikesan, tahap_risiko, kandungan_laporan'
       : `id_laporan, id_pengguna, id_pos, masa_laporan, tajuk_laporan, nama_penuh, nama_pos, syif, status_laporan,
-         kategori_dikesan, tahap_risiko, lampiran_fail, ada_tindakan_susulan, perlu_tindakan_susulan, analysis_status,
+         kategori_dikesan, tahap_risiko, lampiran_fail, ada_tindakan_susulan, ada_tugasan, perlu_tindakan_susulan, analysis_status,
          jsonb_build_object('sourceChecks', jsonb_build_object('status', nlp_metadata#>>'{sourceChecks,status}')) as nlp_metadata`;
     const result = await client.query(
       `${base} select ${columns}, to_char(tarikh_laporan, 'YYYY-MM-DD') as tarikh_laporan from report_rows${where}
-       order by report_rows.tarikh_laporan desc, masa_laporan desc, id_laporan desc
+       order by ${req.query.status === 'Dihantar' ? `case tahap_risiko when 'Critical' then 1 when 'High' then 2 when 'Medium' then 3 when 'Low' then 4 else 5 end,` : ''}
+         report_rows.tarikh_laporan desc, masa_laporan desc, id_laporan desc
        limit $${params.length + 1} offset $${params.length + 2}`,
       [...params, isCsv ? 10000 : limit, isCsv ? 0 : offset]
     );
