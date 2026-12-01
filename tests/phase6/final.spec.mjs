@@ -27,7 +27,8 @@ test('P6-01 synthetic final operational workflow and explicit unsupported bounda
   await call(request,'get','/api/auth/me',null,null,401);
   await call(request,'get','/api/users','guard_a',null,403);
   await call(request,'get','/api/3d/overview','guard_a',null,403);
-  await call(request,'post','/api/auth/change-password','guard_a',{currentPassword:password,newPassword:'Only-Synthetic-Change!'},404);
+  // A wrong current password proves the endpoint works without changing the synthetic account.
+  await call(request,'post','/api/auth/change-password','guard_a',{currentPassword:'not-the-current-password',newPassword:'Only-Synthetic-Change!'},400);
   const day=(await (await call(request,'get','/api/3d/filters','admin')).json()).today;
   // Calendar dates are supplied by PostgreSQL, not Node Date coercion.
   const week=(await pool.query('select id_jadual_mingguan,tarikh_mula::text,tarikh_tamat::text from tbl_jadual_mingguan where current_date between tarikh_mula and tarikh_tamat order by id_jadual_mingguan desc limit 1')).rows[0];
@@ -64,7 +65,6 @@ test('P6-01 synthetic final operational workflow and explicit unsupported bounda
   },{timeout:30000}).toBe('completed');
   expect(completed.analysis.metadata.eventStatus).toBe('drill');
   expect(completed.analysis.metadata.baseline.riskLevel).toBe('High');
-  expect(completed.analysis.metadata.review.status).toBe('unavailable');
   const detail=await (await call(request,'get',`/api/reports/${report.id_laporan}`,'guard_a')).json();expect(detail.checklist).toHaveLength(1);
   await call(request,'get',`/api/reports/${report.id_laporan}`,'guard_b',null,403);
   const upload=JSON.parse(detail.report.lampiran_fail)[0];await call(request,'get',upload,null,null,401);await call(request,'get',upload,'guard_b',null,404);await call(request,'get',upload,'guard_a');
@@ -76,11 +76,13 @@ test('P6-01 synthetic final operational workflow and explicit unsupported bounda
   if(!(await pool.query('select 1 from tbl_progress_tindakan where id_tindakan=$1',[action.id_tindakan])).rowCount)await call(request,'post',`/api/actions/${action.id_tindakan}/progress`,'chief',{catatan_progress:'DEMO Semakan pintu selesai'},201);
   const notices=await (await call(request,'get','/api/notifications','chief')).json();expect(notices.length).toBeGreaterThan(0);
   await call(request,'patch',`/api/notifications/${notices[0].id_notifikasi}/read`,'chief');
-  const summary=await (await call(request,'get',`/api/3d/locations/1/summary?date=${day}&from=${day}&to=${day}`,'admin')).json();expect(summary.linked).toBe(true);expect(summary.reports.some(r=>r.id_laporan===report.id_laporan)).toBe(true);
+  // Official posts replaced the old architectural anchors, so look the location up by its stable identifier.
+  const lobby=(await pool.query("select id_lokasi from tbl_lokasi_3d where hotspot_id='POST_DJM_MAIN_LOBBY'")).rows[0].id_lokasi;
+  const summary=await (await call(request,'get',`/api/3d/locations/${lobby}/summary?date=${day}&from=${day}&to=${day}`,'admin')).json();expect(summary.linked).toBe(true);expect(summary.reports.some(r=>r.id_laporan===report.id_laporan)).toBe(true);
   const analysis=await (await call(request,'get',`/api/nlp/analysis/${report.id_laporan}`,'admin')).json();expect(analysis.metadata.eventStatus).toBe('drill');
   const model=JSON.parse(await fs.readFile('backend/ml/model/nlp-model.json','utf8'));expect(model.weights).toBeUndefined();
   const privateFile=await request.get('/.phase6-build.local/slides.json');expect(privateFile.status()).toBe(403);
-  await fs.writeFile(`${output}/phase6-workflow-results.json`,JSON.stringify({date:new Date().toISOString(),database:'penjaga_phase6_demo',checks:results,limitations:['Password change endpoint missing (404 confirmed)','Attendance is restricted to assignments dated current_date','Saved Naive Bayes artifact has no runtime weights'],applicationProducedReportId:report.id_laporan},null,2)+'\n');
+  await fs.writeFile(`${output}/phase6-workflow-results.json`,JSON.stringify({date:new Date().toISOString(),database:'penjaga_phase6_demo',checks:results,limitations:['Attendance is restricted to assignments dated current_date','Saved Naive Bayes artifact has no runtime weights'],applicationProducedReportId:report.id_laporan},null,2)+'\n');
 });
 async function login(page,user){
   await page.goto('/login');await page.getByLabel('Nama pengguna').fill(`demo_${user}`);await page.getByLabel('Kata laluan',{exact:true}).fill(password);await page.getByRole('button',{name:'Log Masuk',exact:true}).click();await expect(page).toHaveURL(user.startsWith('guard')?/pengawal$/:/dashboard$/);
@@ -94,7 +96,7 @@ test('P6-02 actual synthetic application screenshots',async({page})=>{
       catch(error){if(attempt===3)throw error;await new Promise(resolve=>setTimeout(resolve,250));}
     }
   };
-  await page.goto('/login');await capture('01-login');await login(page,'admin');await expect(page.getByRole('heading',{name:/Dashboard/}).first()).toBeVisible();await capture('02-admin-dashboard');
+  await page.goto('/login');await capture('01-login');await login(page,'admin');await expect(page.getByRole('heading',{name:'Ringkasan operasi',exact:true})).toBeVisible();await capture('02-admin-dashboard');
   for(const [route,name]of [['/jadual','04-schedule-management'],['/semakan','07-report-monitoring'],['/tindakan','08-follow-up-actions'],['/pengguna','09-user-management']]){
     await page.goto(route);await expect(page.locator('main')).toBeVisible();await page.waitForLoadState('networkidle');await capture(name);
   }

@@ -37,7 +37,7 @@ function reportFilters(query, user) {
     add("(strpos(lower(coalesce(tajuk_laporan,'')), ?) > 0 or strpos(lower(coalesce(nama_penuh,'')), ?) > 0 or strpos(lower(coalesce(nama_pos,'')), ?) > 0 or strpos(lower(coalesce(kandungan_laporan,'')), ?) > 0)", query.search.trim().toLowerCase());
   }
   if (query.attention && !['true', 'false'].includes(query.attention)) invalid();
-  if (query.attention === 'true') conditions.push("(nlp_review_status='needs_review' or nlp_metadata->'sourceChecks'->>'status'='needs_review')");
+  if (query.attention === 'true') conditions.push("nlp_metadata->'sourceChecks'->>'status'='needs_review'");
   if (query.follow_up) {
     if (query.follow_up !== 'pending') invalid();
     conditions.push("(status_laporan='Diluluskan' and perlu_tindakan_susulan=true and ada_tindakan_susulan=false)");
