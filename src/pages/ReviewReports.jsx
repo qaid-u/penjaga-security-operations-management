@@ -151,7 +151,6 @@ export function ReviewReports({ auth }) {
                 <div className="mt-3 flex flex-wrap gap-2">
                   {['pending', 'processing'].includes(r.analysis_status) && <Badge>Sedang dianalisis</Badge>}
                   {r.analysis_status === 'failed' && <Badge>Analisis belum selesai</Badge>}
-                  {r.nlp_review_status === 'needs_review' && <Badge tone="Medium">Kategori perlu disemak</Badge>}
                   {r.nlp_metadata?.sourceChecks?.status === 'needs_review' && <Badge tone="Medium">Perhatian semakan teks</Badge>}
                 </div>
                 {r.status_laporan === 'Diluluskan' && r.perlu_tindakan_susulan && !r.ada_tindakan_susulan && <p className="mt-3 workspace-note">Memerlukan tindakan susulan Admin.</p>}

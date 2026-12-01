@@ -1,5 +1,4 @@
 process.env.NLP_WORKER_ENABLED='false';
-process.env.NLP_AI_REVIEW_ENABLED='false';
 process.env.NLP_AUTO_TRAIN_ENABLED='false';
 process.env.PORT='0';
 // Lets one test process present several client addresses through X-Forwarded-For.

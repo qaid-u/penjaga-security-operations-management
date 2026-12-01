@@ -31,7 +31,7 @@ Jadual 5.1: Persekitaran pembangunan sistem PENJAGA
 | Pelayan aplikasi | Node.js 24, Express.js 4 |
 | Pangkalan data | PostgreSQL 17 semasa pembangunan tempatan; imej PostgreSQL 16 dalam Docker Compose |
 | Pengesahan dan keselamatan | JSON Web Token (JWT, HS256), bcrypt, Helmet, pengehad kadar permintaan |
-| Analisis laporan | Model Multinomial Naive Bayes dan peraturan kontekstual (JavaScript, dijalankan secara tempatan); semakan Gemini secara pilihan |
+| Analisis laporan | Model Multinomial Naive Bayes dan peraturan kontekstual (JavaScript, dijalankan secara tempatan) |
 | Pengujian | Node.js test runner, Playwright (pelayar Microsoft Edge dan Chromium) |
 | Pengehosan | Docker Compose (PostgreSQL, API, Nginx) atau Vercel bagi lapisan hadapan |
 | Kawalan versi dan integrasi berterusan | Git dan GitHub Actions |
@@ -106,7 +106,7 @@ Pelayan turut menyokong jawapan penjelasan (contohnya lokasi sebenar peristiwa) 
 
 **Pembelajaran berterusan.** Ketua Pengawal boleh mengesahkan atau membetulkan kategori secara eksplisit melalui fungsi *Sahkan kategori*, berasingan daripada keputusan meluluskan laporan, dan memilih sama ada label itu boleh digunakan untuk latihan. Apabila sekurang-kurangnya 20 kumpulan label baharu yang layak terkumpul, model calon dilatih dalam *worker thread* yang berasingan supaya permintaan pengguna tidak tersekat. Model calon hanya diaktifkan jika skor F1 makro, ketepatan dan dapatan semula setiap kategori tidak menurun berbanding model semasa, dan jika ia tidak menghasilkan risiko Tinggi atau Kritikal pada kes penafian dan latihan. Data demo dan ramalan model sendiri tidak pernah digunakan sebagai label.
 
-**Semakan AI luaran.** Semakan tambahan oleh model bahasa Gemini adalah pilihan dan bersifat nasihat sahaja. Ia dijalankan dalam baris gilir yang berasingan, tidak boleh mengubah skor risiko atau keputusan semakan, dan tidak boleh menyekat amaran berisiko tinggi. Naratif laporan dianggap sebagai data yang tidak dipercayai, jadi arahan yang terkandung dalam teks laporan tidak dilaksanakan.
+**Pemprosesan tempatan.** Semua analisis laporan dijalankan pada pelayan sistem sendiri, dan naratif laporan tidak dihantar kepada mana-mana perkhidmatan AI luaran.
 
 **[RAJAH]** Rajah 5.7: Seni bina saluran analisis laporan (laporan → baris gilir → pemproses → keputusan dan notifikasi)
 **[RAJAH]** Rajah 5.8: Ringkasan kategori dan risiko dalam paparan laporan
@@ -300,7 +300,7 @@ Pada subset tetap 276 contoh daripada keluarga senario tambahan, model terdahulu
 
 ### 5.5.5 Batasan Penilaian
 
-Semua data penilaian adalah sintetik dan dilabel oleh pembangun tanpa pengesahan pakar domain. Set cabaran juga kecil (26 kes berlabel kategori, dengan dua hingga empat kes bagi setiap kategori), maka perbezaan satu kes mengubah skor dengan ketara. Keputusan ini ialah bukti pembangunan dan bukan ketepatan operasi sebenar. Skor keyakinan model juga tidak dikalibrasi dan tidak boleh ditafsirkan sebagai kebarangkalian sebenar sesuatu insiden. Penilaian prestasi semakan Gemini tidak dijalankan.
+Semua data penilaian adalah sintetik dan dilabel oleh pembangun tanpa pengesahan pakar domain. Set cabaran juga kecil (26 kes berlabel kategori, dengan dua hingga empat kes bagi setiap kategori), maka perbezaan satu kes mengubah skor dengan ketara. Keputusan ini ialah bukti pembangunan dan bukan ketepatan operasi sebenar. Skor keyakinan model juga tidak dikalibrasi dan tidak boleh ditafsirkan sebagai kebarangkalian sebenar sesuatu insiden.
 
 ## 5.6 Pengujian Keselamatan
 
@@ -424,7 +424,7 @@ Kesemua 147 ujian pelayan dan suite ujian lain yang dijalankan lulus, dan keperl
 
 ### 5.9.3 Reka Bentuk Berpusatkan Keputusan Manusia
 
-Dalam reka bentuk PENJAGA, keputusan rasmi kekal di tangan Ketua Pengawal dan Pentadbir Sistem. Cadangan model tidak meluluskan laporan atau mencipta tindakan secara automatik. Semakan Gemini bersifat nasihat dan tidak boleh menyekat amaran. Latihan semula hanya menggunakan kategori yang disahkan secara eksplisit oleh manusia, dan model baharu hanya diaktifkan selepas lulus semakan regresi. Penurunan prestasi pada subset 276 contoh (Bahagian 5.5.4) menunjukkan mengapa semakan ini perlu: model yang dilatih dengan lebih banyak data tidak semestinya lebih baik.
+Dalam reka bentuk PENJAGA, keputusan rasmi kekal di tangan Ketua Pengawal dan Pentadbir Sistem. Cadangan model tidak meluluskan laporan atau mencipta tindakan secara automatik. Amaran daripada padanan kata kunci tetap dihantar walaupun analisis konteks memberikan keputusan yang berbeza. Latihan semula hanya menggunakan kategori yang disahkan secara eksplisit oleh manusia, dan model baharu hanya diaktifkan selepas lulus semakan regresi. Penurunan prestasi pada subset 276 contoh (Bahagian 5.5.4) menunjukkan mengapa semakan ini perlu: model yang dilatih dengan lebih banyak data tidak semestinya lebih baik.
 
 Polisi notifikasi juga mengutamakan keselamatan. Amaran kekal dihantar bagi lima daripada lapan kes penafian dan latihan, kerana kos terlepas insiden sebenar lebih tinggi daripada kos menyemak amaran palsu. Pertukaran ini wajar bagi sistem keselamatan, tetapi kadar amaran palsu perlu dipantau dengan data sebenar supaya pengguna tidak mengabaikan amaran.
 
@@ -485,7 +485,7 @@ Jadual 6.1: Pencapaian objektif projek
 1. **Platform operasi bersepadu.** Satu platform berpusat yang menggabungkan penjadualan, kehadiran, pelaporan harian, tindakan susulan, papan pemuka dan audit trail bagi operasi keselamatan, dengan kawalan akses berasaskan peranan yang dikuatkuasakan di pelayan.
 2. **Analisis laporan hibrid dalam Bahasa Melayu.** Pendekatan yang menggabungkan model Naive Bayes dengan peraturan kontekstual untuk membezakan insiden sebenar daripada ayat penafian, latihan dan insiden yang disyaki. Pada set cabaran sintetik, pendekatan ini mencapai F1 makro 95.7% berbanding 61.5% bagi padanan kata kunci.
 3. **Pembelajaran berterusan yang terkawal.** Mekanisme latihan semula yang hanya menggunakan kategori yang disahkan secara eksplisit oleh manusia, dengan semakan regresi sebelum model baharu diaktifkan dan kemampuan untuk kembali kepada model asas.
-4. **Reka bentuk AI sebagai penasihat.** Keputusan rasmi kekal di tangan Ketua Pengawal dan Pentadbir Sistem, manakala cadangan model dan semakan AI luaran bersifat nasihat dan tidak boleh menyekat amaran berisiko tinggi.
+4. **Reka bentuk AI sebagai penasihat.** Keputusan rasmi kekal di tangan Ketua Pengawal dan Pentadbir Sistem, manakala cadangan model bersifat nasihat sahaja dan tidak boleh menyekat amaran berisiko tinggi daripada padanan kata kunci.
 5. **Visualisasi lokasi 3D.** Pusat Kawalan 3D yang menghubungkan pos kawalan dengan jadual, kehadiran, laporan dan tindakan, untuk membantu penyelia memahami situasi mengikut lokasi.
 
 ## 6.4 Batasan Projek
@@ -497,7 +497,7 @@ Jadual 6.1: Pencapaian objektif projek
 5. **Prestasi pada peranti sebenar.** Ujian prestasi dijalankan menggunakan WebGL perisian. Sasaran 30 FPS bagi Pusat Kawalan 3D belum disahkan pada GPU fizikal dan telefon pintar.
 6. **Lokasi dan integrasi fizikal.** Kedudukan pos dalam model 3D ialah anggaran visual. Sistem tidak berintegrasi dengan CCTV, sensor IoT, kawalan akses pintu atau GPS, dan rekod kehadiran tidak membuktikan kedudukan fizikal pengawal. Daftar masuk dan keluar hanya dibenarkan pada tarikh tugasan, maka daftar keluar bagi syif malam semalam belum disokong. **[SEMAK]** sama ada batasan ini masih wujud.
 7. **Keselamatan.** Ujian penembusan luaran, imbasan perisian hasad dan latihan pemulihan sandaran belum dijalankan. Pengehad kadar permintaan disimpan dalam memori satu proses, dan token disimpan dalam *localStorage*.
-8. **Fungsi yang belum dibangunkan.** Eskalasi automatik bagi tindakan yang melepasi tempoh, eksport audit dalam format PDF, dan rekod alamat IP serta peranti dalam audit trail. Lajur bagi alamat IP dan peranti telah wujud dalam skema pangkalan data, tetapi belum diisi dengan nilai sebenar.
+8. **Fungsi yang belum dibangunkan.** Eskalasi automatik bagi tindakan yang melepasi tempoh dan eksport audit dalam format PDF.
 
 ## 6.5 Cadangan Penambahbaikan
 
@@ -508,7 +508,7 @@ Cadangan berikut disusun mengikut keutamaan.
 3. **UAT yang lebih luas.** Menjalankan UAT dengan bilangan pengawal dan penyelia yang lebih besar di premis sebenar, termasuk pengujian pada telefon pintar pengawal, dan menggunakan instrumen piawai seperti SUS sebagai pelengkap.
 4. **Model bahasa yang lebih maju.** Membandingkan model Naive Bayes dengan model berasaskan *embedding* atau model transformer kecil yang dijalankan secara tempatan, selepas data sebenar tersedia.
 5. **Eskalasi dan notifikasi.** Membangunkan eskalasi automatik bagi tindakan susulan yang melepasi tempoh, serta notifikasi melalui e-mel atau aplikasi pesanan.
-6. **Audit trail.** Merekod alamat IP dan peranti dalam audit trail, serta menyediakan eksport audit dalam format PDF.
+6. **Audit trail.** Menyediakan eksport audit dalam format PDF.
 7. **Keselamatan pengehosan.** Memindahkan pengehad kadar permintaan ke storan kongsi seperti Redis, menyimpan sesi dalam kuki *HttpOnly*, serta menjalankan ujian penembusan dan latihan pemulihan sandaran sebelum penggunaan operasi.
 8. **Pusat Kawalan 3D.** Mengesahkan koordinat pos di lapangan, menambah pelan aras dalaman, dan mengukur prestasi pada GPU dan telefon sebenar.
 9. **Integrasi peranti.** Meneroka integrasi dengan CCTV, GPS atau sistem kawalan akses bagi mengesahkan kehadiran dan laporan dengan data sensor.

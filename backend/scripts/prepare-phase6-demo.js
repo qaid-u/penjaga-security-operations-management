@@ -6,6 +6,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const bcrypt = require('bcrypt');
 const { upgradeDemoPosts } = require('./upgrade-djm-demo-posts');
+const { migrate } = require('../database/migrate');
 async function main() {
   configureDemo('penjaga_phase6_demo');
   const config = dbOptions();
@@ -30,7 +31,9 @@ async function main() {
       await upgradeDemoPosts(client);
       await client.query("insert into tbl_jadual_mingguan(tarikh_mula,tarikh_tamat,tajuk_jadual,dicipta_oleh) select current_date-1,current_date+5,'DEMO Phase 6',1 where not exists(select 1 from tbl_jadual_mingguan where current_date between tarikh_mula and tarikh_tamat)");
       await client.query('commit');
-      console.log('Existing Phase 6 synthetic reports retained; official posts upgraded and a current demonstration week appended only if needed.'); return;
+      // The demo must have the same schema as the application, or newer features fail against it.
+      await migrate(pool);
+      console.log('Existing Phase 6 synthetic reports retained; schema and official posts upgraded and a current demonstration week appended only if needed.'); return;
     }
     await client.query("set local timezone='Asia/Kuala_Lumpur'");
     for (const file of ['schema.sql', 'roles.sql', 'migrations/003_lokasi_3d.sql','migrations/004_nlp_review.sql']) await client.query(await fs.readFile(path.join(__dirname, '../database', file), 'utf8'));
@@ -56,6 +59,8 @@ async function main() {
     `);
     await upgradeDemoPosts(client);
     await client.query('commit');
+    // Runs after the seed so the demo posts above keep the identifiers the tests use.
+    await migrate(pool);
     console.log('Prepared penjaga_phase6_demo with synthetic accounts, categories, checklist, posts and week. No operational records changed.');
   } catch (error) { await client.query('rollback'); throw error; }
   finally { client.release(); await pool.end(); }
