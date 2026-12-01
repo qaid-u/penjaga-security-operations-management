@@ -46,6 +46,7 @@ export function SchedulePage({ auth }) {
   const [saving, setSaving] = useState(false);
   const [copyOpen, setCopyOpen] = useState(false);
   const [dailyOpen, setDailyOpen] = useState(false);
+  const [newWeekStart, setNewWeekStart] = useState('');
 
   const metaQuery = useQuery({ queryKey: ['meta'], queryFn: async ({ signal }) => (await api.get('/meta', { signal })).data, enabled: canManage });
   const weeksQuery = useQuery({ queryKey: ['schedule-weeks'], queryFn: async ({ signal }) => (await api.get('/jadual/mingguan', { signal })).data, enabled: canManage });
@@ -73,6 +74,21 @@ export function SchedulePage({ auth }) {
   const hasError = queries.some(query => query.isError);
   const retry = () => Promise.all(queries.filter(query => query.isError).map(query => query.refetch()));
   const loadWeeks = () => weeksQuery.refetch();
+  const currentMonday = (() => { const day = new Date(today + 'T12:00:00Z'); day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7)); return day.toISOString().slice(0, 10); })();
+  const createWeek = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      const { data } = await api.post('/jadual/mingguan', { tarikh_mula: newWeekStart || currentMonday });
+      await loadWeeks();
+      setSelectedWeekId(String(data.id_jadual_mingguan));
+      setQuickDate(data.tarikh_mula.slice(0, 10));
+      resetFilters();
+      notifySuccess('Minggu baharu dicipta sebagai draf.');
+    } catch (error) {
+      notifyError(error, 'Minggu baharu gagal dicipta');
+    } finally { setSaving(false); }
+  };
   const loadWeekData = () => Promise.all([weekQuery.refetch(), coverageQuery.refetch(), weekOverview.refetch()]);
   const loadRequirements = () => requirementsQuery.refetch();
   const loadMySchedule = () => myScheduleQuery.refetch();
@@ -263,39 +279,49 @@ export function SchedulePage({ auth }) {
   if (!canManage) {
     const next = mySchedule.find(item => item.can_check_out) ||
       mySchedule.find(item => item.upcoming !== false && !item.masa_check_out);
-    const duties = next ? [next, ...mySchedule.filter(item => item !== next)] : mySchedule;
+    const isPast = item => item.upcoming === false && !item.can_check_out;
+    const upcomingDuties = mySchedule.filter(item => !isPast(item));
+    const pastDuties = mySchedule.filter(isPast).reverse();
+    const duties = next ? [next, ...upcomingDuties.filter(item => item !== next)] : upcomingDuties;
+    const renderDuty = (item, past = false) => {
+      const dutyDate = item.tarikh_tugas?.slice(0, 10);
+      const canCheckIn = !past && item.can_check_in;
+      const canCheckOut = !past && item.can_check_out;
+      return (
+        <div key={item.id_jadual} className={'schedule-own-duty app-row mb-3 rounded-xl border p-4 text-sm' + (canCheckIn || canCheckOut ? ' schedule-own-current' : '')}>
+          {!past && item === next && <p className="mb-2 font-semibold text-primary-token">{canCheckOut ? 'Sedang bertugas' : 'Tugasan seterusnya'}</p>}
+          <p className="schedule-own-date"><CalendarDays size={15} aria-hidden="true"/>{dateLabel(dutyDate, {weekday:'long',day:'numeric',month:'long'})}{dutyDate === today && <span>Hari ini</span>}</p>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <p className="schedule-own-post"><MapPin size={17} aria-hidden="true"/>{item.nama_pos}</p>
+              <p>{item.nama_bangunan || item.lokasi || '-'}</p>
+              <p className="schedule-own-time"><Clock3 size={14} aria-hidden="true"/>{item.syif} · {item.masa_mula?.slice(0, 5)} – {item.masa_tamat?.slice(0, 5)}{item.masa_tamat < item.masa_mula && ' (esok)'}</p>
+            </div>
+            <div className="flex flex-wrap gap-1">
+              {item.status_jadual === 'Draf' && <Badge tone="Medium">Draf</Badge>}
+              <Badge tone={statusTone(item.status_bertugas)}>{item.status_kehadiran || item.status_bertugas}</Badge>
+              <AssignmentChangeLabel action={item.change_action} actor={{ role: item.changed_by_role }} />
+            </div>
+          </div>
+          {!past && <div className="mt-3 flex flex-wrap gap-2">
+            {canCheckIn && <Button onClick={() => guardCheck(item.id_jadual, 'check-in')}>Check-in</Button>}
+            {canCheckOut && <Button onClick={() => guardCheck(item.id_jadual, 'check-out')}>Check-out</Button>}
+          </div>}
+        </div>
+      );
+    };
     return (
       <div className="schedule-page schedule-own space-y-5">
         <PageHeader title="Jadual Bertugas Saya" description="Semak bila dan di mana anda bertugas. Daftar kehadiran apabila syif bermula." />
         <Card title="Tugasan Saya">
           {errorNotice}
-          {loading ? <LoadingState message="Memuatkan tugasan..." /> : hasError ? null : duties.length ? duties.map((item) => {
-            const dutyDate = item.tarikh_tugas?.slice(0, 10);
-            const canCheckIn = item.can_check_in;
-            const canCheckOut = item.can_check_out;
-            return (
-              <div key={item.id_jadual} className={'schedule-own-duty app-row mb-3 rounded-xl border p-4 text-sm' + (canCheckIn || canCheckOut ? ' schedule-own-current' : '')}>
-                {item === next && <p className="mb-2 font-semibold text-primary-token">{canCheckOut ? 'Sedang bertugas' : 'Tugasan seterusnya'}</p>}
-                <p className="schedule-own-date"><CalendarDays size={15} aria-hidden="true"/>{dateLabel(dutyDate, {weekday:'long',day:'numeric',month:'long'})}{dutyDate === today && <span>Hari ini</span>}</p>
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <p className="schedule-own-post"><MapPin size={17} aria-hidden="true"/>{item.nama_pos}</p>
-                    <p>{item.nama_bangunan || item.lokasi || '-'}</p>
-                    <p className="schedule-own-time"><Clock3 size={14} aria-hidden="true"/>{item.syif} · {item.masa_mula?.slice(0, 5)} – {item.masa_tamat?.slice(0, 5)}{item.masa_tamat < item.masa_mula && ' (esok)'}</p>
-                  </div>
-                  <div className="flex flex-wrap gap-1">
-                    {item.status_jadual === 'Draf' && <Badge tone="Medium">Draf</Badge>}
-                    <Badge tone={statusTone(item.status_bertugas)}>{item.status_kehadiran || item.status_bertugas}</Badge>
-                    <AssignmentChangeLabel action={item.change_action} actor={{ role: item.changed_by_role }} />
-                  </div>
-                </div>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {canCheckIn && <Button onClick={() => guardCheck(item.id_jadual, 'check-in')}>Check-in</Button>}
-                  {canCheckOut && <Button onClick={() => guardCheck(item.id_jadual, 'check-out')}>Check-out</Button>}
-                </div>
-              </div>
-            );
-          }) : <EmptyState title="Tiada jadual" description="Jadual anda akan dipaparkan selepas Ketua/Admin membuat tugasan." />}
+          {loading ? <LoadingState message="Memuatkan tugasan..." /> : hasError ? null : duties.length || pastDuties.length ? <>
+            {duties.length ? duties.map(item => renderDuty(item)) : <p className="mb-3 text-sm">Tiada tugasan akan datang.</p>}
+            {pastDuties.length > 0 && <details className="workspace-disclosure mt-4" open={!duties.length}>
+              <summary>Tugasan lepas (14 hari) <ChevronDown size={15} aria-hidden="true"/></summary>
+              <div className="mt-3">{pastDuties.map(item => renderDuty(item, true))}</div>
+            </details>}
+          </> : <EmptyState title="Tiada jadual" description="Jadual anda akan dipaparkan selepas Ketua/Admin membuat tugasan." />}
         </Card>
       </div>
     );
@@ -315,6 +341,11 @@ export function SchedulePage({ auth }) {
         if (week?.tarikh_mula) setQuickDate(week.tarikh_mula.slice(0, 10));
         setPostPage(1);
       }}><option value="" disabled>Pilih minggu</option>{weeks.map(week => <option key={week.id_jadual_mingguan} value={week.id_jadual_mingguan}>{dateLabel(week.tarikh_mula, {day:'numeric',month:'short'})} – {dateLabel(week.tarikh_tamat)} · {week.status_jadual}</option>)}</Select></Field>{selectedWeek && <Badge tone={statusTone(selectedWeek.status_jadual)}>{selectedWeek.status_jadual}</Badge>}</div>
+      <div className="flex flex-wrap items-end gap-3">
+        <Field label="Cipta minggu baharu (mula hari Isnin)"><Input type="date" value={newWeekStart || currentMonday} onChange={event => setNewWeekStart(event.target.value)} /></Field>
+        <Button type="button" variant="ghost" disabled={saving} onClick={createWeek}><Plus size={16} aria-hidden="true"/>Cipta minggu baharu</Button>
+        {weeksQuery.isSuccess && !weeks.some(week => week.tarikh_mula?.slice(0, 10) <= today && week.tarikh_tamat?.slice(0, 10) >= today) && <small className="text-secondary-token">Belum ada jadual untuk minggu ini. Cipta minggu baharu untuk mula menugaskan pengawal.</small>}
+      </div>
       <div className="workspace-tabs schedule-tabs" aria-label="Paparan jadual"><button aria-pressed={scheduleView === 'assignments'} onClick={() => setScheduleView('assignments')}><CalendarDays size={16} aria-hidden="true"/> Tugasan & liputan</button><button aria-pressed={scheduleView === 'settings'} onClick={() => setScheduleView('settings')}><SlidersHorizontal size={16} aria-hidden="true"/> Tetapan & import</button></div>
       {lockedForChief && <div className="schedule-lock"><LockKeyhole size={18} aria-hidden="true"/><p>Jadual dikunci. Anda boleh menyemak tugasan. Hubungi Admin untuk membuat perubahan.</p></div>}
       <div className="space-y-5">

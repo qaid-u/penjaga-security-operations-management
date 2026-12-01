@@ -5,6 +5,10 @@ import api from '../api/axios';
 import { ROLE, notifyAction, notifyError, notifySuccess, statusTone } from '../utils/helpers';
 import { PageHeader, Card, AlertMessage, Field, Input, Select, Textarea, Button, Badge, EmptyState, AttachmentLinks, Pagination, LoadingState } from '../components/ui';
 import { ReportDetailContent } from '../components/ReportDetailContent';
+import { klToday } from '../utils/periodRange';
+
+const newForm = () => ({ status_tindakan: 'Baru', tahap_keutamaan: 'High', tarikh_mula: klToday() });
+const priorityFor = (risk) => (risk === 'Critical' || risk === 'High' ? risk : 'Medium');
 
 export function FollowUp({ auth }) {
   const canManageFollowUp = auth.user?.nama_peranan === ROLE.admin;
@@ -12,7 +16,7 @@ export function FollowUp({ auth }) {
   const [candidatePage, setCandidatePage] = useState(1);
   const [creating, setCreating] = useState(false);
   const queryClient = useQueryClient();
-  const [form, setForm] = useState({ status_tindakan: 'Baru', tahap_keutamaan: 'High' });
+  const [form, setForm] = useState(newForm);
   const [filters, setFilters] = useState({ status: '', priority: '', search: '' });
   const [reportSearch, setReportSearch] = useState('');
   const [notes, setNotes] = useState({});
@@ -24,6 +28,8 @@ export function FollowUp({ auth }) {
 
   const actionsQuery = useQuery({ queryKey: ['actions'], queryFn: async ({ signal }) => (await api.get('/actions', { signal })).data });
   const candidatesQuery = useQuery({ queryKey: ['follow-up-reports', reportSearch, candidatePage], queryFn: async ({ signal }) => (await api.get('/reports', { signal, params: { follow_up: 'pending', search: reportSearch, page: candidatePage, limit: 50 } })).data, enabled: canManageFollowUp });
+  const chiefsQuery = useQuery({ queryKey: ['users'], queryFn: async ({ signal }) => (await api.get('/users', { signal })).data, enabled: canManageFollowUp });
+  const chiefs = (chiefsQuery.data || []).filter((u) => u.nama_peranan === ROLE.chief && u.status_akaun === 'Aktif');
   const actions = actionsQuery.data || [];
   const filteredReportsForAction = candidatesQuery.data?.data || [];
   const candidateTotal = candidatesQuery.data?.meta?.total ?? filteredReportsForAction.length;
@@ -46,7 +52,7 @@ export function FollowUp({ auth }) {
     setCreating(true);
     try {
       await api.post('/actions', { ...form, id_laporan: Number(form.id_laporan) });
-      setForm({ status_tindakan: 'Baru', tahap_keutamaan: 'High' });
+      setForm(newForm());
       setCandidatePage(1);
       notifySuccess('Tindakan susulan disimpan');
       load();
@@ -136,14 +142,14 @@ export function FollowUp({ auth }) {
             {candidatesQuery.isError && <AlertMessage>Pilihan laporan belum dapat dimuatkan. <button type="button" className="underline" onClick={() => candidatesQuery.refetch()}>Cuba lagi</button></AlertMessage>}
             {candidatesQuery.isLoading && <p role="status">Memuatkan pilihan laporan...</p>}
             <Field label="Laporan">
-              <Select required value={form.id_laporan || ''} onChange={(e) => setForm({ ...form, id_laporan: e.target.value })}>
+              <Select required value={form.id_laporan || ''} onChange={(e) => setForm({ ...form, id_laporan: e.target.value, tahap_keutamaan: priorityFor(filteredReportsForAction.find((r) => String(r.id_laporan) === e.target.value)?.tahap_risiko) })}>
                 <option value="">Pilih laporan diluluskan</option>
                 {filteredReportsForAction.map((r) => <option key={r.id_laporan} value={r.id_laporan}>{r.tajuk_laporan} - {r.nama_pos} - {r.tahap_risiko}</option>)}
               </Select>
             </Field>
             {!candidatesQuery.isPending && !candidatesQuery.isError && !filteredReportsForAction.length && <AlertMessage type="success">Tiada laporan diluluskan yang sepadan dan memerlukan tindakan susulan.</AlertMessage>}
             <Pagination page={candidatePage} totalPages={candidatesQuery.data?.meta?.totalPages || 1} onPageChange={changeCandidatePage} />
-            <Field label="Pegawai bertanggungjawab"><Input required value={form.pegawai_bertanggungjawab || ''} onChange={(e) => setForm({ ...form, pegawai_bertanggungjawab: e.target.value })} /></Field>
+            <Field label="Pegawai bertanggungjawab"><Input required list="pegawai-ketua" value={form.pegawai_bertanggungjawab || ''} onChange={(e) => setForm({ ...form, pegawai_bertanggungjawab: e.target.value })} /><datalist id="pegawai-ketua">{chiefs.map((u) => <option key={u.id_pengguna} value={u.nama_penuh} />)}</datalist></Field>
             <Field label="Tindakan diambil"><Textarea required rows={4} value={form.tindakan_diambil || ''} onChange={(e) => setForm({ ...form, tindakan_diambil: e.target.value })} /></Field>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Keutamaan"><Select value={form.tahap_keutamaan} onChange={(e) => setForm({ ...form, tahap_keutamaan: e.target.value })}><option>Medium</option><option>High</option><option>Critical</option></Select></Field>

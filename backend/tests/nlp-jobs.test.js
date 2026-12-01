@@ -48,6 +48,12 @@ test('durable analysis jobs and report intelligence use an isolated synthetic sc
       first=await queue();assert.equal((await queue()).id_job,first.id_job);assert.equal((await pool.query('select count(*)::int n from tbl_job_nlp')).rows[0].n,1);
       const view=await request('/api/reports/1/analysis',3);assert.equal(view.status,200);assert.equal(view.data.analysis,null);assert.equal(view.data.job.status,'pending');
       assert.equal((await request('/api/reports/1',3)).data.report.tahap_risiko,'Unknown');
+      assert.equal((await request('/api/reports/1',2)).data.report.ada_tugasan,false);
+      await pool.query(`with w as (insert into tbl_jadual_mingguan(tarikh_mula,tarikh_tamat) values(current_date,current_date+6) returning id_jadual_mingguan)
+        insert into tbl_jadual_bertugas(id_jadual_mingguan,id_pengguna,id_pos,tarikh_tugas,syif,masa_mula,masa_tamat) select id_jadual_mingguan,3,1,current_date,'Malam','23:00','07:00' from w`);
+      assert.equal((await request('/api/reports/1',2)).data.report.ada_tugasan,true);
+      assert.equal((await request('/api/reports/2',2)).data.report.ada_tugasan,false);
+      assert.equal((await request('/api/reports?limit=5',2)).data.data.find(r=>r.id_laporan===1).ada_tugasan,true);
     });
     await t.test('worker uses actual local inference and persists evidence without official decisions',async()=>{
       assert.equal(await runJob(),true);
