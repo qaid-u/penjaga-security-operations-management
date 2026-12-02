@@ -34,7 +34,7 @@ test('workflow regressions use disposable schema and real authenticated APIs',as
       insert into tbl_hasil_nlp(id_laporan,teks_diproses,kategori_dikesan,skor_risiko,tahap_risiko,metadata)
       values(66,'Smoke','Kebakaran',90,'Critical','{"sourceChecks":{"status":"needs_review"}}');
       insert into tbl_checklist(id_checklist,nama_checklist,status_aktif) values(1,'Doors',true),(2,'Lights',true),(3,'Retired',false);
-      insert into tbl_jadual_mingguan(id_jadual_mingguan,tarikh_mula,tarikh_tamat) values(1,current_date-2,current_date+5);
+      insert into tbl_jadual_mingguan(id_jadual_mingguan,tarikh_mula,tarikh_tamat,status_jadual) values(1,current_date-2,current_date+5,'Disahkan');
       insert into tbl_jadual_bertugas(id_jadual,id_jadual_mingguan,id_pengguna,id_pos,tarikh_tugas,syif,masa_mula,masa_tamat)
       values(1,1,3,1,(now() at time zone 'Asia/Kuala_Lumpur')::date-1,'Malam','23:00','08:00'),
             (2,1,3,1,(now() at time zone 'Asia/Kuala_Lumpur')::date-1,'Pagi','07:00','16:00'),
