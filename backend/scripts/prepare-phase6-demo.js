@@ -29,7 +29,7 @@ async function main() {
       if ((await client.query('select version from phase6_demo_manifest')).rows[0]?.version !== 1) throw new Error('Unexpected demonstration version.');
       await client.query(await fs.readFile(path.join(__dirname,'../database/migrations/004_nlp_review.sql'),'utf8'));
       await upgradeDemoPosts(client);
-      await client.query("insert into tbl_jadual_mingguan(tarikh_mula,tarikh_tamat,tajuk_jadual,dicipta_oleh) select current_date-1,current_date+5,'DEMO Phase 6',1 where not exists(select 1 from tbl_jadual_mingguan where current_date between tarikh_mula and tarikh_tamat)");
+      await client.query("insert into tbl_jadual_mingguan(tarikh_mula,tarikh_tamat,tajuk_jadual,status_jadual,dicipta_oleh) select current_date-1,current_date+5,'DEMO Phase 6','Disahkan',1 where not exists(select 1 from tbl_jadual_mingguan where current_date between tarikh_mula and tarikh_tamat)");
       await client.query('commit');
       // The demo must have the same schema as the application, or newer features fail against it.
       await migrate(pool);
@@ -51,8 +51,8 @@ async function main() {
         ('DEMO Pencerobohan','High',array['pencerobohan','pecah masuk']),('Rondaan Biasa','Low',array['rondaan','selamat']);
       insert into tbl_checklist(nama_checklist,penerangan_checklist,kategori_checklist) values
         ('DEMO Pintu diperiksa','Pemeriksaan sintetik sahaja','DEMO');
-      insert into tbl_jadual_mingguan(tarikh_mula,tarikh_tamat,tajuk_jadual,dicipta_oleh)
-        values(current_date-1,current_date+5,'DEMO Phase 6',1);
+      insert into tbl_jadual_mingguan(tarikh_mula,tarikh_tamat,tajuk_jadual,status_jadual,dicipta_oleh)
+        values(current_date-1,current_date+5,'DEMO Phase 6','Disahkan',1);
       insert into tbl_keperluan_pos(id_pos,syif,bilangan_diperlukan) values(1,'Pagi',1),(2,'Malam',1);
       create table phase6_demo_manifest(version int not null,created_at timestamptz default now());
       insert into phase6_demo_manifest(version) values(1);

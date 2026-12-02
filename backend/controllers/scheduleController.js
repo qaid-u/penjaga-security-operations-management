@@ -192,6 +192,7 @@ const getMySchedule = async (req, res) => {
        ${latestAssignmentChange}
        left join tbl_kehadiran_tugas a on a.id_jadual = s.id_jadual
        where s.id_pengguna = $1 and (s.tarikh_tugas >= ${todaySql} - 14 or ${eligibleSql('s')})
+         and (w.status_jadual <> 'Draf' or a.masa_check_in is not null)
        order by s.tarikh_tugas, s.masa_mula`,
       [req.user.id_pengguna]
     );
@@ -701,7 +702,9 @@ const checkAttendance = async (req, res, action) => {
     const assignment = await client.query(
       `select id_jadual, id_pengguna
        from tbl_jadual_bertugas
-       where id_jadual = $1 and id_pengguna = $2 and ${action === 'check-in' ? checkInSql() : eligibleSql()}
+       where id_jadual = $1 and id_pengguna = $2 and ${action === 'check-in'
+         ? `${checkInSql()} and exists (select 1 from tbl_jadual_mingguan w where w.id_jadual_mingguan = tbl_jadual_bertugas.id_jadual_mingguan and w.status_jadual <> 'Draf')`
+         : eligibleSql()}
        for update`,
       [req.params.id, req.user.id_pengguna]
     );

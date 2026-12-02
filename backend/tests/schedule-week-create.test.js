@@ -23,7 +23,7 @@ test('POST /jadual/mingguan creates empty Monday weeks and guards see past shift
     await pool.query(`insert into tbl_pengguna(id_pengguna,id_peranan,nama_penuh,nama_pengguna,emel,kata_laluan) values
       (1,1,'Admin','admin','admin@example.invalid',$1),(2,2,'Chief','chief','chief@example.invalid',$1),(3,3,'Guard','guard','guard@example.invalid',$1),(4,3,'Other','other','other@example.invalid',$1)`,[hash]);
     await pool.query(`insert into tbl_pos_kawalan(id_pos,nama_pos) values(1,'Post A');
-      insert into tbl_jadual_mingguan(id_jadual_mingguan,tarikh_mula,tarikh_tamat) values(100,current_date-30,current_date+30);
+      insert into tbl_jadual_mingguan(id_jadual_mingguan,tarikh_mula,tarikh_tamat,status_jadual) values(100,current_date-30,current_date+30,'Disahkan');
       insert into tbl_jadual_bertugas(id_jadual_mingguan,id_pengguna,id_pos,tarikh_tugas,syif,masa_mula,masa_tamat) values
       (100,3,1,(now() at time zone 'Asia/Kuala_Lumpur')::date-5,'Pagi','07:00','16:00'),
       (100,3,1,(now() at time zone 'Asia/Kuala_Lumpur')::date-20,'Pagi','07:00','16:00'),
@@ -54,6 +54,18 @@ test('POST /jadual/mingguan creates empty Monday weeks and guards see past shift
       assert.equal(mine.data.length,1);
       assert.equal(mine.data[0].id_pengguna,3);
       assert.equal(mine.data[0].upcoming,false);
+    });
+    await t.test('guards cannot see or check in to duties in a draft week until it is confirmed',async()=>{
+      const duty=(await pool.query("insert into tbl_jadual_bertugas(id_jadual_mingguan,id_pengguna,id_pos,tarikh_tugas,syif,masa_mula,masa_tamat) values(100,3,1,(now() at time zone 'Asia/Kuala_Lumpur')::date,'Pagi','00:00','23:59') returning id_jadual")).rows[0].id_jadual;
+      const ids=async()=>(await request('/jadual/my-schedule',3)).data.map(row=>row.id_jadual);
+      await pool.query("update tbl_jadual_mingguan set status_jadual='Draf' where id_jadual_mingguan=100");
+      assert.ok(!(await ids()).includes(duty));
+      assert.equal((await request(`/jadual/assignments/${duty}/check-in`,3,'POST')).status,404);
+      await pool.query("update tbl_jadual_mingguan set status_jadual='Disahkan' where id_jadual_mingguan=100");
+      assert.ok((await ids()).includes(duty));
+      assert.equal((await request(`/jadual/assignments/${duty}/check-in`,3,'POST')).status,200);
+      await pool.query("update tbl_jadual_mingguan set status_jadual='Draf' where id_jadual_mingguan=100");
+      assert.ok((await ids()).includes(duty),'a recorded check-in stays visible if the week is reopened');
     });
   }finally{
     if(server)await new Promise(resolve=>server.close(resolve));
