@@ -108,3 +108,22 @@ test('database migrations enforce integrity, preserve rows and remain safe to re
     });
   }finally{await pool.end();await admin.query(`drop schema ${schema} cascade`);await admin.end();}
 });
+
+test('migration 012 restores the unique attendance and action indexes on databases that predate them',async()=>{
+  const schema=`penjaga_index_drift_${process.pid}_${Date.now()}`;
+  const admin=new Pool(dbOptions());
+  const pool=new Pool({...dbOptions(),options:`-c search_path=${schema} -c timezone=Asia/Kuala_Lumpur`});
+  const names=['uq_kehadiran_jadual','uq_tindakan_laporan'];
+  const unique=async()=>(await pool.query("select c.relname from pg_class c join pg_index i on i.indexrelid=c.oid where c.relnamespace=current_schema()::regnamespace and i.indisunique and c.relname=any($1) order by 1",[names])).rows.map(r=>r.relname);
+  try{
+    await admin.query(`create schema ${schema}`);
+    await migrate(pool,{initialize:true});
+    assert.deepEqual(await unique(),[...names].sort());
+    for(const name of names)await pool.query(`drop index ${name}`);
+    await pool.query("delete from tbl_schema_migrations where left(name,4)='012_'");
+    assert.deepEqual(await unique(),[]);
+    const result=await migrate(pool);
+    assert.deepEqual(result.applied.map(m=>m.name??m),['012_unique_attendance_and_action_indexes.sql']);
+    assert.deepEqual(await unique(),[...names].sort());
+  }finally{await pool.end();await admin.query(`drop schema ${schema} cascade`);await admin.end();}
+});
