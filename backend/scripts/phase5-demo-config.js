@@ -2,7 +2,7 @@ const path = require('node:path');
 require('dotenv').config({ path: path.join(__dirname, '../.env') });
 const database = 'penjaga_phase5_demo';
 function configureDemo(targetDatabase = database) {
-  if (!['penjaga_phase5_demo', 'penjaga_phase6_demo'].includes(targetDatabase)) throw new Error('Only isolated demonstration database names are allowed.');
+  if (!['penjaga_phase5_demo', 'penjaga_phase6_demo', 'penjaga_demo'].includes(targetDatabase)) throw new Error('Only isolated demonstration database names are allowed.');
   const localConfig = path.join(__dirname,'../../.phase5-runtime.local/connection.json');
   if (require('node:fs').existsSync(localConfig)) {
     const local = JSON.parse(require('node:fs').readFileSync(localConfig,'utf8'));
