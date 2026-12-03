@@ -136,6 +136,26 @@ test('security controls through real APIs on a disposable schema',async t=>{
       for(const user of list.data){assert.equal('no_kad_pengenalan' in user,false);assert.equal('kata_laluan' in user,false);}
     });
 
+    await t.test('an admin can reset a forgotten password, which ends old sessions',async()=>{
+      const admin=await tokenFor('admin');const before=await tokenFor('guard');
+      const temporary='kopi panas hujung minggu';
+      const reset=(id,kata_laluan=temporary,token=admin)=>send(`/api/users/${id}/password`,{method:'POST',token,body:{kata_laluan}});
+      assert.equal((await reset(3,temporary,before)).status,403);
+      assert.equal((await reset(1)).status,409);
+      assert.equal((await reset(3,'short')).status,400);
+      assert.equal((await reset(9999)).status,404);
+      // Tokens carry whole seconds, so the reset has to fall in a later second than the old session.
+      await new Promise(resolve=>setTimeout(resolve,1100));
+      assert.equal((await reset(3)).status,200);
+      assert.equal((await send('/api/auth/me',{token:before})).status,401);
+      assert.equal((await login('guard')).status,401);
+      assert.equal((await login('guard',temporary)).status,200);
+      const row=await auditRow('RESET_PASSWORD');
+      assert.equal(row.id_pengguna,1);assert.equal(JSON.stringify(row).includes(temporary),false);
+      // Later tests sign in with the shared password again.
+      await pool.query('update tbl_pengguna set kata_laluan=$1, kata_laluan_ditukar=null where id_pengguna=3',[hash]);
+    });
+
     await t.test('multipart uploads still record the client address',async()=>{
       await pool.query(`insert into tbl_pos_kawalan(id_pos,nama_pos) values(901,'Security post');
         insert into tbl_laporan_harian(id_laporan,id_pengguna,id_pos,tajuk_laporan,syif,tarikh_laporan,masa_laporan,kandungan_laporan,status_laporan)
