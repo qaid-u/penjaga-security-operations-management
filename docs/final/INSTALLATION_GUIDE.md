@@ -43,7 +43,7 @@ Open the displayed local URL (normally localhost:5173). Login with the privately
 
 ## Isolated reproducible academic demo
 
-Follow [live demonstration](../psm/LIVE_DEMONSTRATION_SCRIPT.md). It creates only `penjaga_phase6_demo` on a local server, never resets existing databases, and requires PHASE6_DEMO_PASSWORD. Optional standalone cluster: `node backend/scripts/start-phase5-postgres.js` (PostgreSQL binaries must be in PATH; binds127.0.0.1:55435 and stores private settings in ignored `.phase5-runtime.local`). Keep these local credentials private.
+Follow [live demonstration](../academic/psm/LIVE_DEMONSTRATION_SCRIPT.md). It creates only `penjaga_phase6_demo` on a local server, never resets existing databases, and requires PHASE6_DEMO_PASSWORD. Optional standalone cluster: `node backend/scripts/start-phase5-postgres.js` (PostgreSQL binaries must be in PATH; binds127.0.0.1:55435 and stores private settings in ignored `.phase5-runtime.local`). Keep these local credentials private.
 
 ## Verification
 

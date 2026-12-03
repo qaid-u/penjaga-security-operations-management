@@ -15,7 +15,7 @@ Ground/mezzanine glazing, a deep steel entrance canopy with triangular trusses, 
 - `UTC_exterior_preview.png`, `UTC_street_preview.png`, `UTC_tower_preview.png`, `UTC_mall_preview.png`, `UTC_corner_preview.png`, `UTC_plan_preview.png`: elevated, UTC entrance, tower/portico, mall front, mall corner and plan views.
 - `model_manifest.json`: references, identity, counts, bounds and limitations.
 - `build_utc.py`, `finish_utc.py`: procedural source, run in order inside Blender. The build reads only whitelisted helper function definitions from `../bdara/build_bdara.py` and the facade helpers from `../rumah_ss_vip/build_residence.py`; it does not execute those models' scene setup. The finish uses temporary outputs before replacement, saves the isolated model and opens it as a normal editable file.
-- `verify_utc.mjs`: actual Three.js GLTFLoader validation. Run `node artifacts/utc/verify_utc.mjs` from the repository root.
+- `verify_utc.mjs`: actual Three.js GLTFLoader validation. Run `node design/3d-models/utc/verify_utc.mjs` from the repository root.
 - `backups/Before_UTC_Creation_20261025.blend`: the Blender session before this model was created.
 
 ## Structure, scale and verification

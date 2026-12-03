@@ -16,7 +16,7 @@ Installation required `--legacy-peer-deps` because the existing dependency tree 
 
 ## Asset configuration and inspection
 
-Original: `artifacts/suk/Bangunan_SUK_Exterior.glb`.
+Original: `design/3d-models/suk/Bangunan_SUK_Exterior.glb`.
 
 Approved public copy: `public/models/Bangunan_SUK.glb`. The user explicitly approved public distribution of this generated exterior demo model. Anyone with its URL can retrieve it; page authorization does not protect public assets. Do not put restricted future models here.
 
@@ -85,7 +85,7 @@ npm run test:building:browser
 
 `check` runs the existing lint, backend syntax checks and production build. The model suite validates source equality, actual GLB parsing, anchors/materials/ground, transformed parents, focus positions and mobile framing.
 
-The browser suite starts a local Vite server on port 4175 and uses installed Microsoft Edge with software WebGL. It seeds only local client auth state for role checks; it does not authenticate against production or verify JWT issuance. Browser tests cover all seven markers, panel updates, reset/zoom/rotation, keyboard selection, mobile width, role rejection, download retry and unsupported WebGL. Physical touch gestures and real backend workflows require device / integration testing. Test traces and failure screenshots go to ignored `test-results/`; presentation captures go to `artifacts/suk/phase2-*.png`.
+The browser suite starts a local Vite server on port 4175 and uses installed Microsoft Edge with software WebGL. It seeds only local client auth state for role checks; it does not authenticate against production or verify JWT issuance. Browser tests cover all seven markers, panel updates, reset/zoom/rotation, keyboard selection, mobile width, role rejection, download retry and unsupported WebGL. Physical touch gestures and real backend workflows require device / integration testing. Test traces and failure screenshots go to ignored `test-results/`; presentation captures go to `design/3d-models/suk/phase2-*.png`.
 
 Final results: `npm run check` passed; the model suite passed 5/5 tests; the Edge browser suite passed 5/5 scenarios in 57.1 seconds. Desktop and 390-pixel mobile screenshots were visually inspected. The public GLB and production `dist/models/Bangunan_SUK.glb` also have identical SHA-256 hashes.
 

@@ -4,10 +4,10 @@
 >
 > **Penanda dalam draf ini:**
 > - **[MASUKKAN]**: data yang belum dikumpul (ujian penerimaan pengguna, UAT) atau angka yang perlu dijalankan semula. Jangan isi dengan anggaran.
-> - **[RAJAH]**: tangkapan skrin atau gambar rajah yang perlu disediakan. Tangkapan skrin sintetik sedia ada disenaraikan dalam `docs/psm/evidence/SCREENSHOT_INDEX.md`.
+> - **[RAJAH]**: tangkapan skrin atau gambar rajah yang perlu disediakan. Tangkapan skrin sintetik sedia ada disenaraikan dalam `docs/academic/psm/evidence/SCREENSHOT_INDEX.md`.
 > - **[SEMAK]**: perkara yang perlu disahkan oleh pelajar atau penyelia.
 >
-> **Sumber angka:** `docs/testing/AUTOMATIC_CLASSIFICATION.md`, `backend/ml/model/classification-training-report.json`, `docs/testing/evidence/classification-2000-evaluation.json`, `docs/psm/FINAL_TESTING_REPORT.md`, `docs/psm-evaluation/FUNCTIONAL_TEST_RESULTS.md` dan `SECURITY_TEST_REPORT.md`. Bilangan ujian pelayan (147) dan ujian logik bangunan (33) diambil daripada larian November 2026; beberapa dokumen Oktober 2026 masih mencatat angka lama (33 dan 10). Jalankan semula semua suite sebelum penyerahan dan kemas kini Jadual 5.2.
+> **Sumber angka:** `docs/testing/AUTOMATIC_CLASSIFICATION.md`, `backend/ml/model/classification-training-report.json`, `docs/testing/evidence/classification-2000-evaluation.json`, `docs/academic/psm/FINAL_TESTING_REPORT.md`, `docs/academic/psm-evaluation/FUNCTIONAL_TEST_RESULTS.md` dan `SECURITY_TEST_REPORT.md`. Bilangan ujian pelayan (147) dan ujian logik bangunan (33) diambil daripada larian November 2026; beberapa dokumen Oktober 2026 masih mencatat angka lama (33 dan 10). Jalankan semula semua suite sebelum penyerahan dan kemas kini Jadual 5.2.
 
 ---
 
@@ -367,7 +367,7 @@ Sasaran 30 FPS tidak dicapai dalam persekitaran WebGL perisian. WebGL perisian m
 
 ## 5.8 Pengujian Penerimaan Pengguna (UAT)
 
-Pengujian penerimaan pengguna bertujuan menilai kebolehgunaan sistem oleh bakal pengguna sebenar. Pelan ujian disediakan dalam `docs/psm-evaluation/USER_ACCEPTANCE_TEST_PLAN.md`. Responden diberi senario tugasan mengikut peranan, kemudian menjawab soal selidik kebolehgunaan yang dibina khusus untuk projek ini. Soal selidik ini mempunyai sembilan item berskala Likert 1–5 (1: sangat tidak setuju, 5: sangat setuju) serta pilihan "Tidak berkaitan". Soal selidik ini bukan instrumen *System Usability Scale* (SUS). Oleh itu, keputusan dilaporkan sebagai taburan dan median bagi setiap item, bukan sebagai skor SUS.
+Pengujian penerimaan pengguna bertujuan menilai kebolehgunaan sistem oleh bakal pengguna sebenar. Pelan ujian disediakan dalam `docs/academic/psm-evaluation/USER_ACCEPTANCE_TEST_PLAN.md`. Responden diberi senario tugasan mengikut peranan, kemudian menjawab soal selidik kebolehgunaan yang dibina khusus untuk projek ini. Soal selidik ini mempunyai sembilan item berskala Likert 1–5 (1: sangat tidak setuju, 5: sangat setuju) serta pilihan "Tidak berkaitan". Soal selidik ini bukan instrumen *System Usability Scale* (SUS). Oleh itu, keputusan dilaporkan sebagai taburan dan median bagi setiap item, bukan sebagai skor SUS.
 
 **[MASUKKAN]** Bilangan responden mengikut peranan (Pengawal Keselamatan, Ketua Pengawal, Pentadbir), tarikh dan lokasi ujian, peranti yang digunakan, serta cara persetujuan responden diperoleh.
 

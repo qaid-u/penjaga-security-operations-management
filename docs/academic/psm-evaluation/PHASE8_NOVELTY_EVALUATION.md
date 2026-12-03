@@ -10,7 +10,7 @@ From the repository root:
 
 ```powershell
 node --test scripts/event-dialogue-evaluation.test.mjs
-node scripts/evaluate-event-dialogue.mjs --output docs/psm-evaluation/evidence/phase8-synthetic.json
+node scripts/evaluate-event-dialogue.mjs --output docs/academic/psm-evaluation/evidence/phase8-synthetic.json
 ```
 
 The first command tests metric arithmetic, omitted/extra events, malformed input, provider provenance, de-identification checks, grouped splits and local replay. The second creates a reproducible result with the fixture/model/engine hashes and case-level scores. Without `--output`, JSON is printed to the terminal. No network request, Gemini request, database write or notification occurs.
@@ -73,7 +73,7 @@ All 11 supplied replies currently replay. Three previously unstated actions, one
 Prepare a local, blinded packet without gold annotations or synthetic replies:
 
 ```powershell
-node scripts/evaluate-event-dialogue.mjs --export-provider-input artifacts/phase8-provider-input.json
+node scripts/evaluate-event-dialogue.mjs --export-provider-input design/3d-models/phase8-provider-input.json
 ```
 
 This only writes a file. It contains the exact `promptText`, its SHA-256 and the source fixture SHA-256. No provider request occurs. An operator can run that unchanged prompt independently with a chosen Gemini model, capture the raw response, and wrap its predictions with truthful provenance. Record the exact model identifier, UTC generation time, prompt hash, fixture hash and that the output was not human-edited. Keep the original response and inference settings with the experiment record. Deterministic schema conversion is acceptable if documented; correcting predictions by hand is not an independent baseline. For operational reports, use only data cleared for that external experiment; this package does not authorize disclosure.
@@ -113,7 +113,7 @@ The supplied import must have this structure; placeholders below must be replace
 The F01 fragment above is a **schema example**, not a Gemini prediction or a complete/correct annotation. Every original-text extraction item must have verbatim `text`, `start`, `end`; times can also include `normalizedTime`. Offsets are zero-based JavaScript UTF-16 indices into the unchanged original report. A confirmed location requires an `id_lokasi` from that fixture catalogue. Duplicate IDs, foreign categories/locations, invalid offsets or missing provenance fail validation.
 
 ```powershell
-node scripts/evaluate-event-dialogue.mjs --gemini-predictions artifacts/actual-gemini-predictions.json --output docs/psm-evaluation/evidence/phase8-with-external-baseline.json
+node scripts/evaluate-event-dialogue.mjs --gemini-predictions design/3d-models/actual-gemini-predictions.json --output docs/academic/psm-evaluation/evidence/phase8-with-external-baseline.json
 ```
 
 Without a file, `geminiOnly.status` is `not-run` and there are no numeric provider accuracy fields. A partial import is labelled `partial`; its comparison includes all local metrics recomputed on exactly the same supplied subset. Do not compare its partial score with the full local dataset. The script validates recorded provenance and schema; it cannot independently prove who generated a file.
@@ -141,7 +141,7 @@ An event annotation for the synthetic text `Api di LG.` could be:
 The validator checks required fields, unique pseudonymous IDs, allowed placeholder forms, redaction-list agreement, common email/phone/identity-number patterns, assertion vocabulary, event offsets and location state/identity consistency. These checks cannot guarantee anonymity; an authorized human must review names, indirect identifiers, free text and the catalogue snapshot. Independent annotation drafts are valid collector records, but the splitter accepts only adjudicated rows. Run it on the adjudicated file:
 
 ```powershell
-node scripts/evaluate-event-dialogue.mjs --annotations artifacts/adjudicated-event-reports.jsonl --split-seed penjaga-holdout-v1 --output artifacts/event-holdout-manifest.json
+node scripts/evaluate-event-dialogue.mjs --annotations design/3d-models/adjudicated-event-reports.jsonl --split-seed penjaga-holdout-v1 --output design/3d-models/event-holdout-manifest.json
 ```
 
 The result is a manifest of report IDs, not new training data and not an evaluation result. Until actual adjudicated annotations and a frozen holdout exist, report the collection and independent validation as pending. Until real participants complete the relevant comparison, report human benefit as unmeasured.

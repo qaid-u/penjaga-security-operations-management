@@ -56,7 +56,7 @@ Docker contexts exclude private .env files, uploads, local PostgreSQL state and 
 
 ## Model distribution
 
-The user approved the exterior demo GLB in public/models. Served file: `public/models/Bangunan_SUK.glb`, 2,537,652 bytes. Source and backup remain in artifacts/suk and were explicitly pushed to GitHub main. This asset is conceptual, not surveyed. Operational APIs remain authenticated; asset privacy and API authorization are separate boundaries. Recheck approval before replacing the exterior or adding internal plans.
+The user approved the exterior demo GLB in public/models. Served file: `public/models/Bangunan_SUK.glb`, 2,537,652 bytes. Source and backup remain in design/3d-models/suk and were explicitly pushed to GitHub main. This asset is conceptual, not surveyed. Operational APIs remain authenticated; asset privacy and API authorization are separate boundaries. Recheck approval before replacing the exterior or adding internal plans.
 
 ## Health, smoke and troubleshooting
 

@@ -14,7 +14,7 @@ test-results/
 playwright-report/
 *.local
 *.blend1
-docs/psm-evaluation/data/
+docs/academic/psm-evaluation/data/
 .env
 backend/.env
 .env.deployment

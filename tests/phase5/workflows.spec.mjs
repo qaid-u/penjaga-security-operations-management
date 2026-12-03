@@ -19,7 +19,7 @@ test('R01 genuine login, database-connected mapped hotspot, history, module and 
   await expect(page.getByLabel('Butiran laporan dipilih')).toContainText('Dalam Tindakan');
   await page.getByLabel('Butiran laporan dipilih').getByRole('link',{name:'Buka modul laporan'}).click();await expect(page).toHaveURL(/semakan$/);
   await page.getByRole('link',{name:'Pusat Kawalan 3D',exact:true}).click();await expect(page.locator('canvas')).toBeVisible();
-  expect(errors).toEqual([]);await page.screenshot({path:'artifacts/suk/djm-posts-live-demo.png',fullPage:true});
+  expect(errors).toEqual([]);await page.screenshot({path:'design/3d-models/suk/djm-posts-live-demo.png',fullPage:true});
 });
 test('R02 account switches never display the previous guard report cache',async({page})=>{
   const consoleErrors=[];page.on('console',(message)=>{if(message.type()==='error')consoleErrors.push(message.text());});

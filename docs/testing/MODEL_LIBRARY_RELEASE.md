@@ -2,7 +2,7 @@
 
 This records the source-model release before application integration. For the current integrated dashboard, viewer and building-scoped operations, see [BUILDING_LIBRARY_INTEGRATION.md](BUILDING_LIBRARY_INTEGRATION.md).
 
-The [model catalogue](../../artifacts/README.md) links the current editable Blender files, GLB exports, previews, procedural sources and manifests. The release includes the refined DJM model and its official-post configuration, BDARA, BDMSP, BDMIM's reference to BDMSP, BSI Kota Iskandar, the shared Rumah SS/Rumah VIP asset and the new UTC Johor exterior.
+The [model catalogue](../../design/3d-models/README.md) links the current editable Blender files, GLB exports, previews, procedural sources and manifests. The release includes the refined DJM model and its official-post configuration, BDARA, BDMSP, BDMIM's reference to BDMSP, BSI Kota Iskandar, the shared Rumah SS/Rumah VIP asset and the new UTC Johor exterior.
 
 UTC is a photograph-derived exterior of the connected tower, UTC wing and Galleria corner complex. Its saved model contains 170 mesh objects, 58,930 triangles and 38 materials. The GLB is 2,895,524 bytes and has no external texture dependency. Pos UTC is identity metadata; the counter position is unconfirmed. Dimensions and concealed geometry are approximate.
 
@@ -15,11 +15,11 @@ UTC is a photograph-derived exterior of the connected tower, UTC wing and Galler
 | `node --test backend/tests/threeD.test.js` | 23 passed using isolated, rolled-back PostgreSQL fixtures |
 | `npm run test:nlp` | 41 passed, including isolated queue fixtures; provider responses mocked |
 | `npm run test:building:browser` | 19 passed in Edge, including desktop/mobile, access control and API errors |
-| `node artifacts/bdara/verify_bdara.mjs` | Passed actual Three.js GLB load and geometry/identity checks |
-| `node artifacts/bdmsp/verify_bdmsp.mjs` | Passed actual Three.js GLB load and geometry/identity checks |
-| `node artifacts/bsi/verify_bsi.mjs` | Passed, including BDMIM reuse-source resolution |
-| `node artifacts/rumah_ss_vip/verify_residence.mjs` | Passed, including separate shared identities, open porch passages and road visibility over grade changes |
-| `node artifacts/utc/verify_utc.mjs` | Passed, including the seven facade/roof groups and adjoining street elevations |
+| `node design/3d-models/bdara/verify_bdara.mjs` | Passed actual Three.js GLB load and geometry/identity checks |
+| `node design/3d-models/bdmsp/verify_bdmsp.mjs` | Passed actual Three.js GLB load and geometry/identity checks |
+| `node design/3d-models/bsi/verify_bsi.mjs` | Passed, including BDMIM reuse-source resolution |
+| `node design/3d-models/rumah_ss_vip/verify_residence.mjs` | Passed, including separate shared identities, open porch passages and road visibility over grade changes |
+| `node design/3d-models/utc/verify_utc.mjs` | Passed, including the seven facade/roof groups and adjoining street elevations |
 | `git diff --check` | Passed |
 
 All six UTC views were visually inspected. Blender was confirmed to have the standalone UTC scene open with the expected mesh count. The other new model folders retain their own documented visual checks. Geometry budgets and file sizes do not constitute device frame-rate benchmarks.

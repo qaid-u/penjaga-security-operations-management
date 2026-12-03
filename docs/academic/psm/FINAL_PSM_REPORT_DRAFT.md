@@ -89,7 +89,7 @@ flowchart LR
 
 ## 3.2 System and database design
 
-React/Router/Query handle screens and data state. Express validates tokens and current account roles before controller SQL. PostgreSQL stores20 application tables. The actual ERD and complete column declarations are in [database design](../final/technical/DATABASE_DESIGN.md); the [architecture](../final/technical/SYSTEM_ARCHITECTURE.md) includes exportable Mermaid source. Foreign keys join users, posts, assignments, attendance, reports, NLP results, reviews, actions and progress. Nullable hotspot mappings keep unlinked geometry separate from missing operational records.
+React/Router/Query handle screens and data state. Express validates tokens and current account roles before controller SQL. PostgreSQL stores20 application tables. The actual ERD and complete column declarations are in [database design](../../final/technical/DATABASE_DESIGN.md); the [architecture](../../final/technical/SYSTEM_ARCHITECTURE.md) includes exportable Mermaid source. Foreign keys join users, posts, assignments, attendance, reports, NLP results, reviews, actions and progress. Nullable hotspot mappings keep unlinked geometry separate from missing operational records.
 
 ## 3.3 Implementation approach
 
@@ -181,14 +181,14 @@ R5. W3C. (2024,12December). *Web Content Accessibility Guidelines (WCAG)2.2*. [O
 
 # Appendices and submission controls
 
-A. [Implementation audit](../final/PROJECT_IMPLEMENTATION_AUDIT.md) and [traceability](REQUIREMENTS_TRACEABILITY_MATRIX.md).
+A. [Implementation audit](../../final/PROJECT_IMPLEMENTATION_AUDIT.md) and [traceability](REQUIREMENTS_TRACEABILITY_MATRIX.md).
 
-B. [Database design/ERD](../final/technical/DATABASE_DESIGN.md), [API contract](../final/technical/API_REFERENCE.md), and [system architecture](../final/technical/SYSTEM_ARCHITECTURE.md).
+B. [Database design/ERD](../../final/technical/DATABASE_DESIGN.md), [API contract](../../final/technical/API_REFERENCE.md), and [system architecture](../../final/technical/SYSTEM_ARCHITECTURE.md).
 
 C. [Synthetic screenshot evidence](evidence/SCREENSHOT_INDEX.md) and [final test report](FINAL_TESTING_REPORT.md).
 
 D. [User evaluation plan](../psm-evaluation/USER_ACCEPTANCE_TEST_PLAN.md), [questionnaire](../psm-evaluation/USABILITY_QUESTIONNAIRE.md), and [analysis limitations](../psm-evaluation/EVALUATION_ANALYSIS.md).
 
-E. [Installation](../final/INSTALLATION_GUIDE.md), [deployment](../final/DEPLOYMENT_GUIDE.md), [user manual](../final/USER_MANUAL.md), [presentation script](PRESENTATION_SCRIPT.md) and [demo script](LIVE_DEMONSTRATION_SCRIPT.md).
+E. [Installation](../../final/INSTALLATION_GUIDE.md), [deployment](../../final/DEPLOYMENT_GUIDE.md), [user manual](../../final/USER_MANUAL.md), [presentation script](PRESENTATION_SCRIPT.md) and [demo script](LIVE_DEMONSTRATION_SCRIPT.md).
 
 Before submission: align the approved objectives/title/template; supply verified student/supervisor/session details; expand and review literature; obtain approvals and collect real evaluation data if required; replace pending results only with evidence; check citations/figure numbering and final format. Do not include tokens, passwords, personal data or restricted building plans.

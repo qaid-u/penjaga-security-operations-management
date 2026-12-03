@@ -16,7 +16,7 @@ The compound includes a two-storey white annex, low linking gallery, three detac
 - `model_manifest.json`: references, features, counts, bounds, checks and limitations.
 - `shared_model_reference.json`: two distinct building/post identities linked to the same geometry and editable source.
 - `build_residence.py`, `finish_residence.py`: procedural source, run in order inside Blender. The build reads only whitelisted geometry helper function definitions from `../bdara/build_bdara.py`; it does not execute that building's scene setup. The finish exports, renders and saves an isolated editable file using temporary output files before replacement.
-- `verify_residence.mjs`: export validation with the project's actual Three.js GLTFLoader. Run `node artifacts/rumah_ss_vip/verify_residence.mjs` from the repository root.
+- `verify_residence.mjs`: export validation with the project's actual Three.js GLTFLoader. Run `node design/3d-models/rumah_ss_vip/verify_residence.mjs` from the repository root.
 - `backups/Before_Residence_Creation_20261025.blend`: previous Blender session saved before this model was created.
 
 ## Scale, structure and verification

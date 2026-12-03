@@ -38,8 +38,8 @@ The named Phase 5/6 synthetic demo databases can be upgraded with their existing
 - `npm run test:phase5:browser`: genuine login and database-backed workflows against the isolated synthetic demo.
 - `npm run test:nlp`: official name extraction plus NLP/reviewer/queue regressions; AI-provider responses are mocked.
 
-Current browser evidence is saved under `artifacts/suk/djm-posts-*.png`; earlier model and phase evidence remains historical.
+Current browser evidence is saved under `design/3d-models/suk/djm-posts-*.png`; earlier model and phase evidence remains historical.
 
 Verified on 25 October 2026: 12 model checks, 23 PostgreSQL/API checks, 19 building browser checks, 5 genuine-login demo workflows and 41 NLP/reviewer/queue checks passed. `npm run check` passed with the existing Fast Refresh and bundle-size advisories. A direct read of `penjaga_db` confirmed all 17 post records remain, exactly seven DJM locations are linked, and all seven positions remain unconfirmed. Each current database summary returned successfully.
 
-The existing manual demo at `http://127.0.0.1:4177` was upgraded and its API restarted. Genuine demo login, all seven choices, the Level 3 label and absence of indoor markers were verified without mocked API responses; evidence: `artifacts/suk/djm-posts-manual-demo.png`.
+The existing manual demo at `http://127.0.0.1:4177` was upgraded and its API restarted. Genuine demo login, all seven choices, the Level 3 label and absence of indoor markers were verified without mocked API responses; evidence: `design/3d-models/suk/djm-posts-manual-demo.png`.

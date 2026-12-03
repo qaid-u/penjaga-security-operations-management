@@ -13,7 +13,7 @@ const bytes = await readFile(new URL('../public/models/Bangunan_SUK.glb', import
 const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
 const { scene } = await new GLTFLoader().parseAsync(buffer, '');
 const data = inspectBuilding(scene);
-const manifest = JSON.parse(await readFile(new URL('../artifacts/suk/model_manifest.json', import.meta.url), 'utf8'));
+const manifest = JSON.parse(await readFile(new URL('../design/3d-models/suk/model_manifest.json', import.meta.url), 'utf8'));
 const backendCatalogue = JSON.parse(await readFile(new URL('../backend/config/djmSecurityPosts.json', import.meta.url), 'utf8'));
 
 test('seven official posts retain stated floor labels without reusing exterior coordinates', () => {
@@ -32,7 +32,7 @@ test('seven official posts retain stated floor labels without reusing exterior c
 });
 
 test('approved public asset exactly preserves the current Blender export', async () => {
-  const original = await readFile(new URL('../artifacts/suk/Bangunan_SUK_Exterior.glb', import.meta.url));
+  const original = await readFile(new URL('../design/3d-models/suk/Bangunan_SUK_Exterior.glb', import.meta.url));
   assert.equal(createHash('sha256').update(bytes).digest('hex'), createHash('sha256').update(original).digest('hex'));
 });
 test('GLB contains real geometry, materials, ground and all seven world-space anchors', () => {

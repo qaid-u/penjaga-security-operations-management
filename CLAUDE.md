@@ -62,14 +62,14 @@ Automatic learning: a chief's explicit category confirmation (separate from repo
 ### Frontend (`src/`)
 - `App.jsx` defines role-gated routes using `<Protected roles={[...]}>`, with Malay paths: `/laporan`, `/semakan`, `/tindakan`, `/jadual`, `/pos`, `/pengguna`, `/audit`, `/notifikasi`, `/3d-command-centre`. Role gating on the frontend is presentation only. The backend is the authority.
 - `src/api/axios.js` is the single API client. It reads `VITE_API_URL`, attaches the bearer token from `localStorage`, and redirects to `/login` on a 401. `VITE_API_ORIGIN` is used for upload and media URLs.
-- The 3D command centre (`src/components/building/`, three.js via @react-three/fiber/drei) loads one GLB at a time from `public/models/`. Building and post metadata come from `backend/config/securityBuildings.json` and `djmSecurityPosts.json`, served through `/api/3d`. Marker positions are visual estimates. Blender sources live in `artifacts/`.
-- `vite.config.js` contains a custom middleware that returns 403 for private paths (`backend/`, `docs/`, `artifacts/`, `.env*`, `*.local`, `*.log`, …). If a new top-level directory must stay private, add it to that list.
+- The 3D command centre (`src/components/building/`, three.js via @react-three/fiber/drei) loads one GLB at a time from `public/models/`. Building and post metadata come from `backend/config/securityBuildings.json` and `djmSecurityPosts.json`, served through `/api/3d`. Marker positions are visual estimates. Blender sources live in `design/3d-models/`.
+- `vite.config.js` contains a custom middleware that returns 403 for private paths (`backend/`, `docs/`, `design/`, `.env*`, `*.local`, `*.log`, …). If a new top-level directory must stay private, add it to that list.
 
 ### Deployment
 - Docker Compose (`docker-compose.yml`, `Dockerfile`, `nginx.conf`) runs PostgreSQL, the API and an Nginx-served React build on a single host. Only Nginx publishes a port.
 - On Vercel, only the frontend is hosted. `npm run build:vercel` runs `scripts/check-vercel-config.mjs`, which requires `VITE_API_URL`.
-- See `DEPLOYMENT.md` and `docs/final/DEPLOYMENT_GUIDE.md`.
+- See `docs/DEPLOYMENT.md` and `docs/final/DEPLOYMENT_GUIDE.md`.
 
 ## Repository conventions
 - Hidden `.*.local/` directories and `*.local.log` files at the root are local test or runtime output (screenshots, logs, the demo cluster config at `.phase5-runtime.local/connection.json`). They are ignored, so do not commit them.
-- `docs/` contains academic (PSM) and testing documentation. The `docs/testing/*.md` notes (AUTOMATIC_CLASSIFICATION, AUTOMATIC_LEARNING, OPERATIONAL_FLOW, SCHEDULE_USABILITY, …) describe the intended behavior of each feature and are useful context before changing it.
+- `docs/` holds developer docs (`testing/`, `technical/`, `final/`) and academic PSM material (`academic/`); see `docs/README.md`. The `docs/testing/*.md` notes (AUTOMATIC_CLASSIFICATION, AUTOMATIC_LEARNING, OPERATIONAL_FLOW, SCHEDULE_USABILITY, …) describe the intended behavior of each feature and are useful context before changing it.

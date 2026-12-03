@@ -1,6 +1,6 @@
 # PENJAGA user manual
 
-This manual reflects the implemented role permissions. Screenshots use only `penjaga_phase6_demo`; names, incidents, posts and mappings are fictional. [Screenshot index](../psm/evidence/SCREENSHOT_INDEX.md) provides actual images. Arrange a private account with the administrator; no passwords are printed here.
+This manual reflects the implemented role permissions. Screenshots use only `penjaga_phase6_demo`; names, incidents, posts and mappings are fictional. [Screenshot index](../academic/psm/evidence/SCREENSHOT_INDEX.md) provides actual images. Arrange a private account with the administrator; no passwords are printed here.
 
 ## Sign in, session and navigation
 

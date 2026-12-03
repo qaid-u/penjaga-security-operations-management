@@ -21,4 +21,4 @@ Status vocabulary: Pass, Fail, Blocked, Not Run. Baseline defects and corrected 
 | U01 | Comparative UAT | Consenting human participants | Counterbalanced table/3D tasks | Real task outcomes and questionnaires | Pending Data Collection / Not Run | UAT materials | Never fabricate responses |
 | DEP01 | Deployment | Real hosting/TLS/secrets | Operator checklist | Reviewed readiness and smoke | Local configuration Pass; production Not Run | Deployment checklist | Git push is not deployment authorization |
 
-Every automated result is finalized in `docs/psm-evaluation/FUNCTIONAL_TEST_RESULTS.md`; performance and security have separate evidence-backed reports.
+Every automated result is finalized in `docs/academic/psm-evaluation/FUNCTIONAL_TEST_RESULTS.md`; performance and security have separate evidence-backed reports.

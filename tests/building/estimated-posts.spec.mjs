@@ -205,7 +205,7 @@ test('estimated markers are distinct and select an honest operation panel', asyn
   await expect(panel).toContainText(/rendah/iu);
   await expect(panel).toContainText(/belum disahkan|bukan.*disahkan/iu);
   expect(calls.every((call) => call.method === 'GET')).toBe(true);
-  await page.locator('.building-canvas').screenshot({ path: 'artifacts/integration/estimated-markers.png', scale: 'css' });
+  await page.locator('.building-canvas').screenshot({ path: 'design/3d-models/integration/estimated-markers.png', scale: 'css' });
 });
 
 test('marker toggle preserves list selection and supplied floor labels', async ({ page }) => {

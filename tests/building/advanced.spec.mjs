@@ -47,7 +47,7 @@ test('official post filters focus labelled exterior estimates and retain indepen
     await page.getByLabel('Pos keselamatan bangunan').selectOption(id);await expect(page.getByText(`Pos dipilih: ${name}`,{exact:true})).toBeVisible();await expect(page.locator('.building-hotspot')).toHaveCount(1);
     await expect(page.locator('.building-hotspot')).toHaveAttribute('data-placement','estimated');
     await expect(page.getByLabel('Pratetap kamera')).toHaveValue('selected');
-    if(id==='POST_DJM_SS_LEVEL_3')await page.getByRole('region',{name:'Model interaktif Bangunan Dato’ Jaafar Muhammad'}).screenshot({path:'artifacts/suk/djm-posts-zone.png'});
+    if(id==='POST_DJM_SS_LEVEL_3')await page.getByRole('region',{name:'Model interaktif Bangunan Dato’ Jaafar Muhammad'}).screenshot({path:'design/3d-models/suk/djm-posts-zone.png'});
   }
   await page.getByRole('button',{name:'Tetap semula',exact:true}).click();
   const before=await page.locator('canvas').screenshot();
@@ -94,7 +94,7 @@ test('analytics cards and Kuala Lumpur quick ranges drive queries and matching t
   await page.getByLabel('Tahap risiko').selectOption('');await page.getByRole('button',{name:/Laporan tanpa pautan 3D/}).click();
   await expect(page.getByLabel('Pemetaan pos')).toHaveValue('unlinked');
   await expect(page.getByRole('region',{name:'Sejarah laporan'}).getByRole('button',{name:/Sejarah tanpa pautan/})).toBeVisible();
-  await page.screenshot({path:'artifacts/suk/djm-posts-history.png',fullPage:true});
+  await page.screenshot({path:'design/3d-models/suk/djm-posts-history.png',fullPage:true});
 });
 
 test('history backend error preserves scene and recovers through retry',async({page})=>{
@@ -186,5 +186,5 @@ test('selecting a post focuses its low-confidence exterior estimate without veri
   await expect(page.locator('.building-hotspot')).toHaveCount(7);
   await expect(page.locator('.building-hotspot[data-placement="verified"]')).toHaveCount(0);
   expect(fixture.requests.every((request)=>request.method==='GET')).toBe(true);
-  await page.screenshot({path:'artifacts/suk/djm-posts-level3.png',fullPage:true});
+  await page.screenshot({path:'design/3d-models/suk/djm-posts-level3.png',fullPage:true});
 });

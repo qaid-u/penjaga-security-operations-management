@@ -1,6 +1,6 @@
 # System test plan
 
-The executable case matrix is [PHASE5_TEST_PLAN](../testing/PHASE5_TEST_PLAN.md). It records IDs, modules, objectives, preconditions, steps, expected/actual results, status, evidence and notes. [Functional results](FUNCTIONAL_TEST_RESULTS.md), [security results](SECURITY_TEST_REPORT.md) and [performance measurements](PERFORMANCE_BENCHMARK.md) provide the execution record.
+The executable case matrix is [PHASE5_TEST_PLAN](../../testing/PHASE5_TEST_PLAN.md). It records IDs, modules, objectives, preconditions, steps, expected/actual results, status, evidence and notes. [Functional results](FUNCTIONAL_TEST_RESULTS.md), [security results](SECURITY_TEST_REPORT.md) and [performance measurements](PERFORMANCE_BENCHMARK.md) provide the execution record.
 
 Environments:
 

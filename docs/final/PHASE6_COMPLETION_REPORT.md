@@ -14,7 +14,7 @@ Final preparation:25 October 2026, Asia/Kuala_Lumpur. Blender source and backup 
 | H. Demonstration | Separate non-destructive Phase 6 database, application-produced classifier result, current-day repeatable setup | Verified locally; rehearse on examiner computer |
 | I. Evaluation |17 actual synthetic screenshots, sanitized API statuses, original Phase5 performance/security evidence | Available; no human/physical-device/NLP holdout outcomes |
 | J. Checks | check/build; backend33; model10; analyzer3; browser18; real workflows5; Phase 6 tests2; Compose syntax | Passed; one existing lint warning and large-bundle warning |
-| K. Files | docs/final and docs/psm package, environment examples, seed/bootstrap/demo/tests, focused server/deployment corrections | DELIVERABLE_MANIFEST.json; Git working diff |
+| K. Files | docs/final and docs/academic/psm package, environment examples, seed/bootstrap/demo/tests, focused server/deployment corrections | DELIVERABLE_MANIFEST.json; Git working diff |
 | L. Remaining | Password endpoint, overnight attendance, trained-inference mismatch, legacy validation/audit/report-export gaps, target-hardware performance | Documented release priorities; no false completion claims |
 | M. Student actions | Align approved title/objectives/template/metadata; expand/format literature; obtain evaluation approval and real data; rehearse; resolve/accept known gaps; approve/validate any hosting | Exact checklist in PROJECT_HANDOVER.md |
 

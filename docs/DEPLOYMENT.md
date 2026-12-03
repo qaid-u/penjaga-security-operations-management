@@ -1,6 +1,6 @@
 # PENJAGA deployment
 
-PENJAGA uses React, Express and standard PostgreSQL. No external backend platform is required. The full operator reference is [the deployment guide](docs/final/DEPLOYMENT_GUIDE.md).
+PENJAGA uses React, Express and standard PostgreSQL. No external backend platform is required. The full operator reference is [the deployment guide](final/DEPLOYMENT_GUIDE.md).
 
 ## One-server deployment with Docker Compose
 

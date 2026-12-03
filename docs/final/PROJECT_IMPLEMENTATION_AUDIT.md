@@ -2,7 +2,7 @@
 
 Inspection and automated verification: 24–25 October 2026 (Asia/Kuala_Lumpur). This audit supersedes aspirational claims in earlier phase instructions. Approved proposal, supervisor feedback, official UTHM template and rubric were not found. Academic objectives remain provisional.
 
-Evidence key: P5 = `docs/psm-evaluation/evidence/` and Phase 5 test documents; P6 = `docs/psm/evidence/phase6-workflow-results.json` plus 17 synthetic screenshots; code tests = repository scripts. Verified means observed within the stated automated/local scope, not production certification or human acceptance.
+Evidence key: P5 = `docs/academic/psm-evaluation/evidence/` and Phase 5 test documents; P6 = `docs/academic/psm/evidence/phase6-workflow-results.json` plus 17 synthetic screenshots; code tests = repository scripts. Verified means observed within the stated automated/local scope, not production certification or human acceptance.
 
 | Feature | Status | Sources | Dependencies | Verified behavior and evidence | Limits |
 |---|---|---|---|---|---|
@@ -23,12 +23,12 @@ Evidence key: P5 = `docs/psm-evaluation/evidence/` and Phase 5 test documents; P
 | Notifications | Verified | notificationRoutes.js; NotificationsPage.jsx | pg | High-risk chief notification, own list/read P6 | Latest50 only; no push/email/SMS |
 | Dashboards | Verified | dashboardController.js; Dashboard.jsx; GuardDashboard.jsx | pg, Recharts | Latest NLP/Unknown semantics P5; actual synthetic screens P6 | Local evidence only; latest-analysis correction can cost query time |
 | Audit trail | Partially Implemented | auditRoutes.js; utils/audit.js; AuditTrail.jsx | pg, CSV helpers | Login/report/review/action/mapping audit writes; source-inspected filtered export | Attendance writes do not call logAudit; not a tamper-proof audit store |
-| Exterior model | Verified | artifacts/suk/*.blend/.glb; public/models/Bangunan_SUK.glb | Blender export, Three | Geometry/material/anchor tests; browser screenshots P5/P6 | Approximate exterior; no architectural dimensional validation |
+| Exterior model | Verified | design/3d-models/suk/*.blend/.glb; public/models/Bangunan_SUK.glb | Blender export, Three | Geometry/material/anchor tests; browser screenshots P5/P6 | Approximate exterior; no architectural dimensional validation |
 | 3D camera/hotspots/zones/modes | Verified | src/components/building/* | Fiber, Drei, Three | 18 browser regressions, model checks, actual P6 selected-panel/history screenshots | Software-renderer performance below provisional 30 FPS target |
 | 3D PostgreSQL mapping/filter/history | Verified | threeDRoutes.js; threeDService.js; use3DOperations.js | pg, roles, repeatable read | Nullable mappings, duplicate prevention, filters, bounded history, role checks P5/P6 | Real operational anchors were unlinked in prior read smoke; demo mappings are fictional |
 | Predictive risk / live physical twin | Missing | no sensor/forecast pipeline | Not present | UI explicitly explains limitation | Polling stored records is not live physical synchronization |
 | Deployment configuration | Partially Implemented | Dockerfile; backend/Dockerfile; docker-compose.yml; nginx.conf | Node 24, Nginx, PostgreSQL 16 | Build/check passed; Compose syntax valid; context excludes secrets/uploads; fresh install roles only | Docker daemon unavailable; images, TLS, backup restore and real host untested |
-| Human usability evaluation | Not Tested | docs/psm-evaluation instruments/templates | approved participants/consent | Empty-data analyzer test prevents invented results | No collected SUS/task results; no causal usability claim |
+| Human usability evaluation | Not Tested | docs/academic/psm-evaluation instruments/templates | approved participants/consent | Empty-data analyzer test prevents invented results | No collected SUS/task results; no causal usability claim |
 
 ## Changes made during final preparation
 

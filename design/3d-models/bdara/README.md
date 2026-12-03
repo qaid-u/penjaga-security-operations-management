@@ -13,7 +13,7 @@ The site includes curved parking courts, schematic vehicles, lawns, a patterned 
 - `BDARA_exterior_preview.png`, `BDARA_front_preview.png`, `BDARA_side_preview.png`, `BDARA_plan_preview.png`: elevated, pedestrian-axis, end-pavilion and top views.
 - `model_manifest.json`: geometry counts, bounds, reference filenames, checks and limitations.
 - `build_bdara.py`, `finish_bdara.py`: procedural source. Run in order inside Blender; creation operates only on the owned BDARA scene. The finish script writes a standalone file containing this scene and its dependencies.
-- `verify_bdara.mjs`: load/geometry/export check using the project's existing Three.js loader. Run `node artifacts/bdara/verify_bdara.mjs` from the repository root.
+- `verify_bdara.mjs`: load/geometry/export check using the project's existing Three.js loader. Run `node design/3d-models/bdara/verify_bdara.mjs` from the repository root.
 - `backups/Before_BDARA_Creation_20261025.blend`: previous Blender session backup.
 
 ## Structure and dimensions

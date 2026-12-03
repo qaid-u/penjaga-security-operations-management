@@ -17,7 +17,7 @@ The surrounding study includes broad entrance steps, red/cream/charcoal star pav
 - `BSI_exterior_preview.png`, `BSI_tower_preview.png`, `BSI_front_preview.png`, `BSI_screened_arch_preview.png`, `BSI_plan_preview.png`: elevated, entrance, wide front, screened side and plan views.
 - `model_manifest.json`: references, features, counts, bounds and limitations.
 - `build_bsi.py`, `finish_bsi.py`: procedural source, run in order inside Blender. The build script reads only whitelisted helper function definitions from `../bdara/build_bdara.py` and the hip-roof helper from `../suk/build_suk.py`; it does not execute those models' scene setup. The finish script exports, renders, saves and opens the isolated model.
-- `verify_bsi.mjs`: load/geometry checks using the project's Three.js GLTFLoader. Run `node artifacts/bsi/verify_bsi.mjs` from the repository root.
+- `verify_bsi.mjs`: load/geometry checks using the project's Three.js GLTFLoader. Run `node design/3d-models/bsi/verify_bsi.mjs` from the repository root.
 - `backups/Before_BSI_Creation_20261025.blend`: previous Blender session saved before creating this scene.
 
 ## Structure, scale and verification
