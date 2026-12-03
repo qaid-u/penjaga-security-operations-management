@@ -56,5 +56,5 @@ test('benchmark actual browser rendering and authenticated API latency',async({p
   for(let i=0;i<5;i++){const start=performance.now();const gltf=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');parse.push(performance.now()-start);scene=gltf.scene;}
   let meshes=0,triangles=0;const materials=new Set();scene.traverse((o)=>{if(o.isMesh){meshes++;triangles+=(o.geometry.index?.count || o.geometry.attributes.position.count)/3;for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);}});
   result.asset={bytes:bytes.length,meshes,triangles,distinct_materials:materials.size,node_parse_median_ms:median(parse),node_parse_samples_ms:parse};
-  await mkdir('docs/psm-evaluation/evidence',{recursive:true});await writeFile(`docs/psm-evaluation/evidence/performance-${label}.json`,JSON.stringify(result,null,2));
+  await mkdir('docs/academic/psm-evaluation/evidence',{recursive:true});await writeFile(`docs/academic/psm-evaluation/evidence/performance-${label}.json`,JSON.stringify(result,null,2));
 });

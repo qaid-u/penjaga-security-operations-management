@@ -14,7 +14,7 @@ Security operations platform for guard scheduling, daily reporting, follow-up ac
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 ![JWT](https://img.shields.io/badge/Auth-JWT-000000?logo=jsonwebtokens&logoColor=white)
 
-[Live frontend preview](https://penjaga-security-preview.vercel.app) (sign-in disabled, no backend) | [Handover](docs/final/PROJECT_HANDOVER.md) | [Deployment](DEPLOYMENT.md)
+[Live frontend preview](https://penjaga-security-preview.vercel.app) (sign-in disabled, no backend) | [Handover](docs/final/PROJECT_HANDOVER.md) | [Deployment](docs/DEPLOYMENT.md)
 
 </div>
 
@@ -25,28 +25,28 @@ Security operations platform for guard scheduling, daily reporting, follow-up ac
 Screenshots below are captured from the running system with synthetic demonstration data.
 
 <p align="center">
-  <img src="artifacts/integration/dashboard-model-showcase-card.png" alt="3D building showcase on the dashboard" width="100%"><br>
+  <img src="design/3d-models/integration/dashboard-model-showcase-card.png" alt="3D building showcase on the dashboard" width="100%"><br>
   <sub><b>3D building showcase</b>: browse the building models, pick a security post and open the 3D command centre (UTC Johor shown, 8 of 8).</sub>
 </p>
 
 <p align="center">
-  <img src="docs/psm/evidence/02-admin-dashboard.png" alt="Admin analytics dashboard" width="49%">
-  <img src="docs/psm/evidence/10-3d-overview.png" alt="3D security command centre" width="49%"><br>
+  <img src="docs/academic/psm/evidence/02-admin-dashboard.png" alt="Admin analytics dashboard" width="49%">
+  <img src="docs/academic/psm/evidence/10-3d-overview.png" alt="3D security command centre" width="49%"><br>
   <sub><b>Left:</b> admin analytics dashboard (shift summary, open actions, NLP incident categories, risk distribution, report trend). <b>Right:</b> 3D command centre with numbered post markers, zone navigation and a location information panel.</sub>
 </p>
 
 <p align="center">
-  <img src="docs/psm/evidence/06-report-submission.png" alt="Guard daily report form" width="49%">
+  <img src="docs/academic/psm/evidence/06-report-submission.png" alt="Guard daily report form" width="49%">
   <img src="docs/testing/evidence/phase7-ui/guard-report-assistant.png" alt="Automatic report summary after submission" width="49%"><br>
   <sub><b>Left:</b> guard daily report form (post and shift, narrative, checklist, evidence attachments). <b>Right:</b> after submission, the automatic summary shows suggested report type, risk level, confidence hint and the sentence that drove the result.</sub>
 </p>
 
 <p align="center">
-  <img src="docs/psm/evidence/07-nlp-categories.png" alt="NLP analysis review screen" width="70%"><br>
+  <img src="docs/academic/psm/evidence/07-nlp-categories.png" alt="NLP analysis review screen" width="70%"><br>
   <sub><b>NLP analysis</b>: reports with their risk badge and approval status, searchable and filterable, with a summary view per report.</sub>
 </p>
 
-More screenshots: [`docs/psm/evidence/`](docs/psm/evidence/) (17 screens), [`docs/testing/evidence/`](docs/testing/evidence/) and [`artifacts/`](artifacts/README.md) (building model previews). Demo accounts are listed under [Default login credentials](#default-login-credentials-demo); the demo data is synthetic, not operational.
+More screenshots: [`docs/academic/psm/evidence/`](docs/academic/psm/evidence/) (17 screens), [`docs/testing/evidence/`](docs/testing/evidence/) and [`design/3d-models/`](design/3d-models/README.md) (building model previews). Demo accounts are listed under [Default login credentials](#default-login-credentials-demo); the demo data is synthetic, not operational.
 
 ## Features
 
@@ -67,7 +67,7 @@ More screenshots: [`docs/psm/evidence/`](docs/psm/evidence/) (17 screens), [`doc
 | Backend | Node.js, Express.js, JWT, bcrypt |
 | Database | PostgreSQL relational schema |
 | NLP | Local multinomial Naive Bayes count model + rules (`backend/ml/`) |
-| 3D | Blender-authored GLB exterior models ([catalogue](artifacts/README.md)) |
+| 3D | Blender-authored GLB exterior models ([catalogue](design/3d-models/README.md)) |
 
 ## Quick start
 
@@ -166,7 +166,7 @@ Training data (synthetic, disclosed): `backend/ml/data/nlp-training-samples.json
 npm run train:nlp     # writes backend/ml/model/nlp-model.json
 ```
 
-Synthetic evaluation is development evidence, not independently measured operational accuracy. See [classification model and data](docs/testing/AUTOMATIC_CLASSIFICATION.md), `backend/ml/README.md`, [Phase 7](docs/NLP_PHASE7.md) and [Phase 8](docs/NLP_PHASE8.md). Provider availability and operational accuracy still require independent verification.
+Synthetic evaluation is development evidence, not independently measured operational accuracy. See [classification model and data](docs/testing/AUTOMATIC_CLASSIFICATION.md), `backend/ml/README.md`, [Phase 7](docs/technical/NLP_PHASE7.md) and [Phase 8](docs/technical/NLP_PHASE8.md). Provider availability and operational accuracy still require independent verification.
 
 </details>
 
@@ -215,7 +215,7 @@ Synthetic evaluation is development evidence, not independently measured operati
 <details>
 <summary><b>Quality checks and manual testing checklist</b></summary>
 
-Phase 5 validation and academic evaluation materials are in [docs/psm-evaluation](docs/psm-evaluation/SYSTEM_TEST_PLAN.md); human evaluation outcomes are pending collection.
+Phase 5 validation and academic evaluation materials are in [docs/academic/psm-evaluation](docs/academic/psm-evaluation/SYSTEM_TEST_PLAN.md); human evaluation outcomes are pending collection.
 
 ```bash
 npm run check                  # lint (front/back), backend syntax checks, smoke-test syntax, production build
@@ -226,7 +226,7 @@ npm run test:building:browser
 npm run test:phase5:browser
 ```
 
-The last suite requires the separate synthetic demonstration database described in [DEMONSTRATION_CHECKLIST.md](docs/psm-evaluation/DEMONSTRATION_CHECKLIST.md); it never seeds the operational database, and 3D integration fixtures are rolled back. Use Node 24 with the committed lockfiles. Set `PLAYWRIGHT_CHANNEL=chromium` to use Playwright's bundled Chromium instead of Edge.
+The last suite requires the separate synthetic demonstration database described in [DEMONSTRATION_CHECKLIST.md](docs/academic/psm-evaluation/DEMONSTRATION_CHECKLIST.md); it never seeds the operational database, and 3D integration fixtures are rolled back. Use Node 24 with the committed lockfiles. Set `PLAYWRIGHT_CHANNEL=chromium` to use Playwright's bundled Chromium instead of Edge.
 
 Manual checklist:
 
@@ -255,7 +255,7 @@ The official post list is in `backend/database/seed.sql`.
 <details>
 <summary><b>Deployment</b></summary>
 
-A sign-in-disabled frontend preview is hosted on Vercel at <https://penjaga-security-preview.vercel.app>. It is built with `VITE_PREVIEW_ONLY=true` and has no backend; a working Vercel deployment needs a hosted HTTPS API set in `VITE_API_URL`. See [`DEPLOYMENT.md`](DEPLOYMENT.md) for production environment variables, build/start steps, readiness checks, smoke testing, backups and the release checklist.
+A sign-in-disabled frontend preview is hosted on Vercel at <https://penjaga-security-preview.vercel.app>. It is built with `VITE_PREVIEW_ONLY=true` and has no backend; a working Vercel deployment needs a hosted HTTPS API set in `VITE_API_URL`. See [`DEPLOYMENT.md`](docs/DEPLOYMENT.md) for production environment variables, build/start steps, readiness checks, smoke testing, backups and the release checklist.
 
 </details>
 
@@ -265,12 +265,12 @@ A sign-in-disabled frontend preview is hosted on Vercel at <https://penjaga-secu
 src/            React frontend
 backend/        Express API, database migrations/seed, ml/ (NLP model + training)
 public/models/  Deployed GLB exterior models
-artifacts/      Blender sources, model previews, integration screenshots
-docs/           Testing, PSM report, evaluation, handover (docs/final)
+design/         3d-models/: Blender sources, previews, integration screenshots
+docs/           Developer docs; academic PSM material in academic/ (docs/README.md)
 tests/          Test suites (Playwright configs at repo root)
 scripts/        Dev/system scripts
 ```
 
 ## Documentation
 
-[Handover](docs/final/PROJECT_HANDOVER.md) | [Implementation audit](docs/final/PROJECT_IMPLEMENTATION_AUDIT.md) | [Academic draft](docs/psm/FINAL_PSM_REPORT_DRAFT.md) | [Exterior model catalogue](artifacts/README.md)
+[Handover](docs/final/PROJECT_HANDOVER.md) | [Implementation audit](docs/final/PROJECT_IMPLEMENTATION_AUDIT.md) | [Academic draft](docs/academic/psm/FINAL_PSM_REPORT_DRAFT.md) | [Exterior model catalogue](design/3d-models/README.md)

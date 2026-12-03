@@ -135,7 +135,7 @@ Results on 24 October 2026:
 - `node --test backend/tests/threeD.test.js`: **21 passed**, zero failures. The deliberate connection-failure case emits an expected sanitized `ECONNREFUSED` log.
 - Full Playwright suite: **18 passed**, covering prior viewer/operations regressions plus zone selection, presets, mode persistence without model reloads, history pagination/filtering/mapping, analytics actions, backend recovery, tablet/mobile keyboard, reduced motion, touch emulation and data access without WebGL.
 - Live smoke and 3D checks: passed against the configured database. Existing smoke returned 17 posts, 22 guards and 102 reports. The 366-day history query returned 102 reports, including 53 stored High/Critical classifications, with 20 records per first page. Overview/history totals agreed. Seven anchors exist and zero posts are mapped; the 102 historical reports therefore remain correctly unmapped. No mapping was changed.
-- Desktop, mobile, history and selected-left-wing screenshots were reviewed under `artifacts/suk/phase4-*.png`. Screenshots contain explicitly labelled test fixtures, not an assertion about current real staffing/incidents.
+- Desktop, mobile, history and selected-left-wing screenshots were reviewed under `design/3d-models/suk/phase4-*.png`. Screenshots contain explicitly labelled test fixtures, not an assertion about current real staffing/incidents.
 - `git diff --check`: passed.
 
 ## Limitations and future work

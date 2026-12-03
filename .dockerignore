@@ -18,7 +18,7 @@ backend/server.out.log
 *.local
 .phase*-runtime.local
 .phase6-build.local
-artifacts
+design
 docs
 test-results
 playwright-report

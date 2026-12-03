@@ -43,7 +43,7 @@ test('admin selects all official posts using clearly labelled estimated exterior
   await page.mouse.wheel(0, 100);
   await page.getByRole('button', { name: 'Tetap semula' }).click();
   await page.waitForTimeout(1200); // Settle the animated overview before visual inspection.
-  await page.screenshot({ path: 'artifacts/suk/djm-posts-desktop.png', fullPage: true });
+  await page.screenshot({ path: 'design/3d-models/suk/djm-posts-desktop.png', fullPage: true });
   expect(errors).toEqual([]);
 });
 test('chief has access on mobile and can select locations with keyboard', async ({ page }) => {
@@ -53,7 +53,7 @@ test('chief has access on mobile and can select locations with keyboard', async 
   await expect(button).toBeVisible(); await button.focus(); await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Pos Lobi Utama', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.screenshot({ path: 'artifacts/suk/djm-posts-mobile.png', fullPage: true });
+  await page.screenshot({ path: 'design/3d-models/suk/djm-posts-mobile.png', fullPage: true });
 });
 test('guard is denied without fetching the model and anonymous users reach login', async ({ page }) => {
   const requests = []; page.on('request', (r) => { if (r.url().endsWith('.glb')) requests.push(r.url()); });

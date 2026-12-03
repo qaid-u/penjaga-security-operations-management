@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-const privatePaths = /(?:^|\/)(?:\.env(?:\.[^/]+)?|\.git|\.github|\.npmrc|\.vercel|\.openai|[^/]+\.(?:local|log|dump|backup|pem|key|crt)|backend|artifacts|docs|test-results|playwright-report)(?:\/|$)/i
+const privatePaths = /(?:^|\/)(?:\.env(?:\.[^/]+)?|\.git|\.github|\.npmrc|\.vercel|\.openai|[^/]+\.(?:local|log|dump|backup|pem|key|crt)|backend|design|docs|test-results|playwright-report)(?:\/|$)/i
 
 function denyPrivatePaths() {
   return {
@@ -27,7 +27,7 @@ function denyPrivatePaths() {
 export default defineConfig({
   plugins: [denyPrivatePaths(), react()],
   server: {
-    fs: { deny: ['**/.env*', '**/.npmrc', '**/*.{crt,pem,key,dump,backup,local,log}', '**/.git/**', '**/.github/**', '**/.vercel/**', '**/.openai/**', '**/*.local/**', '**/backend/**', '**/docs/**', '**/artifacts/**', '**/test-results/**', '**/playwright-report/**'] },
-    watch: { ignored: ['**/backend/**', '**/.*.local/**', '**/artifacts/**', '**/docs/**', '**/test-results/**', '**/playwright-report/**'] },
+    fs: { deny: ['**/.env*', '**/.npmrc', '**/*.{crt,pem,key,dump,backup,local,log}', '**/.git/**', '**/.github/**', '**/.vercel/**', '**/.openai/**', '**/*.local/**', '**/backend/**', '**/docs/**', '**/design/3d-models/**', '**/test-results/**', '**/playwright-report/**'] },
+    watch: { ignored: ['**/backend/**', '**/.*.local/**', '**/design/3d-models/**', '**/docs/**', '**/test-results/**', '**/playwright-report/**'] },
   },
 })

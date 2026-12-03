@@ -1,6 +1,6 @@
 # Final testing and performance report
 
-Collection window:24–25 October 2026, Kuala Lumpur. Results describe local synthetic verification, not participant outcomes or production certification. Historical Phase 5 evidence remains unchanged in `docs/psm-evaluation/evidence`; new synthetic evidence is in `docs/psm/evidence`.
+Collection window:24–25 October 2026, Kuala Lumpur. Results describe local synthetic verification, not participant outcomes or production certification. Historical Phase 5 evidence remains unchanged in `docs/academic/psm-evaluation/evidence`; new synthetic evidence is in `docs/academic/psm/evidence`.
 
 ## Final command results
 

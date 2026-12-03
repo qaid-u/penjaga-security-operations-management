@@ -2,7 +2,7 @@
 
 ## Modelling and public delivery
 
-`artifacts/suk/Bangunan_SUK_Exterior.blend` is the Blender source; `.blend1` is its local backup, both published to GitHub main in commit `2123350` at the user's request. `artifacts/suk/Bangunan_SUK_Exterior.glb` exports the exterior; the served copy is `public/models/Bangunan_SUK.glb`. Phase 2 authorization explicitly permits public distribution of the demo exterior. This approval does not authorize publishing operational data or other building files.
+`design/3d-models/suk/Bangunan_SUK_Exterior.blend` is the Blender source; `.blend1` is its local backup, both published to GitHub main in commit `2123350` at the user's request. `design/3d-models/suk/Bangunan_SUK_Exterior.glb` exports the exterior; the served copy is `public/models/Bangunan_SUK.glb`. Phase 2 authorization explicitly permits public distribution of the demo exterior. This approval does not authorize publishing operational data or other building files.
 
 The exterior is an approximation from reference photographs, not a surveyed architectural reconstruction. It contains 192 meshes, 57,310 triangles and 13 materials, totaling 2,537,652 bytes. Material and geometry loading are covered by model checks and actual browser screenshots. Do not infer accurate dimensions, room layouts or security-sensitive internal zones.
 
@@ -32,4 +32,4 @@ The operational date includes prior-day overnight assignments overlapping the se
 
 ## Verification and performance boundaries
 
-Phase 5 covered 10 model/logic tests, 18 mocked browser regressions and five genuine API/browser workflows. Phase 6 adds synthetic API lifecycle checks and 17 actual screenshots. Edge headless SwiftShader results are reported in [final testing](../../psm/FINAL_TESTING_REPORT.md); emulated mobile is not a physical phone test. WebGL failure has a fallback message; minimum hardware/browser support remains to be established on examiner equipment. No architectural accuracy or usability benefit has been scientifically validated.
+Phase 5 covered 10 model/logic tests, 18 mocked browser regressions and five genuine API/browser workflows. Phase 6 adds synthetic API lifecycle checks and 17 actual screenshots. Edge headless SwiftShader results are reported in [final testing](../../academic/psm/FINAL_TESTING_REPORT.md); emulated mobile is not a physical phone test. WebGL failure has a fallback message; minimum hardware/browser support remains to be established on examiner equipment. No architectural accuracy or usability benefit has been scientifically validated.

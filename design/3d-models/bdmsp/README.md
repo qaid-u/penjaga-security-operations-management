@@ -17,7 +17,7 @@ Site features include the red/cream/grey patterned garden axis, a paved arrival 
 - `BDMSP_exterior_preview.png`, `BDMSP_entrance_preview.png`, `BDMSP_front_preview.png`, `BDMSP_side_preview.png`, `BDMSP_plan_preview.png`: elevated, entrance, front, end-facade and plan views.
 - `model_manifest.json`: references, geometry counts, bounds, checks and limitations.
 - `build_bdmsp.py`, `finish_bdmsp.py`: procedural source, run in order inside Blender. The build script imports only whitelisted geometry helper definitions from `../bdara/build_bdara.py`; it does not execute the other model's scene setup. The finish script saves the isolated model and opens it as a normal editable file.
-- `verify_bdmsp.mjs`: real Three.js GLB load and geometry checks. Run `node artifacts/bdmsp/verify_bdmsp.mjs` from the repository root.
+- `verify_bdmsp.mjs`: real Three.js GLB load and geometry checks. Run `node design/3d-models/bdmsp/verify_bdmsp.mjs` from the repository root.
 - `backups/Before_BDMSP_Creation_20261025.blend`: previous Blender session backup.
 
 ## Structure, scale and verification

@@ -18,9 +18,9 @@ Approved proposal/objectives were not available. O1/O2/O3 are the reconstructed 
 | R12 | O2 provisional | Camera, zone, marker and history interaction | src/components/building/* | 18 isolated browser tests plus genuine workflows | Verified | tests/building/*; tests/phase5/workflows.spec.mjs |
 | R13 | O2 provisional | Map approved anchors to authorized post records | backend/services/threeDService.js | Nullable mapping/latest NLP/deduplication/roles DB tests | Verified | backend/tests/threeD.test.js; P6 workflow |
 | R14 | O3 provisional | Measure rendering/API performance | tests/phase5/benchmark.spec.mjs | Recorded before/after software-renderer benchmark | Verified | ../psm-evaluation/PERFORMANCE_BENCHMARK.md |
-| R15 | O3 provisional | Demonstrate human usability improvement | docs/psm-evaluation evaluation instruments | No participants or outcomes collected | Not Tested | ../psm-evaluation/EVALUATION_ANALYSIS.md |
+| R15 | O3 provisional | Demonstrate human usability improvement | docs/academic/psm-evaluation evaluation instruments | No participants or outcomes collected | Not Tested | ../psm-evaluation/EVALUATION_ANALYSIS.md |
 | R16 | O3 provisional | Prepare install/deploy/handover | Dockerfiles; docker-compose.yml; nginx.conf; docs/final | Build/lint/Compose validation; no image startup | Partially Implemented | ../final/DEPLOYMENT_GUIDE.md |
 | R17 | No approved objective found | Change password through visible screen | src/pages/ChangePasswordPage.jsx | Actual missing endpoint404 assertion | Broken | evidence/phase6-workflow-results.json |
-| R18 | O3 provisional | Produce academic/presentation/demo package | docs/psm; docs/final | Content consistency and rendered-slide review | Verified | FINAL_PRESENTATION_OUTLINE.md; PROJECT_HANDOVER |
+| R18 | O3 provisional | Produce academic/presentation/demo package | docs/academic/psm; docs/final | Content consistency and rendered-slide review | Verified | FINAL_PRESENTATION_OUTLINE.md; PROJECT_HANDOVER |
 
 No completion percentage is calculated: requirements differ in importance and approval is pending. Before submission, insert exact approved objective wording/IDs, reconcile scope, review evidence with the supervisor and retain unresolved results as pending. Test-case counts are not requirement-coverage percentages.

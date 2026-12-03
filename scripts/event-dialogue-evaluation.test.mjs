@@ -138,7 +138,7 @@ test('grouped split joins incident/source links transitively and never leaks con
 });
 
 test('blank annotation template cannot be mistaken for collected data', async () => {
-  const template = parseAnnotationJSONL(await fs.readFile(new URL('../docs/psm-evaluation/EVENT_ANNOTATION_TEMPLATE.jsonl', import.meta.url), 'utf8'));
+  const template = parseAnnotationJSONL(await fs.readFile(new URL('../docs/academic/psm-evaluation/EVENT_ANNOTATION_TEMPLATE.jsonl', import.meta.url), 'utf8'));
   assert.equal(template.length, 1);
   assert.equal(template[0].isTemplate, true);
   assert.equal(template[0].text, '');

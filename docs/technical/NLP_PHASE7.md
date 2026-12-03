@@ -82,7 +82,7 @@ Actual UI captures from this isolated suite, when collected, are under `docs/tes
 
 ## Recorded development results
 
-The first execution was archived as [initial evaluation](testing/evidence/phase7-nlp-evaluation-initial.json). General context-rule fixes followed feedback, so the [current evaluation](testing/evidence/phase7-nlp-evaluation.json) is explicitly **development before/after evidence**, not an untouched independent holdout or final operational accuracy.
+The first execution was archived as [initial evaluation](../testing/evidence/phase7-nlp-evaluation-initial.json). General context-rule fixes followed feedback, so the [current evaluation](../testing/evidence/phase7-nlp-evaluation.json) is explicitly **development before/after evidence**, not an untouched independent holdout or final operational accuracy.
 
 | Measure | Initial run | Current development run |
 |---|---:|---:|
@@ -99,7 +99,7 @@ The analysis result is hybrid: the current run used trained inference as the dec
 
 **Alert interpretation:** the legacy JSON key `falseHighAlerts` measures analysis risk outputs, not database notifications. The separately simulated conservative policy still qualifies 5 / 8 denied/drill cases because it retains original keyword alerts. No actual alerts were emitted by the evaluator, and the reviewer does not suppress them. Do not claim the analysis metric proves fewer operational notifications.
 
-The isolated browser suite passed **5 / 5** after its mock routes/selectors were corrected. Screenshots in [phase7-ui](testing/evidence/phase7-ui/) were visually inspected: desktop guard report, mobile review finding, chief feedback and administrator maintenance disclosure. All API responses in that suite were mocked synthetic data. These results do not establish live Gemini accuracy, database access control or participant usability.
+The isolated browser suite passed **5 / 5** after its mock routes/selectors were corrected. Screenshots in [phase7-ui](../testing/evidence/phase7-ui/) were visually inspected: desktop guard report, mobile review finding, chief feedback and administrator maintenance disclosure. All API responses in that suite were mocked synthetic data. These results do not establish live Gemini accuracy, database access control or participant usability.
 
 ## Remaining validation
 
@@ -110,7 +110,7 @@ The isolated browser suite passed **5 / 5** after its mock routes/selectors were
 - Related-report relevance and user task performance.
 - Target-device/browser usability and background-worker recovery under realistic load.
 
-See [test plan](testing/NLP_PHASE7_TEST_PLAN.md) for the detailed release checks. Existing Phase 5/6 evidence remains historical and should not be rewritten as evidence of these new features.
+See [test plan](../testing/NLP_PHASE7_TEST_PLAN.md) for the detailed release checks. Existing Phase 5/6 evidence remains historical and should not be rewritten as evidence of these new features.
 
 ## Published snapshot status — 25 October 2026
 

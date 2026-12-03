@@ -9,7 +9,7 @@ const {dbOptions}=require('../../backend/config/dbOptions');
 const pool=new Pool(dbOptions());
 const password=process.env.PHASE6_DEMO_PASSWORD;
 if(!password)throw new Error('Set PHASE6_DEMO_PASSWORD to the synthetic database password.');
-const output='docs/psm/evidence';
+const output='docs/academic/psm/evidence';
 const tokens={};
 const results=[];
 test.describe.configure({mode:'serial'});

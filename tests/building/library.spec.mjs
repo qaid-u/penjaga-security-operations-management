@@ -93,7 +93,7 @@ test('all eight buildings load their selected model and distinct official post l
     visited.add(pathOf(building.modelUrl));
     expect(new Set(models)).toEqual(visited);
     if (['BSI_KOTA_ISKANDAR', 'UTC_JOHOR'].includes(building.id)) {
-      await page.screenshot({ path: `artifacts/integration/library-${building.id}-desktop.png`, fullPage: true });
+      await page.screenshot({ path: `design/3d-models/integration/library-${building.id}-desktop.png`, fullPage: true });
     }
   }
   expect(new Set(models).size).toBe(6);
@@ -142,7 +142,7 @@ test('mobile building selection and post data remain usable without WebGL', asyn
   await expect(page.getByLabel('Panel lokasi')).toContainText('Rekod operasi UTC_JOHOR');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await expect(page.locator('.building-hotspot')).toHaveCount(0);
-  await page.screenshot({ path: 'artifacts/integration/library-utc-mobile-fallback.png', fullPage: true });
+  await page.screenshot({ path: 'design/3d-models/integration/library-utc-mobile-fallback.png', fullPage: true });
 });
 
 test('mobile 3D stage fits the viewport and keeps the chosen building identity', async ({ page }) => {
@@ -152,7 +152,7 @@ test('mobile 3D stage fits the viewport and keeps the chosen building identity',
   await expect(page.locator('canvas')).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Pilih bangunan', exact: true })).toHaveValue('BDARA');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.screenshot({ path: 'artifacts/integration/library-bdara-mobile.png', fullPage: true });
+  await page.screenshot({ path: 'design/3d-models/integration/library-bdara-mobile.png', fullPage: true });
 });
 
 test('compact dashboard link opens 3D without preloading models and gallery is optional', async ({ page }) => {
