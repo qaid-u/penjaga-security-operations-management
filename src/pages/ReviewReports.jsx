@@ -6,6 +6,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../api/axios';
 import { ROLE, notifyAction, notifyError, notifySuccess, statusTone } from '../utils/helpers';
 import { PageHeader, Field, Card, Button, AlertMessage, Select, Input, Badge, EmptyState, ConfirmModal, Pagination, LoadingState } from '../components/ui';
+import { HelpTip } from '../components/Help';
 import { ReportDetailContent } from '../components/ReportDetailContent';
 import { ReportClassificationValidation } from '../components/ReportClassificationValidation';
 
@@ -109,7 +110,7 @@ export function ReviewReports({ auth }) {
       <PageHeader title={canReviewReports ? 'Semakan laporan' : 'Pemantauan laporan'} description={canReviewReports ? 'Pilih laporan untuk membaca butiran dan membuat keputusan.' : 'Pantau laporan dan analisis risiko. Kelulusan dibuat oleh Ketua Pengawal.'} action={<ExportButton endpoint="/reports/export.csv" filename="laporan-harian.csv" filters={filterParams}/>} />
       <Card>
         {isError && <AlertMessage>Senarai laporan belum dapat dimuatkan. <button type="button" className="underline" onClick={() => refetch()}>Cuba sekali lagi</button></AlertMessage>}
-        <div className="workspace-tabs" aria-label="Status laporan">
+        <div data-tour="semak-tab" className="workspace-tabs" aria-label="Status laporan">
           {['Dihantar', 'Diluluskan', 'Ditolak', 'Semua'].map((status) => <button key={status} aria-pressed={reviewFilters.status === status} onClick={() => changeFilters({ ...reviewFilters, status })}>{status === 'Dihantar' ? 'Menunggu' : status}</button>)}
         </div>
         {reviewFilters.from && <p className="workspace-note mb-3">Tempoh analisis: {reviewFilters.from} hingga {reviewFilters.to} <button className="underline ml-2" onClick={()=>changeFilters({...reviewFilters,from:'',to:''})}>Kosongkan tempoh</button></p>}
@@ -135,7 +136,7 @@ export function ReviewReports({ auth }) {
         ) : (
           <>
             <p className="mb-3 text-sm text-secondary-token">{data?.meta?.total ?? reports.length} laporan · Halaman {page} daripada {totalPages}</p>
-            {visibleReports.length ? visibleReports.map((r) => (
+            <div data-tour="semak-senarai">{visibleReports.length ? visibleReports.map((r) => (
               <article key={r.id_laporan} className="workspace-record">
                 <div className="flex flex-wrap justify-between gap-2">
                   <div>
@@ -161,7 +162,7 @@ export function ReviewReports({ auth }) {
                   {r.status_laporan === 'Diluluskan' && r.perlu_tindakan_susulan && <Button variant="ghost" onClick={() => navigate('/tindakan')}>Tindakan</Button>}
                 </div>
               </article>
-            )) : <EmptyState title="Tiada laporan" description="Tiada laporan untuk status yang dipilih." />}
+            )) : <EmptyState title="Tiada laporan" description="Tiada laporan untuk status yang dipilih." />}</div>
             <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
           </>
         )}
@@ -189,6 +190,7 @@ export function ReviewReports({ auth }) {
             } />
             {canReviewReports && detail.report.status_laporan === 'Dihantar' && <section className="workspace-review-decision" aria-label="Keputusan semakan">
               <h3>Keputusan Ketua Pengawal</h3>
+              <HelpTip slug="semak-laporan" label="Bila tindakan susulan diperlukan?">Pilih "Perlu" jika masih ada kerja yang mesti dibuat selepas laporan ini. Admin akan dimaklumkan. Keputusan Lulus atau Tolak tidak boleh diubah.</HelpTip>
               <Field label="Catatan semakan"><Input value={comments[detail.report.id_laporan] || ''} onChange={e => setComments({ ...comments, [detail.report.id_laporan]: e.target.value })} /></Field>
               <fieldset className="mt-4"><legend className="text-sm font-medium">Adakah tindakan susulan diperlukan?</legend>
                 <div className="mt-2 grid gap-3 sm:grid-cols-2">{[[false, 'Tidak perlu tindakan susulan'], [true, 'Perlu tindakan susulan']].map(([value, label]) => <label key={String(value)} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm"><input type="radio" name="follow-up-decision" checked={followUpFlags[detail.report.id_laporan] === value} onChange={() => setFollowUpFlags({ ...followUpFlags, [detail.report.id_laporan]: value })} />{label}</label>)}</div>

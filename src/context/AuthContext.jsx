@@ -16,6 +16,7 @@ function endSession() {
   localStorage.removeItem('token');
   localStorage.removeItem('penjaga_user');
   localStorage.removeItem(ACTIVITY_KEY);
+  localStorage.removeItem('penjaga_guide_seen');
 }
 
 export function AuthProvider({ children }) {

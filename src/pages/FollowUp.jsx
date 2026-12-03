@@ -4,6 +4,7 @@ import { Eye, X, ClipboardCheck, ChevronDown, Plus, CheckCircle2, Clock } from '
 import api from '../api/axios';
 import { ROLE, notifyAction, notifyError, notifySuccess, statusTone } from '../utils/helpers';
 import { PageHeader, Card, AlertMessage, Field, Input, Select, Textarea, Button, Badge, EmptyState, AttachmentLinks, Pagination, LoadingState } from '../components/ui';
+import { HelpTip } from '../components/Help';
 import { ReportDetailContent } from '../components/ReportDetailContent';
 import { klToday } from '../utils/periodRange';
 
@@ -134,7 +135,8 @@ export function FollowUp({ auth }) {
         <AlertMessage>{candidateTotal} laporan telah diluluskan tetapi belum ada tindakan susulan. Admin perlu cipta dan kemas kini tindakan.</AlertMessage>
       )}
       <div className="space-y-5">
-        {canManageFollowUp && <details className="workspace-disclosure"><summary><Plus size={16} className="inline mr-2"/>Tambah tindakan baharu <small>{candidateTotal} laporan menunggu tindakan</small></summary><div className="max-w-3xl">
+        <HelpTip slug={canManageFollowUp ? 'tindakan-admin' : 'tindakan-ketua'} label="Maksud status tindakan">Baru: belum dimulakan. Dalam Tindakan: sedang dibuat. Selesai: ditutup. Hanya Admin boleh menukar status.</HelpTip>
+        {canManageFollowUp && <details data-tour="tindakan-baharu" className="workspace-disclosure"><summary><Plus size={16} className="inline mr-2"/>Tambah tindakan baharu <small>{candidateTotal} laporan menunggu tindakan</small></summary><div className="max-w-3xl">
           <form onSubmit={create} className="space-y-3">
             <Field label="Cari laporan">
               <Input placeholder="Cari tajuk, pengawal atau pos" value={reportSearch} onChange={e => { setReportSearch(e.target.value); changeCandidatePage(1); }} />
@@ -166,7 +168,7 @@ export function FollowUp({ auth }) {
               <Select aria-label="Status tindakan" value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}><option value="">Semua status</option><option>Baru</option><option>Dalam Tindakan</option><option>Selesai</option></Select>
             </div>
           </div>
-          <Card title="Senarai Tindakan">
+          <div data-tour="tindakan-senarai"><Card title="Senarai Tindakan">
             <p className="mb-3 text-sm text-secondary-token">{filteredActions.length} daripada {actions.length} tindakan dipaparkan.</p>
             {actionsQuery.isError && <AlertMessage>Tindakan belum dapat dimuatkan. <button type="button" className="underline" onClick={() => actionsQuery.refetch()}>Cuba lagi</button></AlertMessage>}
             {actionsQuery.isPending ? <LoadingState message="Memuatkan tindakan..." /> : actionsQuery.isError ? null : filteredActions.length ? visibleActions.map((a) => (
@@ -219,7 +221,7 @@ export function FollowUp({ auth }) {
               </details>
             )) : <EmptyState title="Tiada tindakan" description="Tiada tindakan susulan sepadan dengan tapisan semasa." />}
             <Pagination page={shownPage} totalPages={actionPages} onPageChange={setActionPage}/>
-          </Card>
+          </Card></div>
         </div>
       </div>
       {reportDetail && (

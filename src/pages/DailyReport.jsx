@@ -6,6 +6,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../api/axios';
 import { maxEvidenceFiles, shiftForTime, shiftTimeLabel, notifyError, notifyAction, notifySuccess, statusTone } from '../utils/helpers';
 
+import { HelpTip } from '../components/Help';
 import { ClassificationSummary } from '../components/ClassificationSummary';
 import '../components/nlp.css';
 import { PageHeader, Card, Field, Select, Input, Textarea, ChecklistChoice, Button, AlertMessage, Badge, EmptyState, AttachmentLinks, LoadingState, Pagination } from '../components/ui';
@@ -204,18 +205,18 @@ export function DailyReport() {
       <Card title="Laporan baharu" className={view === 'write' ? '' : 'hidden'}>
         {metaPending ? <LoadingState message="Memuatkan borang laporan..." /> : metaError ? <AlertMessage>Borang laporan belum dapat dimuatkan. <button type="button" className="underline" onClick={() => retryMeta()}>Cuba lagi</button></AlertMessage> : <form onSubmit={submit} className="space-y-4">
           <p className="nlp-step-label"><span>1</span> Tugasan dan pos</p>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div data-tour="laporan-pos" className="grid gap-3 sm:grid-cols-2">
             <Field label="Pos kawalan"><Select required value={idPos} onChange={(e) => { setForm({ ...form, id_pos: e.target.value }); }}><option value="">Pilih pos</option>{meta.posts.map((p) => <option key={p.id_pos} value={p.id_pos}>{p.nama_pos}</option>)}</Select></Field>
             <Field label="Syif"><Select value={syif} onChange={(e) => { setForm({ ...form, syif: e.target.value }); }}><option>Pagi</option><option>Petang</option><option>Malam</option><option>Office Hour</option></Select></Field>
             <Field label="Tarikh"><Input type="date" required value={form.tarikh_laporan} onChange={(e) => setForm({ ...form, tarikh_laporan: e.target.value })} /></Field>
             <Field label="Masa"><Input type="time" required value={form.masa_laporan} onChange={(e) => setForm({ ...form, masa_laporan: e.target.value })} /></Field>
           </div>
           <p className="nlp-step-label"><span>2</span> Ceritakan apa yang berlaku</p>
-          <Field label="Kandungan laporan"><Textarea required maxLength={20000} placeholder="Nyatakan apa yang berlaku, lokasi dan tindakan yang telah diambil." rows={7} value={form.kandungan_laporan || ''} onChange={(e) => { setForm({ ...form, kandungan_laporan: e.target.value }); }} /></Field>
+          <div data-tour="laporan-cerita"><Field label="Kandungan laporan"><Textarea required maxLength={20000} placeholder="Nyatakan apa yang berlaku, lokasi dan tindakan yang telah diambil." rows={7} value={form.kandungan_laporan || ''} onChange={(e) => { setForm({ ...form, kandungan_laporan: e.target.value }); }} /></Field></div>
           <p className="workspace-note">Kategori dan tahap risiko akan dicadangkan secara automatik selepas laporan dihantar.</p>
           <Field label="Tajuk laporan"><Input maxLength={160} required value={form.tajuk_laporan || ''} onChange={(e) => setForm({ ...form, tajuk_laporan: e.target.value })} /></Field>
           <details className="nlp-disclosure"><summary>Nyatakan kategori sendiri (pilihan)</summary><p className="nlp-helper-hint mb-2">Sistem akan menganalisis kandungan secara automatik. Pilih kategori jika anda sudah mengenal pasti jenis laporan.</p><Field label="Kategori insiden pilihan"><Select value={form.id_kategori_insiden || ''} onChange={(e) => setForm({ ...form, id_kategori_insiden: e.target.value })}><option value="">Analisis secara automatik</option>{meta.categories.map((c) => <option key={c.id_kategori_insiden} value={c.id_kategori_insiden}>{c.nama_kategori}</option>)}</Select></Field></details>
-          <div className="space-y-2">
+          <div data-tour="laporan-checklist" className="space-y-2">
             <p className="nlp-step-label"><span>3</span> Checklist pemeriksaan</p>
             <p className="text-sm">Tekan satu pilihan untuk setiap pemeriksaan. Checklist bermula kosong supaya setiap jawapan dibuat secara sengaja.</p>
             {meta.checklist.map((item) => {
@@ -231,7 +232,7 @@ export function DailyReport() {
               );
             })}
           </div>
-          <div className="gov-upload-panel space-y-3 rounded-2xl p-4">
+          <div data-tour="laporan-bukti" className="gov-upload-panel space-y-3 rounded-2xl p-4">
             <p className="nlp-step-label"><span>4</span> Lampiran bukti</p>
             <p className="text-sm">Muat naik sehingga {maxEvidenceFiles} gambar/PDF, atau gunakan kamera beberapa kali jika terdapat lebih daripada satu isu.</p>
             <div className="grid gap-2 sm:grid-cols-2">
@@ -279,7 +280,8 @@ export function DailyReport() {
             <div><dt className="inline font-medium">Lampiran: </dt><dd className="inline">{evidenceCount}</dd></div>
           </dl>
           <div>
-            <Button className="w-full sm:w-auto" disabled={submitMutation.isPending}>{submitMutation.isPending ? 'Menghantar...' : 'Hantar laporan'}</Button>
+            <HelpTip slug="tulis-laporan" label="Sebelum menghantar">Laporan yang dihantar tidak boleh diubah atau dipadam. Semak pos, tarikh dan kandungan dahulu.</HelpTip>
+            <Button data-tour="laporan-hantar" className="w-full sm:w-auto" disabled={submitMutation.isPending}>{submitMutation.isPending ? 'Menghantar...' : 'Hantar laporan'}</Button>
           </div>
         </form>}
       </Card>

@@ -33,7 +33,7 @@ export function NotificationsPage() {
   });
   const reportPath = id => `${user?.nama_peranan === ROLE.guard ? '/laporan' : '/semakan'}?report=${id}`;
   return <div className="desktop-ops space-y-5">
-    <PageHeader title="Notifikasi" description="Makluman laporan dan tindakan yang memerlukan perhatian anda. Dikemas kini secara automatik setiap 30 saat." action={<Button variant="ghost" disabled={mutation.isPending || !count.data?.unread} onClick={() => mutation.mutate({ all: true })}><CheckCheck size={17} />Tanda semua dibaca</Button>} />
+    <PageHeader title="Notifikasi" description="Makluman laporan dan tindakan yang memerlukan perhatian anda. Dikemas kini secara automatik setiap 30 saat." action={<Button data-tour="notifikasi-semua" variant="ghost" disabled={mutation.isPending || !count.data?.unread} onClick={() => mutation.mutate({ all: true })}><CheckCheck size={17} />Tanda semua dibaca</Button>} />
     <Card>
       <div className="workspace-tabs" aria-label="Paparan notifikasi"><button aria-pressed={!unreadOnly} onClick={() => {setUnreadOnly(false);setPage(1);}}>Semua</button><button aria-pressed={unreadOnly} onClick={() => {setUnreadOnly(true);setPage(1);}}>Belum dibaca{count.data?.unread > 0 ? ` (${count.data.unread})` : ''}</button></div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><p className="workspace-note">Halaman {page} · {rows.length} makluman</p><Button variant="ghost" disabled={query.isFetching} onClick={() => { query.refetch();count.refetch(); }}>Muat semula</Button></div>

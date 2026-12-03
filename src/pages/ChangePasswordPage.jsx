@@ -30,7 +30,7 @@ export function ChangePasswordPage() {
   };
   
   return (
-    <div className="max-w-xl">
+    <div data-tour="kata-laluan" className="max-w-xl">
       <Card title="Tukar Kata Laluan">
         <form onSubmit={submit} className="space-y-4">
           <Field label="Kata laluan semasa"><PasswordInput required value={form.currentPassword} onChange={(e) => setForm({ ...form, currentPassword: e.target.value })} /></Field>

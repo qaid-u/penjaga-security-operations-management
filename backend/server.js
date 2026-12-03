@@ -87,6 +87,7 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/audit', auditRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/3d', require('./routes/threeDRoutes'));
+app.use('/api/panduan', require('./routes/panduanRoutes'));
 
 const { auth, requireRole, roles } = require('./middleware/auth');
 

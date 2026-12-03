@@ -34,7 +34,7 @@ export function PostsPage() {
   
   return (
     <div className="grid gap-5 lg:grid-cols-[0.8fr_1.2fr]">
-      <Card title="Tambah Pos Kawalan">
+      <div data-tour="pos-baharu"><Card title="Tambah Pos Kawalan">
         <form onSubmit={create} className="space-y-3">
           <Field label="Nama pos"><Input required value={form.nama_pos || ''} onChange={(e) => setForm({ ...form, nama_pos: e.target.value })} /></Field>
           <Field label="Bangunan"><Input value={form.nama_bangunan || ''} onChange={(e) => setForm({ ...form, nama_bangunan: e.target.value })} /></Field>
@@ -42,8 +42,8 @@ export function PostsPage() {
           <Field label="Waktu operasi"><Input value={form.waktu_operasi || ''} onChange={(e) => setForm({ ...form, waktu_operasi: e.target.value })} /></Field>
           <Button>Simpan pos</Button>
         </form>
-      </Card>
-      <Card title="Senarai Pos">
+      </Card></div>
+      <div data-tour="pos-senarai"><Card title="Senarai Pos">
         {posts.map((p) => (
           <div key={p.id_pos} className="app-row mb-2 grid gap-2 rounded-md border p-3 text-sm md:grid-cols-[1fr_auto]">
             <span>
@@ -53,7 +53,7 @@ export function PostsPage() {
             <Button variant="ghost" onClick={() => update(p.id_pos, { status_pos: p.status_pos === 'Aktif' ? 'Tidak Aktif' : 'Aktif' })}>{p.status_pos}</Button>
           </div>
         ))}
-      </Card>
+      </Card></div>
     </div>
   );
 }
