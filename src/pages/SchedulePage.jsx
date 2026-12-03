@@ -4,6 +4,7 @@ import { Upload, MapPin, Search, ChevronDown, CalendarDays, Users, SlidersHorizo
 import api from '../api/axios';
 import { ROLE, notifyError, notifySuccess, shiftTimes, shiftTimeLabel, statusTone } from '../utils/helpers';
 import { PageHeader, Card, AlertMessage, Button, Field, Select, Input, Badge, EmptyState, LoadingState, ConfirmModal, Pagination } from '../components/ui';
+import { HelpTip } from '../components/Help';
 import ScheduleAssignmentDialog from '../components/ScheduleAssignmentDialog';
 import ScheduleCopyDialog from '../components/ScheduleCopyDialog';
 import ScheduleDailyAssignments from '../components/ScheduleDailyAssignments';
@@ -350,7 +351,7 @@ export function SchedulePage({ auth }) {
       {lockedForChief && <div className="schedule-lock"><LockKeyhole size={18} aria-hidden="true"/><p>Jadual dikunci. Anda boleh menyemak tugasan. Hubungi Admin untuk membuat perubahan.</p></div>}
       <div className="space-y-5">
         <div className="space-y-5">
-          {selectedWeek && scheduleView === 'settings' && <Card>
+          {selectedWeek && scheduleView === 'settings' && <div data-tour="jadual-status"><Card>
             <div className="flex flex-wrap items-center gap-4 text-sm"><strong>Status jadual</strong>
               <Badge tone={statusTone(selectedWeek.status_jadual)}>{selectedWeek.status_jadual}</Badge>
               <p>{selectedWeek.tarikh_mula?.slice(0, 10)} hingga {selectedWeek.tarikh_tamat?.slice(0, 10)}</p>
@@ -361,10 +362,12 @@ export function SchedulePage({ auth }) {
                 {isAdmin && <Button variant="ghost" onClick={() => updateWeekStatus('unlock')}>Buka Kunci</Button>}
               </div>
               {lockedForChief && <AlertMessage>Jadual dikunci. Ketua tidak boleh mengubah tugasan sehingga Admin membuka kunci.</AlertMessage>}
+            {isAdmin && <HelpTip slug="sahkan-kunci" label="Apa beza Sahkan, Kunci dan Buka Kunci?">Sahkan menerbitkan jadual kepada pengawal. Kunci menghalang Ketua mengubahnya. Buka Kunci mengembalikan minggu kepada Draf dan menyembunyikannya daripada pengawal.</HelpTip>}
             </div>
-          </Card>}
+          </Card></div>}
 
           {scheduleView === 'settings' && <div className="grid gap-5 xl:grid-cols-2"><Card title="Tetapan Keperluan Pos">
+            <HelpTip slug="keperluan-pos" label="Untuk apa tetapan ini?">Bilangan ini digunakan untuk mengira kekosongan pada setiap hari.</HelpTip>
             <form onSubmit={saveRequirement} className="space-y-3">
               <Field label="Pos kawalan"><Select required value={requirementForm.id_pos} onChange={(e) => setRequirementForm({ ...requirementForm, id_pos: e.target.value })}><option value="">Pilih pos</option>{meta.posts.map((post) => <option key={post.id_pos} value={post.id_pos}>{post.nama_pos}</option>)}</Select></Field>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -452,7 +455,7 @@ export function SchedulePage({ auth }) {
               </div>
             )}
             <details className="workspace-disclosure ops-coverage-disclosure"><summary>Butiran liputan hari ini <ChevronDown size={15} aria-hidden="true"/></summary><Card title="Ringkasan Liputan"><p className="mb-3 workspace-note">Untuk {dateLabel(quickDate)} di semua pos dan syif.</p><dl className="workspace-coverage-stats">{[['Keperluan',coverage.totalRequired],['Ditugaskan',coverage.totalAssigned],['Kekurangan',coverage.shortage],['Sedang hadir',coverage.activeDutyCount],['Tidak hadir',coverage.absentGuardCount]].map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><p className="mt-3 text-sm">Kekurangan dikira bagi setiap pos dan syif. Lebihan pengawal di satu pos tidak menampung kekurangan di pos lain.</p></Card></details>
-            <Card className="schedule-post-browser" title="Pos kawalan" action={<span className="schedule-caption">{postGroups.length} pos</span>}>
+            <div data-tour="jadual-pos"><Card className="schedule-post-browser" title="Pos kawalan" action={<span className="schedule-caption">{postGroups.length} pos</span>}>
               <div className="schedule-find"><div className="ops-search-row"><Search size={18} aria-hidden="true"/><Input aria-label="Cari pos atau bangunan" placeholder="Cari pos atau bangunan" value={postSearch} onChange={e=>{setPostSearch(e.target.value);setPostPage(1);}}/>{postSearch && <button type="button" onClick={() => {setPostSearch('');setPostPage(1);}} aria-label="Kosongkan carian">×</button>}</div><details className="schedule-filters"><summary><SlidersHorizontal size={16} aria-hidden="true"/> Tapis{(buildingFilter || assignmentFilters.shift) && <span className="schedule-filter-dot"/>}<ChevronDown size={14} aria-hidden="true"/></summary><div className="schedule-filter-fields"><Field label="Bangunan"><Select value={buildingFilter} onChange={e=>{setBuildingFilter(e.target.value);setPostPage(1);}}><option value="">Semua bangunan</option>{[...new Set(meta.posts.map(p=>p.nama_bangunan).filter(Boolean))].sort().map(b=><option key={b}>{b}</option>)}</Select></Field><Field label="Syif dan masa"><Select value={assignmentFilters.shift} onChange={e=>{setAssignmentFilters({...assignmentFilters,shift:e.target.value});setPostPage(1);}}><option value="">Semua syif</option>{shiftOrder.map(shift => <option key={shift}>{shift}</option>)}</Select></Field><Button variant="ghost" onClick={resetFilters}>Reset penapis</Button></div></details></div>
               <div className="schedule-status-filter" aria-label="Tapis liputan">{[['all','Semua pos'],['need','Perlu pengawal'],['complete','Lengkap']].map(([value,label]) => <button type="button" key={value} aria-pressed={assignmentFilters.status === value} onClick={() => {setAssignmentFilters({...assignmentFilters,status:value});setPostPage(1);}}>{label}</button>)}</div>
               <p className="schedule-list-hint">Buka pos untuk melihat syif dan pengawal.</p>
@@ -488,7 +491,7 @@ export function SchedulePage({ auth }) {
               </div>
               <Pagination page={visiblePostPage} totalPages={postPages} onPageChange={setPostPage} />
               <div className="schedule-manual-add"><span>Perlu tugasan di luar keperluan pos?</span><Button variant="ghost" disabled={lockedForChief} onClick={() => openAssignment()}><Plus size={15} aria-hidden="true"/>Tambah tugasan</Button></div>
-            </Card>
+            </Card></div>
           </>}
         </div>}
       </div>

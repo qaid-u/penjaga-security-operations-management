@@ -45,7 +45,7 @@ export function UsersPage({ auth }) {
   
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[0.8fr_1.2fr]">
-      <Card title="Tambah Pengguna">
+      <div data-tour="pengguna-baharu"><Card title="Tambah Pengguna">
         <form onSubmit={create} className="space-y-3">
           <Field label="Peranan">
             <Select required value={form.id_peranan || ''} onChange={(e) => setForm({ ...form, id_peranan: Number(e.target.value) })}>
@@ -61,9 +61,9 @@ export function UsersPage({ auth }) {
           {error && <AlertMessage>{error}</AlertMessage>}
           <Button className="w-full sm:w-auto">Tambah pengguna</Button>
         </form>
-      </Card>
+      </Card></div>
       
-      <Card title="Senarai Pengguna" action={<Input placeholder="Cari nama / username" value={search} onChange={(e) => setSearch(e.target.value)} className="sm:min-w-64" />}>
+      <div data-tour="pengguna-senarai"><Card title="Senarai Pengguna" action={<Input placeholder="Cari nama / username" value={search} onChange={(e) => setSearch(e.target.value)} className="sm:min-w-64" />}>
         {filteredUsers.length ? filteredUsers.map((u) => { 
           const isSelf = Number(u.id_pengguna) === Number(auth.user?.id_pengguna); 
           return (
@@ -85,7 +85,7 @@ export function UsersPage({ auth }) {
             </div>
           ); 
         }) : <EmptyState title="Tiada pengguna" description="Tiada pengguna sepadan dengan carian semasa." />}
-      </Card>
+      </Card></div>
       
       <ConfirmModal
         open={!!roleChange}

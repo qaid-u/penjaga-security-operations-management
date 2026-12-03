@@ -7,6 +7,7 @@ import { useAuth } from './context/AuthContext';
 import { ROLE } from './utils/helpers';
 import { Protected } from './layouts/Shell';
 
+import { TourProvider } from './components/Tour';
 import { Login } from './pages/Login';
 
 // Each page is its own chunk so a phone only downloads the screens it opens.
@@ -21,6 +22,8 @@ const UsersPage = lazy(() => import('./pages/UsersPage').then((m) => ({ default:
 const PostsPage = lazy(() => import('./pages/PostsPage').then((m) => ({ default: m.PostsPage })));
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage })));
 const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage').then((m) => ({ default: m.ChangePasswordPage })));
+const GuidePage = lazy(() => import('./pages/GuidePage').then((m) => ({ default: m.GuidePage })));
+const GuideAdmin = lazy(() => import('./pages/GuideAdmin').then((m) => ({ default: m.GuideAdmin })));
 const ThreeDCommandCentre = lazy(() => import('./pages/ThreeDCommandCentre'));
 
 function App() {
@@ -49,6 +52,7 @@ function App() {
           },
         }}
       />
+      <TourProvider>
       <Routes>
         <Route path="/3d-command-centre" element={<Protected auth={auth} roles={[ROLE.admin, ROLE.chief]}><ThreeDCommandCentre /></Protected>} />
         <Route path="/login" element={auth.user ? <Navigate to={defaultPath} replace /> : <Login auth={auth} />} />
@@ -64,8 +68,12 @@ function App() {
         <Route path="/pos" element={<Protected auth={auth} roles={[ROLE.admin]}><PostsPage /></Protected>} />
         <Route path="/notifikasi" element={<Protected auth={auth} roles={[ROLE.admin, ROLE.chief, ROLE.guard]}><NotificationsPage /></Protected>} />
         <Route path="/kata-laluan" element={<Protected auth={auth} roles={[ROLE.admin, ROLE.chief, ROLE.guard]}><ChangePasswordPage /></Protected>} />
+        <Route path="/panduan" element={<Protected auth={auth} roles={[ROLE.admin, ROLE.chief, ROLE.guard]}><GuidePage auth={auth} /></Protected>} />
+        <Route path="/panduan/urus" element={<Protected auth={auth} roles={[ROLE.admin]}><GuideAdmin /></Protected>} />
+        <Route path="/panduan/:slug" element={<Protected auth={auth} roles={[ROLE.admin, ROLE.chief, ROLE.guard]}><GuidePage auth={auth} /></Protected>} />
         <Route path="*" element={<Navigate to={auth.user ? defaultPath : '/login'} replace />} />
       </Routes>
+      </TourProvider>
       </BrowserRouter>
     </QueryClientProvider>
   );

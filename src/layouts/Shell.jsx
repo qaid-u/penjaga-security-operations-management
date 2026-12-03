@@ -1,10 +1,11 @@
 import { Component, Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, CalendarDays, FileText, FileCheck, ClipboardCheck, History, Users, MapPin, Bell, KeyRound, Shield, X, Menu, LogOut, Box } from 'lucide-react';
+import { LayoutDashboard, CalendarDays, FileText, FileCheck, ClipboardCheck, History, Users, MapPin, Bell, KeyRound, CircleHelp, Shield, X, Menu, LogOut, Box } from 'lucide-react';
+import { PageHelp } from '../components/Help';
 import { NotificationCount } from '../components/NotificationCount';
 import { useUnreadNotifications } from '../hooks/useUnreadNotifications';
 import { ROLE } from '../utils/helpers';
-import { Button, Card } from '../components/ui';
+import { Button, Card, ConfirmModal } from '../components/ui';
 import '../components/building/model-showcase.css';
 import '../components/workspace.css';
 
@@ -22,6 +23,8 @@ class PageBoundary extends Component {
 export function Shell({ auth, children }) {
   const unread = useUnreadNotifications();
   const [open, setOpen] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const [, setGuideDismissed] = useState(false);
   const sidebar = useRef(null);
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -41,10 +44,16 @@ export function Shell({ auth, children }) {
       { to: '/audit', label: 'Rekod aktiviti', icon: History, group: 'Pengurusan' },
     ] : []),
     { to: '/notifikasi', label: 'Notifikasi', short: 'Notifikasi', icon: Bell, group: 'Akaun' },
+    { to: '/panduan', label: 'Pusat Bantuan', icon: CircleHelp, group: 'Akaun' },
     { to: '/kata-laluan', label: 'Tukar kata laluan', icon: KeyRound, group: 'Akaun' },
   ];
-  const current = nav.find(item => item.to === pathname);
+  const inHelp = pathname === '/panduan' || pathname.startsWith('/panduan/');
+  const current = nav.find(item => item.to === (inHelp ? '/panduan' : pathname));
   const mobileNav = guard ? nav.filter(item => ['/pengawal','/jadual','/laporan','/notifikasi'].includes(item.to)) : nav.filter(item => item.group === 'Kerja harian');
+  const dismissGuide = () => { localStorage.setItem('penjaga_guide_seen', '1'); setGuideDismissed(true); };
+  // Opening the guide counts as seeing it.
+  useEffect(() => { if (inHelp) localStorage.setItem('penjaga_guide_seen', '1'); }, [inHelp]);
+  const highlightGuide = localStorage.getItem('penjaga_guide_seen') !== '1' && !inHelp;
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement;
@@ -70,7 +79,7 @@ export function Shell({ auth, children }) {
     return <NavLink key={item.to} to={item.to} onClick={() => setOpen(false)} className={({isActive}) => `workspace-nav-link ${isActive ? 'is-active' : ''}`}><Icon size={18} aria-hidden="true" /><span>{item.label}</span>{item.to === '/notifikasi' && <NotificationCount count={unread.data?.unread} />}</NavLink>;
   };
   const logout = () => {
-    if (!window.confirm('Adakah anda pasti mahu log keluar?')) return;
+    setConfirmLogout(false);
     auth.logout(); navigate('/login');
   };
   return <div className="workspace-shell">
@@ -84,13 +93,14 @@ export function Shell({ auth, children }) {
         {role === ROLE.admin && <details key={current?.group === 'Pengurusan' ? 'management' : 'daily'} className="workspace-management" open={current?.group === 'Pengurusan' || undefined}><summary>Pengurusan</summary><div>{nav.filter(item => item.group === 'Pengurusan').map(navItem)}</div></details>}
         <p className="workspace-nav-heading">Akaun</p>{nav.filter(item => item.group === 'Akaun').map(navItem)}
       </nav>
-      <div className="workspace-user"><span className="workspace-avatar">{auth.user?.nama_penuh?.charAt(0) || 'P'}</span><div><strong>{auth.user?.nama_penuh}</strong><small>{role}</small></div><button onClick={logout} aria-label="Logout" title="Log keluar"><LogOut size={18} /></button></div>
+      <div className="workspace-user"><span className="workspace-avatar">{auth.user?.nama_penuh?.charAt(0) || 'P'}</span><div><strong>{auth.user?.nama_penuh}</strong><small>{role}</small></div><button onClick={() => { setOpen(false); setConfirmLogout(true); }} aria-label="Logout" title="Log keluar"><LogOut size={18} /></button></div>
     </aside>
     <div className="workspace-body">
-      <header className="workspace-topbar"><button className="workspace-menu-toggle" aria-label="Buka menu" aria-expanded={open} onClick={() => setOpen(true)}><Menu size={22} /></button><div className="workspace-breadcrumb"><span>PENJAGA</span><span aria-hidden="true">/</span><strong>{current?.label || 'Operasi'}</strong></div><div className="workspace-topbar-end"><span>{role}</span><NavLink to="/notifikasi" aria-label="Buka notifikasi" className="workspace-icon-button"><Bell size={19} /><NotificationCount count={unread.data?.unread} /></NavLink></div></header>
-      <main id="main-content" tabIndex={-1} className="workspace-main"><PageBoundary key={pathname}><Suspense fallback={<p role="status">Memuatkan halaman...</p>}>{children}</Suspense></PageBoundary></main>
+      <header className="workspace-topbar"><button className="workspace-menu-toggle" aria-label="Buka menu" aria-expanded={open} onClick={() => setOpen(true)}><Menu size={22} /></button><div className="workspace-breadcrumb"><span>PENJAGA</span><span aria-hidden="true">/</span><strong>{current?.label || 'Operasi'}</strong></div><div className="workspace-topbar-end"><span>{role}</span><NavLink to="/panduan" aria-label="Buka panduan pengguna" title="Pusat Bantuan" className={`workspace-icon-button ${highlightGuide ? 'ring-2 ring-[#267c88] bg-[#e3f1f3]' : ''}`}><CircleHelp size={19} /></NavLink><NavLink to="/notifikasi" aria-label="Buka notifikasi" className="workspace-icon-button"><Bell size={19} /><NotificationCount count={unread.data?.unread} /></NavLink></div></header>
+      <main id="main-content" tabIndex={-1} className="workspace-main">{highlightGuide && <aside aria-label="Panduan untuk anda" className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border-2 border-[#267c88] bg-[#e3f1f3] p-4"><CircleHelp size={24} aria-hidden="true" className="shrink-0" /><p className="min-w-[12rem] flex-1 text-sm"><strong className="block">Baru di sini?</strong>Pusat Bantuan menerangkan setiap fungsi untuk peranan anda.</p><NavLink to="/panduan" onClick={dismissGuide} className="app-button-primary inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium">Buka panduan</NavLink><Button variant="ghost" onClick={dismissGuide} aria-label="Tutup banner panduan">Tutup</Button></aside>}<PageHelp role={role} /><PageBoundary key={pathname}><Suspense fallback={<p role="status">Memuatkan halaman...</p>}>{children}</Suspense></PageBoundary></main>
       <footer className="workspace-footer">PENJAGA · Pengurusan operasi keselamatan</footer>
     </div>
+    <ConfirmModal open={confirmLogout} title="Log keluar" message="Adakah anda pasti mahu log keluar?" confirmLabel="Log keluar" danger onConfirm={logout} onCancel={() => setConfirmLogout(false)} />
     <nav aria-label="Navigasi mudah alih" className="workspace-mobile-nav">{mobileNav.map(item => { const Icon=item.icon; return <NavLink key={item.to} to={item.to} className={({isActive}) => isActive ? 'is-active' : ''}><Icon size={20} aria-hidden="true" /><span>{item.short}</span></NavLink>; })}<button onClick={() => setOpen(true)} aria-label="Buka menu penuh"><Menu size={20} /><span>Menu</span></button></nav>
   </div>;
 }

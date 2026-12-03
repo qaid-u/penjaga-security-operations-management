@@ -3,6 +3,7 @@ import { skipToken, useMutation, useQuery } from '@tanstack/react-query';
 import { ShieldCheck } from 'lucide-react';
 import api from '../api/axios';
 import { AlertMessage, Button, Field, Select } from './ui';
+import { HelpTip } from './Help';
 
 export function ReportClassificationValidation({ detail, categories, trainingEnabled, onSaved }) {
   const id = detail.report.id_laporan;
@@ -39,6 +40,7 @@ export function ReportClassificationValidation({ detail, categories, trainingEna
       }}>
       <h3 className="flex items-center gap-2"><ShieldCheck size={18} aria-hidden="true" /> Pengesahan kategori</h3>
       <p className="workspace-note">Semak laporan asal. Terima cadangan AI atau pilih kategori yang lebih tepat. Kelulusan laporan dibuat secara berasingan.</p>
+      <HelpTip slug="semak-laporan" label="Apa maksud pengesahan kategori?">Ia merekod kategori yang anda anggap betul. Ia tidak meluluskan laporan. Ia hanya digunakan untuk latihan model jika anda menandakan kotak latihan.</HelpTip>
       {canUseSuggestion && <Button type="button" variant="ghost" disabled={mutation.isPending} onClick={() => choose(suggested)}>
         Guna cadangan AI · {suggested}
       </Button>}

@@ -62,7 +62,7 @@ export function AuditTrail() {
   return (
     <div className="desktop-ops space-y-5">
       <SecuritySummary />
-      <Card title="Audit Trail" action={<ExportButton endpoint="/audit" filename="audit-trail.csv" filters={filters}/>}>
+      <div data-tour="audit"><Card title="Audit Trail" action={<ExportButton endpoint="/audit" filename="audit-trail.csv" filters={filters}/>}>
         <p className="mb-4 workspace-note"><History size={15} className="inline mr-2"/>Semak aktiviti sistem atau eksport rekod mengikut minggu, bulan dan tahun.</p>
         <PeriodControls key={periodReset} onChange={range=>{setFilters(current=>({...current,...range,from:range.from,to:range.to,dateMode:'all',date:'',month:'',year:''}));setPage(1);}}/><details className="workspace-disclosure mb-4"><summary><Filter size={15} className="inline mr-2"/>Tapis rekod audit</summary><div className="space-y-3">
           <div className="grid gap-3 lg:grid-cols-[1fr_auto]">
@@ -132,7 +132,7 @@ export function AuditTrail() {
             <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
           </>
         )}
-      </Card>
+      </Card></div>
     </div>
   );
 }
