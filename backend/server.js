@@ -9,6 +9,7 @@ const { ipBudget, downloadBudget } = require('./middleware/rateLimit');
 const { requestContext } = require('./utils/requestContext');
 const { logAudit } = require('./utils/audit');
 const { passwordProblem } = require('./utils/passwordPolicy');
+const { clearAccountAttempts } = require('./middleware/rateLimit');
 
 // Production environment validation
 if (process.env.NODE_ENV === 'production') {
@@ -184,6 +185,41 @@ app.patch('/api/users/:id', auth, requireRole(roles.admin), async (req, res) => 
     if (error.code === '23503') return res.status(400).json({ message: 'Peranan tidak sah' });
     console.error('Update user error:', error.code || error.name);
     res.status(500).json({ message: 'Gagal mengemas kini pengguna' });
+  } finally { client?.release(); }
+});
+
+// For a user who forgot their password: the admin sets a temporary one and hands it over in person.
+app.post('/api/users/:id/password', auth, requireRole(roles.admin), async (req, res) => {
+  const { kata_laluan } = req.body;
+  if (!positiveId(req.params.id)) return res.status(400).json({ message: 'Maklumat pengguna tidak sah' });
+  // The own-account route asks for the current password, so a borrowed admin session cannot skip it here.
+  if (Number(req.params.id) === req.user.id_pengguna) {
+    return res.status(409).json({ message: 'Gunakan Tukar kata laluan untuk akaun sendiri' });
+  }
+  let client;
+  try {
+    client = await pool.connect();
+    await client.query('begin');
+    const { rows: [user] } = await client.query('select nama_pengguna from tbl_pengguna where id_pengguna = $1 for update', [req.params.id]);
+    const problem = user && passwordProblem(kata_laluan, { username: user.nama_pengguna });
+    if (!user || problem) {
+      await client.query('rollback');
+      return res.status(user ? 400 : 404).json({ message: problem || 'Pengguna tidak ditemui' });
+    }
+    // Setting kata_laluan_ditukar signs the user out everywhere.
+    await client.query(
+      "update tbl_pengguna set kata_laluan = $1, tarikh_kemaskini = now(), kata_laluan_ditukar = date_trunc('second', now()) where id_pengguna = $2",
+      [await require('bcrypt').hash(kata_laluan, 10), req.params.id]
+    );
+    await logAudit(client, req.user.id_pengguna, 'RESET_PASSWORD', `Pengguna #${req.params.id}`,
+      `Kata laluan ditetapkan semula: ${user.nama_pengguna}`);
+    await client.query('commit');
+    clearAccountAttempts(user.nama_pengguna);
+    res.json({ message: 'Kata laluan ditetapkan semula' });
+  } catch (error) {
+    await client?.query('rollback').catch(() => {});
+    console.error('Reset password error:', error.code || error.name);
+    res.status(500).json({ message: 'Gagal menetapkan semula kata laluan' });
   } finally { client?.release(); }
 });
 

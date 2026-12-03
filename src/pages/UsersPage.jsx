@@ -11,6 +11,7 @@ export function UsersPage({ auth }) {
   const [error, setError] = useState('');
   const [confirmUser, setConfirmUser] = useState(null);
   const [roleChange, setRoleChange] = useState(null);
+  const [reset, setReset] = useState(null);
   const roleName = (id) => meta.roles.find((r) => r.id_peranan === Number(id))?.nama_peranan || '-';
   
   const load = useCallback(() => Promise.all([api.get('/meta'), api.get('/users')]).then(([m, u]) => { setMeta(m.data); setUsers(u.data); }), []);
@@ -40,6 +41,17 @@ export function UsersPage({ auth }) {
     } 
   };
   
+  const resetPassword = async (e) => {
+    e.preventDefault();
+    try {
+      await api.post(`/users/${reset.id}/password`, { kata_laluan: reset.password });
+      setReset(null);
+      notifySuccess('Kata laluan ditetapkan semula');
+    } catch (error) {
+      notifyError(error, 'Kata laluan gagal ditetapkan semula');
+    }
+  };
+
   const query = search.trim().toLowerCase();
   const filteredUsers = users.filter((user) => !query || [user.nama_penuh, user.nama_pengguna, user.emel, user.nama_peranan].some((value) => String(value || '').toLowerCase().includes(query)));
   
@@ -82,6 +94,18 @@ export function UsersPage({ auth }) {
                 </div>
                 <Button variant="ghost" disabled={isSelf} onClick={() => setConfirmUser(u)}>{u.status_akaun}</Button>
               </div>
+              {!isSelf && (reset?.id === u.id_pengguna ? (
+                <form onSubmit={resetPassword} className="space-y-2">
+                  <Field label={`Kata laluan sementara untuk ${u.nama_penuh}`}><PasswordInput required value={reset.password} onChange={(e) => setReset({ ...reset, password: e.target.value })} /></Field>
+                  <p className="text-xs text-secondary-token">Sekurang-kurangnya 10 aksara. Pengguna akan dilog keluar daripada semua peranti.</p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button>Simpan kata laluan</Button>
+                    <Button type="button" variant="ghost" onClick={() => setReset(null)}>Batal</Button>
+                  </div>
+                </form>
+              ) : (
+                <Button variant="ghost" className="justify-self-start" onClick={() => setReset({ id: u.id_pengguna, password: '' })}>Set semula kata laluan</Button>
+              ))}
             </div>
           ); 
         }) : <EmptyState title="Tiada pengguna" description="Tiada pengguna sepadan dengan carian semasa." />}
