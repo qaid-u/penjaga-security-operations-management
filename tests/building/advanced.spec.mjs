@@ -40,7 +40,7 @@ async function setup(page, role = 'Pentadbir Sistem') {
 test('official post filters focus labelled exterior estimates and retain independent camera controls',async({page})=>{
   await setup(page);const models=[];page.on('request',(r)=>{if(r.url().endsWith('.glb'))models.push(r.url());});
   await page.goto('/3d-command-centre');await expect(page.locator('canvas')).toBeVisible();
-  await expect(page.getByText(/Aras pos mengikut senarai rasmi/)).toBeVisible();
+  await expect(page.getByText(/Kedudukan dalaman pos belum disahkan/)).toBeVisible();
   await expect(page.getByLabel('Pos keselamatan bangunan').locator('option')).toHaveCount(8);
   const initialModelRequests=models.length; // React StrictMode can abort one initial development fetch.
   for(const [id,name] of [['POST_DJM_SS_LEVEL_3','Pos Tingkat 3 Pejabat Setiausaha Kerajaan Johor'],['POST_DJM_MB_LEVEL_4_FRONT','Pos Tingkat 4 Hadapan Pejabat Menteri Besar Johor'],['POST_DJM_MAIN_LOBBY','Pos Lobi Utama']]) {

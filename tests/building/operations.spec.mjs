@@ -13,6 +13,7 @@ test('API-driven panel, missing fields, separate indicators, manual refresh and 
   expect(fixture.requests.filter((r)=>r.url.endsWith('/summary'))).toHaveLength(0);
   await entrance(page).click(); await expect(page.getByText('Memuatkan ringkasan lokasi...')).toBeVisible();
   await expect(page.getByLabel('Panel lokasi').getByText('Pos Ujian API',{exact:true})).toBeVisible();
+  for(const section of ['Jadual & rekod kehadiran',/Laporan & klasifikasi tersimpan/])await page.getByLabel('Panel lokasi').locator('summary',{hasText:section}).click();
   await expect(page.getByText('Pengawal Ujian API',{exact:true})).toBeVisible();
   await expect(page.getByText('Laporan Ujian API',{exact:true})).toBeVisible();
   await expect(page.getByText(/Status pos: Aktif/)).toContainText('Maklumat tidak tersedia');

@@ -12,9 +12,9 @@ export function OperationalToolbar({ period, setPeriod, mode, setMode, operation
     </div>
     {q.isPending && <p role="status">Memuatkan snapshot operasi...</p>}
     {q.isError && <p role="alert" className="text-red-800">{apiMessage(q.error)} {q.data && 'Snapshot terdahulu mungkin lapuk.'}</p>}
-    {q.data && <><p className="text-xs">Snapshot terakhir berjaya: {klTimestamp(q.data.refreshed_at)} (MYT) · {q.data.totals.linked_posts} pos dipautkan · {q.data.totals.assignments} tugasan · {q.data.totals.reports} laporan · {q.data.totals.open_actions} tindakan terbuka</p><p className="text-xs">Julat snapshot: tugas {q.data.period.date}; laporan {q.data.period.from} hingga {q.data.period.to}.</p></>}
-    <div className="rounded-lg bg-slate-50 p-3 text-xs" aria-label="Petunjuk operasi"><strong>Petunjuk: {modes[mode]}.</strong>{' '}
+    {q.data && <p className="text-xs">Dikemas kini {klTimestamp(q.data.refreshed_at)} (MYT)</p>}
+    <details className="text-xs" aria-label="Petunjuk operasi"><summary className="cursor-pointer">Petunjuk: {modes[mode]}</summary><p className="mt-2">
       {mode === 'incidents' ? 'Low / Medium / High / Critical ialah klasifikasi NLP tersimpan bagi laporan pada pos, bukan ramalan atau taburan geografi.' : mode === 'followup' ? 'Baru / Dalam Tindakan / Selesai ialah status tindakan berkaitan laporan dalam julat dipilih.' : mode === 'coverage' ? 'Rekod jadual dan daftar masuk / keluar menunjukkan aktiviti operasi, bukan kedudukan fizikal pengawal.' : mode === 'attendance' ? 'Daftar masuk / keluar ialah rekod kehadiran, bukan kedudukan fizikal pengawal.' : mode === 'schedule' ? 'Tugasan Disahkan / Dikunci dan Draf dipaparkan berasingan. Ketiadaan jadual bukan insiden.' : 'Pautan pos menghubungkan rekod operasi kepada pos rasmi.'} Kedudukan 3D pos belum disahkan; status dipaparkan dalam senarai dan panel maklumat.
-    </div>
+    </p></details>
   </section>;
 }
