@@ -43,7 +43,7 @@ export function NotificationsPage() {
           {n.jenis_notifikasi === 'Jadual Bertugas' && <Button variant="ghost" disabled={mutation.isPending}
             onClick={() => mutation.mutate({ item: n, target: '/jadual' })}><CalendarDays size={16} />Buka jadual</Button>}
           {n.id_laporan && <Button variant="ghost" disabled={mutation.isPending} onClick={() => mutation.mutate({item:n,target:reportPath(n.id_laporan)})}><Eye size={16} />Buka laporan</Button>}
-          {n.id_tindakan && user?.nama_peranan !== ROLE.guard && <Button variant="ghost" disabled={mutation.isPending} onClick={() => mutation.mutate({item:n,target:'/tindakan'})}><ClipboardCheck size={16} />Buka tindakan</Button>}
+          {n.id_tindakan && user?.nama_peranan !== ROLE.guard && <Button variant="ghost" disabled={mutation.isPending} onClick={() => mutation.mutate({item:n,target:`/tindakan?tindakan=${n.id_tindakan}`})}><ClipboardCheck size={16} />Buka tindakan</Button>}
           {n.status_bacaan !== 'Dibaca' && <Button variant="ghost" disabled={mutation.isPending} onClick={() => mutation.mutate({item:n})}>Tanda dibaca</Button>}
         </div>
       </article>) : <EmptyState title={unreadOnly ? 'Semua telah dibaca' : 'Tiada notifikasi'} description={unreadOnly ? 'Tiada notifikasi belum dibaca pada halaman ini.' : 'Makluman baharu akan dipaparkan di sini.'} />}

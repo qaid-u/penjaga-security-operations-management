@@ -14,7 +14,7 @@ const getActions = async (req, res) => {
          join tbl_pengguna p on p.id_pengguna = l.id_pengguna
          join tbl_pos_kawalan pos on pos.id_pos = l.id_pos
          left join lateral (select * from tbl_hasil_nlp where id_laporan=l.id_laporan order by tarikh_analisis desc,id_nlp desc limit 1) n on true
-         order by a.tarikh_mula desc, a.id_tindakan desc`
+         order by greatest(a.tarikh_kemaskini, (select max(tarikh_progress) from tbl_progress_tindakan where id_tindakan=a.id_tindakan)) desc, a.id_tindakan desc`
       ),
       await client.query(
         `select pr.*, u.nama_penuh, r.nama_peranan,
