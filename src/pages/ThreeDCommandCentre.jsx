@@ -15,7 +15,7 @@ export default function ThreeDCommandCentre() {
   const choose = (id) => setParams({ building: id });
   return <div className="building-library">
     <header className="building-library-header">
-      <div><p className="building-eyebrow"><Box size={14} aria-hidden="true" /> PAPARAN SPATIAL</p><h1>Pusat Kawalan Keselamatan 3D</h1><p>Terokai eksterior, pilih pos dan semak rekod operasi setiap bangunan.</p></div>
+      <div><p className="building-eyebrow"><Box size={14} aria-hidden="true" /> PAPARAN SPATIAL</p><h1>Pusat Kawalan Keselamatan 3D</h1></div>
       <label className="building-select"><span>Pilih bangunan</span><select aria-label="Pilih bangunan" value={building.id} onChange={(event) => choose(event.target.value)}>{modeledBuildings.map((item) => <option key={item.id} value={item.id}>{item.shortName}</option>)}</select></label>
     </header>
     <details className="workspace-disclosure"><summary>Galeri bangunan <small>Lihat semua pilihan bangunan</small></summary>
@@ -25,7 +25,7 @@ export default function ThreeDCommandCentre() {
       </button>)}
     </div>
     </details>
-    <div className="building-context-line"><span><MapPin size={13} aria-hidden="true" /> {building.region}</span><span>8 bangunan · 6 model eksterior</span>{building.sharedWith && <span>Model dikongsi · rekod bangunan berasingan</span>}<span className="building-context-note">Eksterior anggaran · Kedudukan dalaman pos belum disahkan</span></div>
+    <div className="building-context-line"><span><MapPin size={13} aria-hidden="true" /> {building.region}</span>{building.sharedWith && <span>Model dikongsi · rekod bangunan berasingan</span>}<span className="building-context-note">Eksterior anggaran · Kedudukan dalaman pos belum disahkan</span></div>
     <ReportEventContext report={params.get('report')} event={params.get('event')} building={building} post={initialPost} />
     <BuildingViewer key={`${building.id}:${initialPost || ''}`} building={building} initialPost={initialPost} />
   </div>;

@@ -9,7 +9,6 @@ export function AdvancedFilters({ data, filters, change, mode, operations, perio
   return <section className="app-surface rounded-2xl border p-4">
     <div className="grid gap-3 sm:grid-cols-2 items-end">
       <Field label="Pos keselamatan bangunan"><Select value={filters.zone} onChange={(e) => onZone(e.target.value)}><option value="">Semua pos bangunan ini</option>{data.hotspots.map((post) => <option key={post.id} value={post.id}>{post.name}</option>)}</Select></Field>
-      <p className="text-xs">Model eksterior sahaja. Aras pos mengikut senarai rasmi; kedudukan dalaman belum disahkan. Penanda berlabel anggaran ialah proksi visual, bukan lokasi tepat.</p>
     </div>
     <p className="mt-2 text-xs" aria-live="polite">Penapis aktif: {filters.mapping === 'all' ? 'semua pos' : filters.mapping === 'linked' ? 'pos dipautkan' : 'pos tanpa pautan'}{filters.post && ` · pos #${filters.post}`}{incident && [filters.risk,filters.category,filters.report_status,filters.action_status].filter(Boolean).map((v) => ` · ${v}`).join('')}</p>
     <details className="mt-3">
@@ -26,7 +25,6 @@ export function AdvancedFilters({ data, filters, change, mode, operations, perio
     </div>
     {refs.isError && <p role="alert" className="mt-2 text-sm">Pilihan pos/kategori: {apiMessage(refs.error)}</p>}
     <div className="mt-3 flex flex-wrap gap-2" aria-label="Julat tarikh pantas">{[[1,'Hari ini'],[7,'7 hari terakhir'],[30,'30 hari terakhir']].map(([days,label]) => <Button key={days} variant="ghost" onClick={() => setPeriod({ ...period, ...dateRange(refs.data?.today || klDay(), days) })}>{label}</Button>)}<Button variant="ghost" onClick={reset}>Tetapkan semula penapis</Button></div>
-    <p className="mt-3 text-xs">Julat tersuai: gunakan Laporan dari / hingga. Tarikh MYT (Asia/Kuala_Lumpur). Penapis laporan hanya menapis laporan dan tindakan berkaitan; jadual menggunakan tarikh tugas.</p>
     </details>
   </section>;
 }

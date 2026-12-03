@@ -109,7 +109,7 @@ function LoadedViewer({ onRetry, supported, building, initialPost }) {
   return <div className="building-workspace" data-building={building.id}>
     <div className="building-stage-layout">
     <section ref={stage} className="building-stage" aria-label={`Model interaktif ${building.name}`}>
-      <div className="building-stage-header"><div><p className="building-eyebrow"><Box size={13} aria-hidden="true" /> EKSTERIOR INTERAKTIF</p><h2>{building.name}</h2><p>{building.features}</p></div><Button variant="ghost" aria-label="Paparan penuh" onClick={() => { const action = document.fullscreenElement ? document.exitFullscreen?.() : stage.current?.requestFullscreen?.(); action?.catch?.(() => {}); }}><Maximize2 size={17} /><span className="building-fullscreen-label">Paparan penuh</span></Button></div>
+      <div className="building-stage-header"><div><p className="building-eyebrow"><Box size={13} aria-hidden="true" /> EKSTERIOR INTERAKTIF</p><h2>{building.name}</h2></div><Button variant="ghost" aria-label="Paparan penuh" onClick={() => { const action = document.fullscreenElement ? document.exitFullscreen?.() : stage.current?.requestFullscreen?.(); action?.catch?.(() => {}); }}><Maximize2 size={17} /><span className="building-fullscreen-label">Paparan penuh</span></Button></div>
       <div className="building-canvas" data-model={building.modelId} aria-label={`Paparan 3D ${building.shortName}`}>
         {!supported || lost || error || !data ? <BuildingLoadingState error={!supported ? 'WebGL 2 tidak tersedia. Gunakan senarai lokasi untuk mengakses data operasi.' : lost ? 'Konteks grafik terputus. Muat semula paparan 3D.' : error} progress={progress} onRetry={onRetry} /> : <Canvas shadows frameloop="demand" dpr={buildingConfig.pixelRatio} camera={{ position: [180, 130, 220], fov: 40, near: .5, far: 3000 }} gl={{ antialias: true, powerPreference: 'high-performance' }} fallback={<BuildingLoadingState error="WebGL tidak tersedia dalam pelayar ini." onRetry={onRetry} />}>
           <color attach="background" args={[buildingConfig.background]} />
@@ -123,9 +123,9 @@ function LoadedViewer({ onRetry, supported, building, initialPost }) {
         </Canvas>}
         <div className="building-stage-tools"><ViewerToolbar onReset={reset} onZoom={(direction) => setCommand((old) => ({ ...old, zoom: { direction } }))} showHotspots={showHotspots} modelReady={modelReady} hasHotspots={modelReady && positionedHotspots.length > 0} onToggle={() => setShowHotspots((old) => !old)} /></div>
         {markerNotice && <p className="building-estimate-notice" role="status">{markerNotice}</p>}
-        <div className="building-stage-stamp" data-state={modelState} aria-live="polite"><span className={modelReady ? 'is-ready' : ''} />{modelState === 'ready' ? 'Model sedia' : modelState === 'unavailable' ? 'Model tidak tersedia' : 'Memuatkan model'}<small>{building.meshes} komponen · {building.region}</small></div>
+        <div className="building-stage-stamp" data-state={modelState} aria-live="polite"><span className={modelReady ? 'is-ready' : ''} />{modelState === 'ready' ? 'Model sedia' : modelState === 'unavailable' ? 'Model tidak tersedia' : 'Memuatkan model'}</div>
       </div>
-      <div className="building-camera-strip"><Field label="Pratetap kamera"><Select disabled={!modelReady} value={modelReady ? command.preset || 'selected' : 'overview'} onChange={(e) => setCommand((old) => ({...old,preset:e.target.value,reset:old.reset+1}))}>{Object.entries(cameraPresets).map(([key,label]) => <option key={key} value={key} disabled={key === 'selected' && (!modelReady || !markerPosition(location))}>{key === 'selected' ? 'Anggaran pos dipilih' : label}</option>)}</Select></Field><p>Seret untuk putar · Skrol / cubit untuk zum<br /><span aria-live="polite">Pos dipilih: {location?.name || 'Tiada'}</span></p></div>
+      <div className="building-camera-strip"><Field label="Pratetap kamera"><Select disabled={!modelReady} value={modelReady ? command.preset || 'selected' : 'overview'} onChange={(e) => setCommand((old) => ({...old,preset:e.target.value,reset:old.reset+1}))}>{Object.entries(cameraPresets).map(([key,label]) => <option key={key} value={key} disabled={key === 'selected' && (!modelReady || !markerPosition(location))}>{key === 'selected' ? 'Anggaran pos dipilih' : label}</option>)}</Select></Field><p><span aria-live="polite">Pos dipilih: {location?.name || 'Tiada'}</span></p></div>
     </section>
     <div ref={panel} tabIndex={-1} aria-label="Panel lokasi" data-sheet={sheet} className="building-info-panel" onKeyDown={(e) => { if (e.key === 'Escape') closeSheet(); }}>
       <div className="building-record-header">
@@ -142,20 +142,19 @@ function LoadedViewer({ onRetry, supported, building, initialPost }) {
       </div>
     </div>
     <details open id="building-location-list" tabIndex={-1} className="building-post-list" aria-label="Pos keselamatan"><summary className="mb-3 cursor-pointer font-semibold">Pos keselamatan — {building.shortName}</summary>
-        <p className="mb-3 text-xs">{building.postCount} pos rasmi · Penanda ialah anggaran visual. Kedudukan 3D belum disahkan.</p>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {visibleHotspots.map((item) => {
             const status = locationIndicator(item.id);
             return <button key={item.id} type="button" aria-pressed={selected === item.id} onClick={() => select(item.id)}
               className={`flex min-h-11 items-center gap-3 rounded-lg border px-3 py-2 text-left text-sm ${selected === item.id ? 'app-nav-active' : 'app-button-ghost'}`}>
               <span className="font-mono">{String(item.number).padStart(2, '0')}</span>
-              <span>{item.name}<small className="building-post-status"><i style={{ backgroundColor: status.color }} aria-hidden="true" />{item.area} · {status.text}</small></span>
+              <span>{item.name}<small className="building-post-status"><i style={{ backgroundColor: status.color }} aria-hidden="true" />{status.text}</small></span>
             </button>;
           })}
         </div>
       </details>
   </div>
-  <section className="building-operations" aria-label="Data operasi bangunan"><div className="building-operations-heading"><div><p className="building-eyebrow">DATA & REKOD</p><h2>Operasi {building.shortName}</h2></div><p>Rekod pangkalan data mengikut bangunan dipilih.<br />Bukan pemantauan GPS atau ramalan insiden.</p></div>
+  <section className="building-operations" aria-label="Data operasi bangunan"><div className="building-operations-heading"><div><p className="building-eyebrow">DATA & REKOD</p><h2>Operasi {building.shortName}</h2></div><p>Bukan pemantauan GPS atau ramalan insiden.</p></div>
     <OperationalToolbar period={period} setPeriod={setPeriod} mode={mode} setMode={setMode} operations={operations} />
     <AdvancedFilters data={viewData} filters={filters} change={change} mode={mode} operations={operations} period={period} setPeriod={setPeriod} onZone={onZone} reset={resetFilters} />
     {user?.nama_peranan === ROLE.admin && mode === 'mapping' && <LocationMappingPanel locations={operations.overview.data?.locations} userId={user.id_pengguna} building={building} />}
