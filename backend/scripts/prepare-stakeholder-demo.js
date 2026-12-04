@@ -13,8 +13,11 @@ const sql = file => fs.readFile(path.join(__dirname, '..', 'database', file), 'u
 async function main() {
   configureDemo(NAME);
   const config = dbOptions();
-  if (config.database !== NAME && !config.connectionString?.endsWith('/' + NAME)) throw new Error('Refusing: target is not ' + NAME);
-  const admin = new Pool(config.connectionString ? { ...config, connectionString: config.connectionString.replace(/\/[^/]*$/, '/postgres') } : { ...config, database: 'postgres' });
+  // Read the name from the URL path, so query options such as ?connect_timeout= do not matter.
+  const url = config.connectionString && new URL(config.connectionString);
+  if ((url ? url.pathname.slice(1) : config.database) !== NAME) throw new Error('Refusing: target is not ' + NAME);
+  if (url) url.pathname = '/postgres';
+  const admin = new Pool(url ? { ...config, connectionString: url.toString() } : { ...config, database: 'postgres' });
   try {
     await admin.query(`drop database if exists ${NAME} with (force)`);
     await admin.query(`create database ${NAME}`);

@@ -43,6 +43,8 @@ test('P6-01 synthetic final operational workflow and explicit unsupported bounda
   await call(request,'post',`/api/jadual/mingguan/${week.id_jadual_mingguan}/unlock`,'admin');
   const coverage=await (await call(request,'get',`/api/jadual/mingguan/${week.id_jadual_mingguan}/coverage-summary`,'admin')).json();
   expect(coverage.totalRequired).toBe(14);expect(Number.isFinite(coverage.shortage)).toBe(true);
+  // Reopening left the week in draft, where guards cannot check in.
+  await call(request,'post',`/api/jadual/mingguan/${week.id_jadual_mingguan}/confirm`,'admin');
   const attendance=(await pool.query('select * from tbl_kehadiran_tugas where id_jadual=$1',[assignment.id_jadual])).rows[0];
   if(!attendance)await call(request,'post',`/api/jadual/assignments/${assignment.id_jadual}/check-in`,'guard_a');
   await call(request,'post',`/api/jadual/assignments/${assignment.id_jadual}/check-in`,'guard_a',null,409);
@@ -107,8 +109,7 @@ test('P6-02 actual synthetic application screenshots',async({page})=>{
   await page.getByLabel('Paparan operasi').selectOption('incidents');await capture('13-incident-mode');
   await page.getByLabel('Pos keselamatan bangunan').selectOption('POST_DJM_MAIN_LOBBY');await capture('14-zone-navigation');
   await page.getByRole('region',{name:'Sejarah laporan'}).screenshot({path:`${output}/15-incident-history.png`});
-  page.once('dialog',dialog=>dialog.accept());
-  await page.getByRole('button',{name:'Logout',exact:true}).click();await login(page,'guard_a');await capture('03-guard-dashboard');
+    await page.getByRole('button',{name:'Logout',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Log keluar'}).click();await login(page,'guard_a');await capture('03-guard-dashboard');
   await page.goto('/jadual');await page.waitForLoadState('networkidle');await capture('05-attendance');
   await page.goto('/laporan');await page.waitForLoadState('networkidle');await capture('06-report-submission');
 });

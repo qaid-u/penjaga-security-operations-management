@@ -129,7 +129,7 @@ const getGuardDashboard = async (req, res) => {
     const [today, duty] = [
       await client.query(
         `select
-           (select count(*)::int from tbl_jadual_bertugas j join tbl_jadual_mingguan w on w.id_jadual_mingguan = j.id_jadual_mingguan where j.id_pengguna = $1 and j.tarikh_tugas = current_date and w.status_jadual <> 'Draf') as tugasan_hari_ini,
+           (select count(*)::int from tbl_jadual_bertugas j join tbl_jadual_mingguan w on w.id_jadual_mingguan = j.id_jadual_mingguan where j.id_pengguna = $1 and j.tarikh_tugas = current_date and (w.status_jadual <> 'Draf' or exists (select 1 from tbl_kehadiran_tugas k where k.id_jadual = j.id_jadual and k.masa_check_in is not null))) as tugasan_hari_ini,
            (select count(*)::int from tbl_laporan_harian where id_pengguna = $1 and tarikh_laporan = current_date) as laporan_dihantar`,
         [req.user.id_pengguna]
       ),
@@ -141,7 +141,7 @@ const getGuardDashboard = async (req, res) => {
          join tbl_pos_kawalan pos on pos.id_pos = s.id_pos
          join tbl_jadual_mingguan w on w.id_jadual_mingguan = s.id_jadual_mingguan
          left join tbl_kehadiran_tugas a on a.id_jadual = s.id_jadual
-         where s.id_pengguna = $1 and s.tarikh_tugas >= current_date and w.status_jadual <> 'Draf'
+         where s.id_pengguna = $1 and s.tarikh_tugas >= current_date and (w.status_jadual <> 'Draf' or a.masa_check_in is not null)
          order by s.tarikh_tugas, s.masa_mula limit 5`,
         [req.user.id_pengguna]
       ),
