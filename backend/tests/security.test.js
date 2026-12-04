@@ -144,12 +144,14 @@ test('security controls through real APIs on a disposable schema',async t=>{
       assert.equal((await reset(1)).status,409);
       assert.equal((await reset(3,'short')).status,400);
       assert.equal((await reset(9999)).status,404);
-      // Tokens carry whole seconds, so the reset has to fall in a later second than the old session.
-      await new Promise(resolve=>setTimeout(resolve,1100));
       assert.equal((await reset(3)).status,200);
       assert.equal((await send('/api/auth/me',{token:before})).status,401);
       assert.equal((await login('guard')).status,401);
-      assert.equal((await login('guard',temporary)).status,200);
+      // Sessions from the reset's own second are rejected, so wait it out before using the new one.
+      await new Promise(resolve=>setTimeout(resolve,1100));
+      const renewed=await login('guard',temporary);
+      assert.equal(renewed.status,200);
+      assert.equal((await send('/api/auth/me',{token:renewed.data.token})).status,200);
       const row=await auditRow('RESET_PASSWORD');
       assert.equal(row.id_pengguna,1);assert.equal(JSON.stringify(row).includes(temporary),false);
       // Later tests sign in with the shared password again.

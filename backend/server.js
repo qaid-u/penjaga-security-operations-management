@@ -206,9 +206,10 @@ app.post('/api/users/:id/password', auth, requireRole(roles.admin), async (req, 
       await client.query('rollback');
       return res.status(user ? 400 : 404).json({ message: problem || 'Pengguna tidak ditemui' });
     }
-    // Setting kata_laluan_ditukar signs the user out everywhere.
+    // Setting kata_laluan_ditukar signs the user out everywhere. Rounded up a second so a session issued in
+    // this same second is rejected too; unlike a self-service change, no replacement token needs to pass.
     await client.query(
-      "update tbl_pengguna set kata_laluan = $1, tarikh_kemaskini = now(), kata_laluan_ditukar = date_trunc('second', now()) where id_pengguna = $2",
+      "update tbl_pengguna set kata_laluan = $1, tarikh_kemaskini = now(), kata_laluan_ditukar = date_trunc('second', now()) + interval '1 second' where id_pengguna = $2",
       [await require('bcrypt').hash(kata_laluan, 10), req.params.id]
     );
     await logAudit(client, req.user.id_pengguna, 'RESET_PASSWORD', `Pengguna #${req.params.id}`,

@@ -12,7 +12,7 @@ test('R01 genuine login, database-connected mapped hotspot, history, module and 
   await page.getByLabel('Tarikh tugas (MYT)').fill('2026-10-24');await page.getByLabel('Laporan dari').fill('2026-09-25');await page.getByLabel('Laporan hingga').fill('2026-10-24');
   await page.getByRole('button',{name:/01.*Pos Lobi Utama/}).click();
   await expect(page.getByRole('heading',{name:'Pos Lobi Utama',exact:true})).toBeVisible();
-  await expect(page.getByText('Demo guard_a',{exact:true})).toBeVisible();
+  await page.getByLabel('Panel lokasi').locator('summary',{hasText:'Jadual & rekod kehadiran'}).click();await expect(page.getByText('Demo guard_a',{exact:true})).toBeVisible();
   await expect(page.getByText(/23\/10\/(?:20)?26/).first()).toBeVisible();
   await page.getByLabel('Paparan operasi').selectOption('incidents');await page.getByText('Penapis lanjutan & julat pantas',{exact:true}).click();await page.getByLabel('Tahap risiko').selectOption('High');
   const history=page.getByRole('region',{name:'Sejarah laporan'});await history.getByRole('button',{name:/DEMO Laporan 1\s+High/}).click();
@@ -25,8 +25,7 @@ test('R02 account switches never display the previous guard report cache',async(
   const consoleErrors=[];page.on('console',(message)=>{if(message.type()==='error')consoleErrors.push(message.text());});
   await login(page,'demo_guard_a');await openMyReports(page);
   await expect(page.getByText('DEMO Laporan 1',{exact:true})).toBeVisible();
-  page.once('dialog',dialog=>dialog.accept());
-  await page.getByRole('button',{name:'Logout',exact:true}).click();
+    await page.getByRole('button',{name:'Logout',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Log keluar'}).click();
   await page.getByLabel('Nama pengguna').fill('demo_guard_b');await page.getByLabel('Kata laluan',{exact:true}).fill(process.env.PHASE5_DEMO_PASSWORD || 'Demo-Penjaga-2026!');await page.getByRole('button',{name:'Log Masuk',exact:true}).click();await expect(page).toHaveURL(/pengawal$/);
   await page.route('**/api/reports?**',async(route)=>{await new Promise((resolve)=>setTimeout(resolve,700));await route.continue();});
   await openMyReports(page);await expect(page.getByText('DEMO Laporan 1',{exact:true})).toHaveCount(0);
