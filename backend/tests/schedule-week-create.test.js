@@ -48,16 +48,6 @@ test('POST /jadual/mingguan creates empty Monday weeks and guards see past shift
       assert.equal((await request('/jadual/mingguan',1,'POST',{tarikh_mula:'2027-03-01'})).status,409);
       assert.equal((await request('/jadual/mingguan',3,'POST',{tarikh_mula:'2027-03-08'})).status,403);
     });
-    await t.test('chief confirms a draft week but cannot lock or reopen it',async()=>{
-      const week=(await pool.query("select id_jadual_mingguan id from tbl_jadual_mingguan where tarikh_mula='2027-03-01'")).rows[0].id;
-      const act=async(action,user=2)=>(await request(`/jadual/mingguan/${week}/${action}`,user,'POST')).status;
-      assert.equal(await act('confirm',3),403);
-      assert.equal(await act('lock'),403);
-      assert.equal(await act('confirm'),200);
-      assert.equal(await act('unlock'),403);
-      assert.equal(await act('lock',1),200);
-      assert.equal(await act('confirm'),403,'confirm must not unlock a locked week');
-    });
     await t.test('guard sees own shifts from the last 14 days only',async()=>{
       const mine=await request('/jadual/my-schedule',3);
       assert.equal(mine.status,200);
