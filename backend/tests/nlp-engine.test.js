@@ -240,3 +240,15 @@ test('unknown text, missing facts and invalid model produce honest review states
   assert.deepEqual(result.extraction.times, []);
   assert.deepEqual(result.extraction.locations, []);
 });
+
+test('keyword alerts are dismissed only by explicit negation or drill wording', () => {
+  const categories = [
+    { name: 'Kebakaran', priority: 'Critical', keywords: ['kebakaran', 'api'] },
+    { name: 'Pergaduhan', priority: 'High', keywords: ['gaduh'] },
+  ];
+  const run = text => require('../ml/reportAnalysis').analyzeText({ text, categories });
+  assert.equal(run('Latihan kebakaran dijalankan. Tiada kebakaran sebenar berlaku.').baseline.dismissed, true);
+  assert.equal(run('Tiada kebakaran. Kumpulan itu bergaduhan di lobi.').baseline.dismissed, false);
+  assert.equal(run('Api marak di bilik server.').baseline.dismissed, false);
+  assert.ok(['High', 'Critical'].includes(run('A man with a knife threatened the receptionist.').riskLevel));
+});

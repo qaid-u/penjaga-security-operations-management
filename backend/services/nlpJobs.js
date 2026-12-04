@@ -22,9 +22,9 @@ async function enqueue(db,report,userId,{retry=false,force=false}={}){
   return result.rows[0];
 }
 async function alertOnce(client,report,analysis){
-  // The context analysis cannot suppress the existing conservative keyword alert policy.
+  // Keyword alerts stay conservative: only explicit negation or drill wording dismisses them.
   const baseline=analysis.baseline||analysis;
-  const alert=['High','Critical'].includes(baseline.riskLevel)?baseline:analysis;
+  const alert=!baseline.dismissed&&['High','Critical'].includes(baseline.riskLevel)?baseline:analysis;
   if(!['High','Critical'].includes(alert.riskLevel))return;
   const historical=await client.query("select 1 from tbl_notifikasi where id_laporan=$1 and jenis_notifikasi='Risiko Tinggi' limit 1",[report.id_laporan]);
   const marker=await client.query('insert into tbl_amaran_nlp(id_laporan) values($1) on conflict do nothing returning id_laporan',[report.id_laporan]);
@@ -32,7 +32,9 @@ async function alertOnce(client,report,analysis){
   await client.query(`insert into tbl_notifikasi(id_pengguna,id_laporan,tajuk_notifikasi,mesej_notifikasi,jenis_notifikasi,tahap_keutamaan)
     select p.id_pengguna,$1,$2,$3,'Risiko Tinggi',$4 from tbl_pengguna p join tbl_peranan r using(id_peranan)
     where r.nama_peranan='Ketua Pengawal' and p.status_akaun='Aktif'`,
-  [report.id_laporan,`Insiden ${alert.riskLevel}`,`Laporan #${report.id_laporan} memerlukan semakan. Amaran konservatif dikekalkan walaupun analisis berbeza.`,alert.riskLevel]);
+  [report.id_laporan,`Insiden ${alert.riskLevel}`,['High','Critical'].includes(analysis.riskLevel)
+    ?`Laporan #${report.id_laporan} memerlukan semakan segera.`
+    :`Laporan #${report.id_laporan}: kata kunci berisiko dikesan, tetapi analisis automatik tidak dapat mengesahkannya. Sila baca laporan.`,alert.riskLevel]);
 }
 async function saveAnalysis(client,report,result,{jobId=null,inputHash:sourceHash=inputHash(report)}={}){
   const metadata={schemaVersion:3,pipelineVersion:PIPELINE_VERSION,inputHash:sourceHash,model:result.model,eventStatus:result.eventStatus,title:result.title,summary:result.summary,evidence:result.evidence||[],events:result.events||[],eventsTruncated:Boolean(result.eventsTruncated),eventCount:result.eventCount,eventLimit:result.eventLimit,dialogue:result.dialogue||{},extraction:result.extraction||{},quality:result.quality||{},sourceChecks:result.sourceChecks||{},alternatives:result.alternatives||[],baseline:result.baseline||null,alertPolicy:'conservative-keyword-or-analysis'};

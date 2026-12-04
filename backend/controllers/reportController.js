@@ -137,6 +137,13 @@ const createReport = async (req, res) => {
     return res.status(400).json({message:'Panjang teks, tarikh, masa atau syif laporan tidak sah'});
   }
 
+  if (tarikh_laporan > new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur' }).format(new Date())) {
+    return res.status(400).json({ message: 'Tarikh laporan tidak boleh pada masa hadapan' });
+  }
+  if ([id_pos, id_kategori_insiden || 1].some((value) => !/^[1-9]\d{0,8}$/.test(String(value)))) {
+    return res.status(400).json({ message: 'Pos atau kategori tidak sah' });
+  }
+
   let checklist;
   try {
     checklist = typeof checklistInput === 'string' ? JSON.parse(checklistInput) : checklistInput;
@@ -190,6 +197,7 @@ const createReport = async (req, res) => {
       console.error(`Failed to remove uncommitted upload ${file.filename}:`, unlinkError);
     })));
     if(!error.status||error.status>=500)console.error('Create report error:', error.code || error.name);
+    if(error.code==='23503')return res.status(400).json({ message:'Pos atau kategori tidak wujud' });
     res.status(error.status===400?400:500).json({ message:error.status===400?error.message:'Gagal menyimpan laporan' });
   } finally {
     client?.release();
@@ -244,6 +252,8 @@ const reviewReport = async (req, res) => {
     return res.status(400).json({ message: 'Maklumat semakan tidak sah' });
   }
   if(confirmedCategory!==undefined&&(typeof confirmedCategory!=='string'||confirmedCategory.length>100||(confirmedCategory&&normalizedStatus!=='Diluluskan')))return res.status(400).json({message:'Kategori hanya boleh disahkan bersama kelulusan laporan.'});
+
+  if (normalizedStatus === 'Ditolak' && !comment.trim()) return res.status(400).json({ message: 'Nyatakan sebab penolakan dalam catatan semakan' });
 
   let client;
   try {

@@ -114,7 +114,7 @@ export function GuideAdmin() {
         <Card title="Senarai panduan" action={<Button onClick={() => setEditing({})}><Plus size={16} aria-hidden="true" />Panduan baharu</Button>}>
           <Input type="search" aria-label="Cari panduan untuk diurus" placeholder="Cari tajuk atau kategori" value={search} onChange={e => setSearch(e.target.value)} />
           {list.length ? <ul className="mt-3 space-y-2">{list.map(guide => <li key={guide.id_panduan} className="app-row flex flex-wrap items-center gap-3 rounded-xl border p-3">
-            <div className="min-w-0 flex-1"><strong className="block text-primary-token">{guide.tajuk}</strong><span className="text-sm text-secondary-token">{guide.kategori} · {guide.peranan.join(', ')}</span></div>
+            <div className="min-w-0 basis-full sm:basis-0 sm:flex-1"><strong className="block text-primary-token">{guide.tajuk}</strong><span className="text-sm text-secondary-token">{guide.kategori} · {guide.peranan.join(', ')}</span></div>
             <Badge tone={guide.diterbitkan ? 'Low' : 'Medium'}>{guide.diterbitkan ? 'Diterbitkan' : 'Draf'}</Badge>
             <Button variant="ghost" aria-label={`Ubah ${guide.tajuk}`} onClick={() => { setEditing(guide); window.scrollTo(0, 0); }}>Ubah</Button>
             <Button variant="ghost" aria-label={`Padam ${guide.tajuk}`} onClick={() => setRemoving(guide)}>Padam</Button>

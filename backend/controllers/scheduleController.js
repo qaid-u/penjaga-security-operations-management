@@ -662,6 +662,11 @@ const updateWeekStatus = async (req, res) => {
       await client.query('rollback');
       return res.status(404).json({ message: 'Jadual mingguan tidak ditemui' });
     }
+    // Ketua may only publish a draft; locking and reopening stay with the admin.
+    if (req.user.nama_peranan === roles.chief && (status !== 'Disahkan' || previous.status_jadual !== 'Draf')) {
+      await client.query('rollback');
+      return res.status(403).json({ message: 'Ketua Pengawal hanya boleh mengesahkan jadual draf' });
+    }
     const result = await client.query(
       `update tbl_jadual_mingguan
        set status_jadual = $1::text,

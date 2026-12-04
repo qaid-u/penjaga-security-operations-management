@@ -10,7 +10,7 @@ export function Badge({ children, tone = 'default' }) {
     High: 'badge-high',
     Critical: 'badge-critical',
   };
-  return <span className={`inline-flex rounded-full border px-2.5 py-1 text-[var(--fs-label)] font-medium ${tones[tone] || tones.default}`}>{children}</span>;
+  return <span className={`inline-flex rounded-full border px-2.5 py-1 text-[var(--fs-label)] font-medium ${tones[tone] || tones.default}`}>{children === 'Unknown' ? 'Belum pasti' : children}</span>;
 }
 
 export function Card({ title, children, action, className = '' }) {
@@ -59,7 +59,7 @@ export function Button({ children, variant = 'primary', ...props }) {
 
 export function ChecklistChoice({ active, children, onClick, ...props }) {
   return (
-    <button type="button" aria-pressed={Boolean(active)} onClick={onClick} {...props} className={`min-h-10 rounded-lg border px-3 py-2 text-sm font-medium ${active ? 'app-button-primary' : 'app-button-ghost'}`}>
+    <button type="button" aria-pressed={Boolean(active)} onClick={onClick} {...props} className={`min-h-11 rounded-lg border px-3 py-2 text-sm font-medium ${active ? 'app-button-primary' : 'app-button-ghost'}`}>
       {active ? '✓ ' : ''}{children}
     </button>
   );

@@ -45,3 +45,19 @@
 @media (max-width: 767px) { .model-showcase { grid-template-columns: 1fr; border-radius: 19px; } .model-showcase__intro { padding: 23px; } .model-showcase__intro h2 { margin: 17px 0 10px; font-size: 29px; } .model-showcase__description { max-width: 420px; } .model-showcase__numbers { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; } .model-showcase__cta { margin-top: 18px; min-height: 44px; } .model-showcase__footnote { max-width: none; padding-top: 13px; font-size: 9px; } .model-showcase__portfolio { padding: 8px; } .model-showcase__preview { height: 240px; } .model-showcase__caption { padding: 13px; min-height: 84px; } .model-showcase__caption h3 { font-size: 16px; } .model-showcase__caption p { font-size: 9px; } .model-showcase__stage-top { inset: 12px 12px auto; } .model-showcase__tile { flex-basis: 98px; } }
 @media (max-width: 400px) { .model-showcase__preview { height: 210px; } .model-showcase__caption { gap: 8px; } .model-showcase__post-count { padding-left: 10px; } .model-showcase__intro h2 { font-size: 27px; } }
 @media (prefers-reduced-motion: reduce) { .model-showcase *, .model-showcase *::before, .model-showcase *::after { animation: none !important; transition: none !important; } }
+
+/* Phones and tablets: nothing smaller than 11px. */
+@media screen and (max-width:1023px) {
+  .model-showcase__eyebrow,
+  .model-showcase__footnote,
+  .model-showcase__pill,
+  .model-showcase__index,
+  .model-showcase__preview-action,
+  .model-showcase__region,
+  .model-showcase__caption p,
+  .model-showcase__post-count,
+  .model-showcase__tile-number,
+  .model-showcase__tile-label,
+  .model-showcase__shared,
+  .app-spatial-nav__tag { font-size:11px; }
+}

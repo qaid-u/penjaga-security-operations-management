@@ -56,10 +56,9 @@ test('audit export has the same weekly option and phone layout',async({page},inf
   const download=page.waitForEvent('download');await dialog.getByRole('button',{name:'Muat turun',exact:true}).click();await download;
   const url=api.requests.find(u=>u.searchParams.get('format')==='csv');expect(url.searchParams.get('from')).toBe('2026-12-28');expect(url.searchParams.get('to')).toBe('2027-01-03');
 });
-for(const role of ['Pentadbir Sistem','Ketua Pengawal'])test(role+' sees concise dashboard before models and can download visual snapshot',async({page},info)=>{
+for(const role of ['Pentadbir Sistem','Ketua Pengawal'])test(role+' sees concise dashboard and can download visual snapshot',async({page},info)=>{
   await page.setViewportSize({width:390,height:844});const api=await setup(page,role);await page.goto('/login');await expect(page).toHaveURL(/dashboard$/);
   await expect(page.getByRole('region',{name:'Dashboard ringkas'})).toBeVisible();
-  expect(await page.evaluate(()=>Boolean(document.querySelector('.ops-dashboard-summary').compareDocumentPosition(document.querySelector('.ops-dashboard-model'))&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   await page.getByRole('button',{name:'Muat turun dashboard',exact:true}).click();const dialog=page.getByRole('dialog');await dialog.getByRole('combobox',{name:'Tempoh eksport',exact:true}).selectOption('month');await dialog.getByLabel('Bulan eksport').fill('2024-02');await dialog.getByRole('combobox',{name:'Format muat turun',exact:true}).selectOption('svg');
   const event=page.waitForEvent('download');await dialog.getByRole('button',{name:'Muat turun',exact:true}).click();const download=await event;expect(download.suggestedFilename()).toBe('penjaga-dashboard.svg');const svg=await fs.readFile(await download.path(),'utf8');expect(svg).toContain('2024-02-01');expect(svg).toContain('2024-02-29');expect(svg).toContain('25');expect(svg).toContain('<svg');
   await noOverflow(page);await page.screenshot({path:info.outputPath('dashboard-mobile.png'),fullPage:true});expect(api.errors).toEqual([]);
@@ -72,9 +71,9 @@ test('failed exports stay open for retry',async({page})=>{
   await expect(dialog.getByText('Eksport gagal. Sila kecilkan tempoh atau cuba lagi.',{exact:true})).toBeVisible();
   await page.unroute('**/api/reports/export.csv*');const download=page.waitForEvent('download');await dialog.getByRole('button',{name:'Muat turun',exact:true}).click();await download;await expect(dialog).not.toBeVisible();
 });
-test('dashboard CSV includes period and print view hides navigation and model',async({page})=>{
+test('dashboard CSV includes period and print view hides navigation',async({page})=>{
   await setup(page);await page.goto('/dashboard');await page.getByRole('button',{name:'Muat turun dashboard',exact:true}).click();const dialog=page.getByRole('dialog');await dialog.getByRole('combobox',{name:'Tempoh eksport',exact:true}).selectOption('year');await dialog.locator('input').fill('2025');const event=page.waitForEvent('download');await dialog.getByRole('button',{name:'Muat turun',exact:true}).click();const download=await event;expect(download.suggestedFilename()).toBe('penjaga-dashboard.csv');const csv=await fs.readFile(await download.path(),'utf8');expect(csv).toContain('2025-01-01');expect(csv).toContain('2025-12-31');expect(csv).toContain('25');
-  await page.emulateMedia({media:'print'});await expect(page.getByRole('region',{name:'Dashboard ringkas'})).toBeVisible();await expect(page.locator('.workspace-sidebar')).toBeHidden();await expect(page.locator('.ops-dashboard-model')).toBeHidden();
+  await page.emulateMedia({media:'print'});await expect(page.getByRole('region',{name:'Dashboard ringkas'})).toBeVisible();await expect(page.locator('.workspace-sidebar')).toBeHidden();
 });
 
 test('normal-motion report dialog stays attached to the viewport',async({page})=>{

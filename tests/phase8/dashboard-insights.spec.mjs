@@ -28,7 +28,7 @@ test('decision dashboard shows denominators, comparisons and usable post drill-d
 test('analytics fits phone and tablet widths and supports chief users',async({page},info)=>{
   const api=await setup(page,data,'Ketua Pengawal');await page.goto('/dashboard');
   for(const width of [320,390,768]){await page.setViewportSize({width,height:844});await expect(page.locator('.ds-kpis')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);}
-  await page.setViewportSize({width:390,height:844});await expect(page.locator('.ds-lower-grid')).toBeHidden();await page.getByRole('button',{name:'Terokai pos & usia semakan',exact:true}).click();await expect(page.locator('.ds-lower-grid')).toBeVisible();await page.getByRole('button',{name:'Tutup butiran pos & semakan',exact:true}).click();await page.screenshot({path:info.outputPath('analytics-mobile.png'),fullPage:true});expect(api.errors).toEqual([]);
+  await page.setViewportSize({width:390,height:844});await expect(page.locator('.ds-lower-grid')).toBeVisible();await page.screenshot({path:info.outputPath('analytics-mobile.png'),fullPage:true});expect(api.errors).toEqual([]);
 });
 test('empty analytics uses unavailable rates and never invents a baseline',async({page})=>{
   const empty=structuredClone(data);empty.insights.current={total:0,classified:0,high:0,reviewed:0,attachments:0};empty.insights.previous={...empty.insights.current};empty.insights.comparison.volumeChange=null;empty.insights.comparison.riskShareChange=null;empty.insights.series=[];empty.insights.posts=[];

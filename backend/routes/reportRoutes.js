@@ -8,6 +8,7 @@ const router = express.Router();
 const intelligence = require('../controllers/reportIntelligenceController');
 router.use(cleanupFailedUploads);
 
+router.param('id', (req, res, next, id) => /^[1-9]\d{0,8}$/.test(id) ? next() : res.status(400).json({ message: 'ID laporan tidak sah' }));
 router.get('/', auth, csvBudget, getReports);
 router.get('/export.csv', auth, csvBudget, getReports);
 router.post('/assist', auth, requireRole(roles.guard), intelligence.draftBudget, intelligence.assist);

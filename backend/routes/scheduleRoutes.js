@@ -40,7 +40,7 @@ router.put('/assignments/:id', auth, requireRole(roles.admin, roles.chief), save
 router.delete('/assignments/:id', auth, requireRole(roles.admin, roles.chief), deleteAssignment);
 router.post('/mingguan/:id/import-csv', auth, requireRole(roles.admin), scheduleUpload.single('jadual_fail'), validateScheduleUpload, importSchedules);
 router.post('/mingguan/:id/upload-pdf', auth, requireRole(roles.admin), scheduleUpload.single('jadual_fail'), validateScheduleUpload, uploadSchedulePdf);
-router.post('/mingguan/:id/:action', auth, requireRole(roles.admin), updateWeekStatus);
+router.post('/mingguan/:id/:action', auth, requireRole(roles.admin, roles.chief), updateWeekStatus);
 router.post('/assignments/:id/check-in', auth, requireRole(roles.guard), checkIn);
 router.post('/assignments/:id/check-out', auth, requireRole(roles.guard), checkOut);
 

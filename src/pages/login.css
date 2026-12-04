@@ -23,3 +23,14 @@
 @media(max-width:767px){.login-masthead{padding:24px 24px 20px}.login-wordmark img{width:40px;height:40px}.login-wordmark strong{font-size:18px}.login-wordmark span{font-size:8px}.login-edition{display:none}.login-layout{display:block;max-width:460px;padding:105px 22px 28px}.login-story{display:none}.login-panel{padding:29px 25px 25px;background:#f8f8f4f5;backdrop-filter:blur(12px)}.login-panel-top{margin-bottom:18px}.login-panel h1{font-size:28px}.login-intro{margin-bottom:24px}.login-panel form>label{margin-top:20px}.login-landscape{inset:48px -30px auto;height:335px;mask-image:linear-gradient(180deg,transparent,#000 10%,#000 65%,transparent)}.login-landscape>div{opacity:.8}.login-building-preview{opacity:.4}.login-footer{padding:18px 24px;flex-wrap:wrap;font-size:9px}.login-footer>span:last-child{font-size:8px}.login-assistance{margin-top:24px;padding-top:18px}}
 @media(prefers-reduced-motion:reduce){.penjaga-login *{animation:none!important;transition:none!important}}
 @media(max-width:767px){.login-input-wrap input{font-size:16px}}
+
+/* Phones and tablets: nothing smaller than 11px. */
+@media screen and (max-width:1023px) {
+  .login-wordmark span,
+  .login-edition,
+  .login-kicker,
+  .login-location span,
+  .login-panel-top,
+  .login-footer,
+  .login-footer>span:last-child { font-size:11px; }
+}

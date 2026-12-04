@@ -200,7 +200,7 @@ export function ReviewReports({ auth }) {
                   if (typeof followUpFlags[detail.report.id_laporan] !== 'boolean') return notifyError({ message: 'Sila tentukan sama ada laporan ini memerlukan tindakan susulan atau tidak.' });
                   setConfirmReview({ id: detail.report.id_laporan, status: 'approved', title: detail.report.tajuk_laporan });
                 }}>Lulus</Button>
-                <Button variant="danger" disabled={reviewMutation.isPending} onClick={() => setConfirmReview({ id: detail.report.id_laporan, status: 'rejected', title: detail.report.tajuk_laporan })}>Tolak</Button>
+                <Button variant="danger" disabled={reviewMutation.isPending} onClick={() => comments[detail.report.id_laporan]?.trim() ? setConfirmReview({ id: detail.report.id_laporan, status: 'rejected', title: detail.report.tajuk_laporan }) : notifyError(null, 'Isi catatan semakan (sebab penolakan) dahulu')}>Tolak</Button>
               </div>
             </section>}
             </div>

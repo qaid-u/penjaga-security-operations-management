@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import api from '../api/axios';
 import { notifyError, notifySuccess } from '../utils/helpers';
-import { Card, Button, AlertMessage, Field, Input, Select, EmptyState, PasswordInput, ConfirmModal } from '../components/ui';
+import { Card, Button, AlertMessage, Field, Input, Select, EmptyState, PasswordInput, ConfirmModal, Pagination } from '../components/ui';
 
 export function UsersPage({ auth }) {
   const [meta, setMeta] = useState({ roles: [] });
   const [users, setUsers] = useState([]);
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
   const [form, setForm] = useState({});
   const [error, setError] = useState('');
   const [confirmUser, setConfirmUser] = useState(null);
@@ -54,6 +55,8 @@ export function UsersPage({ auth }) {
 
   const query = search.trim().toLowerCase();
   const filteredUsers = users.filter((user) => !query || [user.nama_penuh, user.nama_pengguna, user.emel, user.nama_peranan].some((value) => String(value || '').toLowerCase().includes(query)));
+  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / 10));
+  const currentPage = Math.min(page, totalPages);
   
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[0.8fr_1.2fr]">
@@ -75,8 +78,8 @@ export function UsersPage({ auth }) {
         </form>
       </Card></div>
       
-      <div data-tour="pengguna-senarai"><Card title="Senarai Pengguna" action={<Input placeholder="Cari nama / username" value={search} onChange={(e) => setSearch(e.target.value)} className="sm:min-w-64" />}>
-        {filteredUsers.length ? filteredUsers.map((u) => { 
+      <div data-tour="pengguna-senarai"><Card title="Senarai Pengguna" action={<Input placeholder="Cari nama / username" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="sm:min-w-64" />}>
+        {filteredUsers.length ? filteredUsers.slice((currentPage - 1) * 10, currentPage * 10).map((u) => { 
           const isSelf = Number(u.id_pengguna) === Number(auth.user?.id_pengguna); 
           return (
             <div key={u.id_pengguna} className="app-row mb-2 grid gap-2 rounded-md border p-3 text-sm">
@@ -109,6 +112,7 @@ export function UsersPage({ auth }) {
             </div>
           ); 
         }) : <EmptyState title="Tiada pengguna" description="Tiada pengguna sepadan dengan carian semasa." />}
+        <Pagination page={currentPage} totalPages={totalPages} onPageChange={setPage} />
       </Card></div>
       
       <ConfirmModal
