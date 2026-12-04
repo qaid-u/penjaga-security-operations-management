@@ -27,7 +27,7 @@ export function DutyFlow({ role, guides }) {
             <div className="min-w-0 flex-1">
               <strong className="block text-primary-token">{step.title}</strong>
               <p className="text-sm text-secondary-token">{step.text}</p>
-              <div className="flex flex-wrap gap-x-4">
+              <div className="-ml-11 flex flex-wrap gap-x-3 sm:ml-0 sm:gap-x-4">
                 {tour && <button type="button" className={action} aria-label={`Tunjukkan saya: ${step.title}`} onClick={() => startTour(tour)}><Play size={14} aria-hidden="true" />Tunjukkan saya</button>}
                 {guide && <Link className={action} aria-label={`Baca panduan: ${step.title}`} to={`/panduan/${guide.slug}`}>Baca panduan</Link>}
                 {step.to && <Link className={action} aria-label={`Buka halaman: ${step.title}`} to={step.to}>Buka halaman</Link>}

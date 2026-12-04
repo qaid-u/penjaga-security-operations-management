@@ -18,7 +18,7 @@ export const DUTY_FLOWS = {
   ],
   [ROLE.chief]: [
     { phase: 'Setiap minggu', steps: [
-      { title: 'Susun jadual mingguan', text: 'Cipta minggu, tugaskan pengawal dan isi kekosongan.', guide: 'tugasan', to: '/jadual', handoff: 'Pentadbir Sistem mengesahkan jadual' },
+      { title: 'Susun jadual mingguan', text: 'Cipta minggu, tugaskan pengawal dan isi kekosongan.', guide: 'tugasan', to: '/jadual', handoff: 'Sahkan jadual supaya pengawal melihat tugasan' },
     ] },
     { phase: 'Setiap hari', steps: [
       { title: 'Semak ringkasan operasi', text: 'Lihat kerja yang menunggu dan notifikasi risiko tinggi.', guide: 'ringkasan', to: '/dashboard' },

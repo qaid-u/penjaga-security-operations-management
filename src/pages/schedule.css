@@ -75,3 +75,28 @@
 @media(min-width:900px){.schedule-shifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;padding:16px;align-items:start}.schedule-shift,.schedule-shift:last-child{border:1px solid #e2eaf0;border-radius:10px;padding:14px;min-width:0}.schedule-shift-footer{flex-direction:column;align-items:stretch;gap:12px}.schedule-shift-footer>button{width:100%}.schedule-shift-heading{gap:8px}.schedule-shift-heading p{font-size:10px}.schedule-guard{flex-wrap:wrap}.schedule-guard-actions{margin-left:auto}}
 @media(max-width:640px){.schedule-assignment-dialog{inset:auto 0 0;margin:0}}
 @media(prefers-reduced-motion:no-preference){.schedule-day-strip>button,.schedule-status-filter>button{transition:background .16s,color .16s,box-shadow .16s}.schedule-assignment-dialog[open]{animation:schedule-arrive .18s ease-out}.schedule-shifts{animation:schedule-arrive .16s ease-out}@keyframes schedule-arrive{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
+
+/* Phones and tablets: nothing smaller than 11px. */
+@media screen and (max-width:1023px) {
+  .schedule-shift-count>small,
+  .schedule-guard-name>small,
+  .schedule-guard-option small,
+  .schedule-week-picker>span,
+  .schedule-day-strip>button>span,
+  .schedule-day-strip>button>span:last-child,
+  .schedule-overview dt,
+  .schedule-page .schedule-post-record .ops-record-heading small,
+  .schedule-post-status,
+  .schedule-shift-heading p,
+  .schedule-own-date>span { font-size:11px; }
+}
+
+@media (max-width:767px), (pointer:coarse) {
+  .schedule-guard-actions>button { width:44px; }
+  .schedule-status-filter>button, .schedule-change-context>summary { min-height:44px; }
+  .schedule-date-heading input { min-height:44px; }
+}
+/* Seven columns would be narrower than a 44px touch target below this width. */
+@media (max-width:389px) { .schedule-day-strip { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+
+@media (max-width:389px) { .schedule-week-picker { flex-wrap:wrap; } .schedule-week-picker>:nth-child(2) { flex:1 0 100%; } }

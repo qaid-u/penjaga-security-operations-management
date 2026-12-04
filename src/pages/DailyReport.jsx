@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { ReportDetailContent } from '../components/ReportDetailContent';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../api/axios';
+import { klToday } from '../utils/periodRange';
 import { maxEvidenceFiles, shiftForTime, shiftTimeLabel, notifyError, notifyAction, notifySuccess, statusTone } from '../utils/helpers';
 
 import { HelpTip } from '../components/Help';
@@ -208,7 +209,7 @@ export function DailyReport() {
           <div data-tour="laporan-pos" className="grid gap-3 sm:grid-cols-2">
             <Field label="Pos kawalan"><Select required value={idPos} onChange={(e) => { setForm({ ...form, id_pos: e.target.value }); }}><option value="">Pilih pos</option>{meta.posts.map((p) => <option key={p.id_pos} value={p.id_pos}>{p.nama_pos}</option>)}</Select></Field>
             <Field label="Syif"><Select value={syif} onChange={(e) => { setForm({ ...form, syif: e.target.value }); }}><option>Pagi</option><option>Petang</option><option>Malam</option><option>Office Hour</option></Select></Field>
-            <Field label="Tarikh"><Input type="date" required value={form.tarikh_laporan} onChange={(e) => setForm({ ...form, tarikh_laporan: e.target.value })} /></Field>
+            <Field label="Tarikh"><Input type="date" required max={klToday()} value={form.tarikh_laporan} onChange={(e) => setForm({ ...form, tarikh_laporan: e.target.value })} /></Field>
             <Field label="Masa"><Input type="time" required value={form.masa_laporan} onChange={(e) => setForm({ ...form, masa_laporan: e.target.value })} /></Field>
           </div>
           <p className="nlp-step-label"><span>2</span> Ceritakan apa yang berlaku</p>

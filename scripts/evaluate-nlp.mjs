@@ -102,7 +102,7 @@ export async function evaluateNlp({ fixturePath, modelPath } = {}) {
       eventCorrect: result.eventStatus === row.expectedEventStatus,
       shouldAvoidHighAlert: Boolean(row.expectNoHighAlert),
       highAlertFalsePositive: Boolean(row.expectNoHighAlert && ['High', 'Critical'].includes(result.riskLevel)),
-      conservativePolicyFalseAlert: Boolean(row.expectNoHighAlert && (['High', 'Critical'].includes(baseline.riskLevel) || ['High', 'Critical'].includes(result.riskLevel))),
+      conservativePolicyFalseAlert: Boolean(row.expectNoHighAlert && ((!result.baseline?.dismissed && ['High', 'Critical'].includes(baseline.riskLevel)) || ['High', 'Critical'].includes(result.riskLevel))),
       sourceSpans: spans.length,
       invalidSourceSpans: spans.filter(span => !span.valid),
       expectedLocationIds: row.expectedLocationIds ?? null,

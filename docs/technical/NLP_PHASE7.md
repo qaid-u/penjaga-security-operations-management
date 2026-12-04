@@ -62,7 +62,7 @@ These commands read the private backend database configuration. Verify the targe
 
 Completed analyses are stored in `tbl_hasil_nlp`; pending/failed work belongs in `tbl_job_nlp`. Existing dashboard and 3D reads must retain the latest completed analysis during retries. Each result records report-text identity, pipeline/model provenance and reviewer findings. Failure messages returned to users must be sanitized.
 
-Alert behavior remains conservative during this upgrade. Gemini findings do not suppress an existing qualifying alert. A report-level alert marker prevents repeated job retries from sending the same initial alert again. The chief's official review and administrator's action permissions remain unchanged. Feedback records a correction or helpfulness judgment; it does not silently retrain or promote a model.
+Alert behavior remains conservative during this upgrade. Update 4 December 2026: a keyword alert is now dismissed when every risk keyword in the report is explicitly negated or part of a drill; earlier alert counts below predate this. Gemini findings do not suppress an existing qualifying alert. A report-level alert marker prevents repeated job retries from sending the same initial alert again. The chief's official review and administrator's action permissions remain unchanged. Feedback records a correction or helpfulness judgment; it does not silently retrain or promote a model.
 
 ## Locations and related reports
 

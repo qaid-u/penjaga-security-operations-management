@@ -394,6 +394,7 @@ export function SchedulePage({ auth }) {
         </div>
 
         {scheduleView === 'assignments' && selectedWeek && <div className="space-y-4">
+          {selectedWeek.status_jadual === 'Draf' && <div className="schedule-lock"><p>Jadual masih Draf: pengawal belum nampak tugasan minggu ini.</p><Button type="button" onClick={() => updateWeekStatus('confirm')}>Sahkan jadual</Button></div>}
           <section className="schedule-calendar" aria-label="Hari bertugas">
             <div className="schedule-date-heading"><div><span className="schedule-caption">Jadual harian</span><h2>{dateLabel(quickDate, {weekday:'long', day:'numeric', month:'long'})}</h2></div><Field label="Tarikh tugasan"><Input type="date" min={start} max={end} value={quickDate} onChange={e => {setQuickDate(e.target.value);setPostPage(1);}} /></Field></div>
             <div className="schedule-day-strip">

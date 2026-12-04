@@ -13,7 +13,7 @@ const patterns = {
   'rondaan biasa': ['rondaan', 'keadaan terkawal', 'semua pintu berkunci', 'routine patrol', 'all clear', 'patrol completed'],
   pencerobohan: ['pencerobohan', 'ceroboh', 'masuk tanpa izin', 'masuk tanpa pas', 'masuk tanpa kebenaran', 'tanpa pas keselamatan', 'gagal menunjukkan pas', 'unauthorised entry', 'unauthorized entry', 'intrusion', 'trespass', 'without an access pass', 'without permission'],
   kebakaran: ['kebakaran', 'api', 'asap', 'bau hangit', 'bau terbakar', 'fire', 'flames', 'smoke', 'burning smell'],
-  pergaduhan: ['pergaduhan', 'kekecohan', 'pertengkaran', 'agresif', 'saling menolak', 'fight', 'fighting', 'brawl', 'assault'],
+  pergaduhan: ['pergaduhan', 'kekecohan', 'pertengkaran', 'agresif', 'saling menolak', 'bergaduh', 'memukul', 'dipukul', 'mengancam', 'diancam', 'mengugut', 'diugut', 'threatened', 'armed with', 'with a knife', 'fight', 'fighting', 'brawl', 'assault'],
   'kehilangan aset': ['hilang', 'dicuri', 'kecurian', 'stolen', 'missing asset', 'theft', 'lost access card'],
   vandalisme: ['vandalisme', 'diconteng', 'dirosakkan', 'vandalism', 'graffiti', 'vandalised', 'vandalized'],
   'keselamatan fizikal': ['tidak berkunci', 'pintu terbuka', 'pagar terbuka', 'laluan kecemasan terhalang', 'unlocked', 'door left open', 'blocked emergency exit'],
@@ -100,6 +100,18 @@ function keywordBaseline(text, categories) {
   const top = rows[0]?.score ? rows[0] : { category: categories.find(category => canonicalName(category.name) === 'rondaan biasa')?.name || 'Rondaan Biasa', words: [], score: 0, confidence: 0 };
   const riskScore = Math.min(100, top.score);
   return { topCategory: top.category, riskScore, riskLevel: level(riskScore), matchedKeywords: top.words, confidence: Math.min(1, top.confidence), scoreType: 'keyword_coverage' };
+}
+// A keyword alert is dismissed only when every risk keyword occurrence sits inside an
+// explicitly negated or drill mention; anything the context rules did not read still alerts.
+function keywordsDismissed(text, categories, events) {
+  const lower = text.toLowerCase();
+  const hits = categories.filter(category => canonicalName(category.name) !== 'rondaan biasa')
+    .flatMap(category => category.keywords.map(word => word.trim().toLowerCase()).filter(Boolean))
+    .flatMap(word => [...lower.matchAll(new RegExp(escape(word), 'gu'))].map(match => [match.index, match.index + word.length]));
+  return hits.length > 0 && hits.every(([start, end]) => {
+    const covering = events.filter(item => item.start < end && item.end > start);
+    return covering.length > 0 && covering.every(item => item.status === 'negated' || item.status === 'drill');
+  });
 }
 function level(score) { return score > 80 ? 'Critical' : score > 60 ? 'High' : score > 30 ? 'Medium' : 'Low'; }
 
@@ -315,7 +327,7 @@ function analyzeText({ text = '', categories = [], locations = [], model = null 
     eventsTruncated: groupedEvents.truncated, eventCount: groupedEvents.total, eventLimit: maxEvents, quality: { missing, questions },
     sourceChecks: { status: findings.length ? 'needs_review' : 'consistent', method: 'deterministic_source_checks', findings },
     model: { type: decisionSource === 'trained_model' ? 'multinomial_naive_bayes' : 'context_rules', version: model?.version || policyVersion, policyVersion, scoreType, decisionSource, trainedInferenceRan: Boolean(model && !modelError), calibrated: false },
-    alternatives, baseline,
+    alternatives, baseline: { ...baseline, dismissed: keywordsDismissed(text, categories, events) },
   };
 }
 

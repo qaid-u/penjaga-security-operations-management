@@ -143,3 +143,30 @@
 .building-placement-basis > strong { display:block; font-size:12px; }
 .building-placement-basis p { margin-top:7px; font-size:11px; }
 @media(max-width:767px) { .building-estimate-notice { top:12px; right:10px; max-width:155px; font-size:8px; padding:5px 7px; } }
+
+/* Phones and tablets: nothing smaller than 11px. */
+@media screen and (max-width:1023px) {
+  .building-eyebrow,
+  .building-gallery-number,
+  .building-gallery-label small,
+  .building-context-line,
+  .building-stage-header > button,
+  .building-stage-tools button,
+  .building-stage-stamp,
+  .building-stage-stamp small,
+  .building-camera-strip p,
+  .building-camera-strip label,
+  .building-post-list button > span:first-child,
+  .building-operations-heading > p,
+  .building-stage-header .building-eyebrow,
+  .building-estimate-tag,
+  .building-hotspot-label small,
+  .building-estimate-notice { font-size:11px; }
+}
+
+@media (max-width:767px), (pointer:coarse) {
+  .building-stage-header > button, .building-stage-tools button { min-height:44px; min-width:44px; }
+  .building-camera-strip select { min-height:44px; }
+}
+/* Icon-only keeps the 44px tools in one row; font-size 0 preserves their accessible names. */
+@media (max-width:479px) { .building-stage-tools { left:8px; } .building-stage-tools button { font-size:0; gap:0; } .building-stage-stamp { max-width:calc(100% - 190px); } .building-stage-stamp small { display:none; } }

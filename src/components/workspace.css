@@ -104,7 +104,7 @@
   .workspace-breadcrumb > span { display:none; }
   .workspace-topbar-end > span { display:none; }
   .workspace-mobile-nav { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); position:fixed; bottom:0; inset-inline:0; padding:8px 8px max(8px,env(safe-area-inset-bottom)); background:#fff; border-top:1px solid #e3e9ee; z-index:40; }
-  .workspace-mobile-nav a,.workspace-mobile-nav button { min-height:54px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; color:#82909e; font-size:10px; border-radius:8px; }
+  .workspace-mobile-nav a,.workspace-mobile-nav button { min-height:54px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; color:#5b6b7a; font-size:10px; border-radius:8px; }
   .workspace-mobile-nav .is-active { color:#20556d; background:#edf4f7; font-weight:600; }
 }
 @media(max-width:767px) {
@@ -184,7 +184,6 @@
 .ops-risk-bars > div { display:flex; gap:12px; align-items:center; font-size:12px; }
 .ops-risk-bars .ops-risk-track { flex:1; height:8px; border-radius:6px; background:#edf2f5; overflow:hidden; }
 .ops-risk-track > span { display:block; height:100%; background:#3b8792; border-radius:6px; }
-.ops-dashboard-latest > .workspace-note { display:flex; gap:20px; flex-wrap:wrap; margin:14px 0; }
 .workspace-tabs button { display:flex; align-items:center; gap:7px; }
 @media(max-width:767px) {
   .ops-post-record > summary { padding:13px 12px; gap:9px; }
@@ -219,7 +218,7 @@
 @keyframes ops-spin { to { transform:rotate(360deg); } }
 @media(prefers-reduced-motion:reduce) { .workspace-shell *, .ops-export-dialog * { animation:none !important; transition:none !important; } }
 @media print {
-  .workspace-sidebar,.workspace-topbar,.workspace-mobile-nav,.workspace-footer,.workspace-tabs,.ops-dashboard-filters,.ops-dashboard-model,.workspace-page-heading button, .workspace-disclosure, .workspace-skip { display:none !important; }
+  .workspace-sidebar,.workspace-topbar,.workspace-mobile-nav,.workspace-footer,.workspace-tabs,.ops-dashboard-filters,.workspace-page-heading button, .workspace-disclosure, .workspace-skip { display:none !important; }
   .workspace-shell,.workspace-body { display:block !important; background:white; padding:0; }
   .workspace-main { padding:0; max-width:none; }
   .workspace-main * { animation:none!important; }
@@ -227,9 +226,6 @@
   .ops-summary-strip { print-color-adjust:exact; }
   @page { size:A4; margin:12mm; }
 }
-.ops-model-compact .model-showcase__numbers,.ops-model-compact .model-showcase__description { display:none; }
-.ops-model-compact .model-showcase__intro h2 { font-size:26px; }
-@media(max-width:767px) { .ops-model-compact .model-showcase__intro { padding:20px; } .ops-model-compact .model-showcase__intro h2 { font-size:22px; } }
 
 .ops-export-range { display:flex; align-items:center; gap:9px; padding:12px; border-radius:9px; color:#246879; background:#edf6f8; font-size:13px; }
 .workspace-skip:focus:not(:focus-visible) { top:-80px; }
@@ -243,3 +239,25 @@
   /* Placeholder text does not trigger zoom, so keep it small enough not to be cut off. */
   .workspace-shell .schedule-find .app-input::placeholder { font-size:13px; }
 }
+
+/* Phones and tablets: nothing smaller than 11px. */
+@media screen and (max-width:1023px) {
+  .workspace-user small,
+  .workspace-mobile-nav a,.workspace-mobile-nav button,
+  .workspace-metric small,
+  .workspace-notification-count,
+  .ops-post-count small,
+  .ops-action-badges > span,
+  .ops-summary-strip span { font-size:11px; }
+}
+
+/* Keeps focused or scrolled-to controls clear of the fixed bottom navigation. */
+@media (max-width:1023px) { html:has(.workspace-mobile-nav) { scroll-padding-bottom:90px; } }
+@media (max-width:767px), (pointer:coarse) {
+  .workspace-shell .workspace-tabs button { min-width:44px; justify-content:center; }
+  .workspace-shell label:has(> input[type=checkbox]), .workspace-shell label:has(> input[type=radio]) { min-height:44px; align-items:center; }
+}
+@media (max-width:359px) { .workspace-shell .workspace-tabs { gap:10px; } .workspace-shell .workspace-filter-options { grid-template-columns:1fr; } }
+
+.ops-period-controls > :only-child { grid-column:1/-1; }
+@media screen and (max-width:1023px) { .workspace-shell .workspace-disclosure > summary small, .workspace-shell .recharts-text, .workspace-shell .recharts-text tspan { font-size:11px; } }

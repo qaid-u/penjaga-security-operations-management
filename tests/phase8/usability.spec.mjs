@@ -35,13 +35,10 @@ test('desktop dashboard prioritizes daily work and keeps analytics accessible',a
   await expect(page.getByRole('heading',{name:'Ringkasan operasi'})).toBeVisible();
   await expect(page.locator('.workspace-metrics > a')).toHaveCount(3);
   await expect(page.getByRole('link',{name:'Pengguna',exact:true})).toBeHidden();
-  await expect(page.getByRole('heading',{name:'Kategori insiden'})).toHaveCount(0);
-  await page.locator('.ops-dashboard-latest > summary').click();
-  await expect(page.getByRole('heading',{name:'Laporan terkini'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Kategori insiden'})).toBeVisible();
+  await expect(page.getByRole('link').filter({hasText:'permintaan kemas kini tindakan'})).toBeVisible();
   await noOverflow(page);
   await page.screenshot({path:testInfo.outputPath('dashboard-desktop.png'),fullPage:true});
-  await page.getByRole('button',{name:'Statistik & trend'}).click();
-  await expect(page.getByRole('heading',{name:'Kategori insiden'})).toBeVisible();
   await page.locator('.workspace-management > summary').click();
   await expect(page.getByRole('link',{name:'Pengguna',exact:true})).toBeVisible();
   expect(errors).toEqual([]);
@@ -51,7 +48,7 @@ test('phone navigation opens, traps focus, closes with Escape and navigates',asy
   await page.setViewportSize({width:390,height:844});
   const {errors}=await setup(page);
   await page.goto('/dashboard');
-  await expect(page.locator('.ops-dashboard-latest > summary')).toBeVisible();
+  await expect(page.locator('.ds-queue')).toBeVisible();
   await noOverflow(page);
   await page.screenshot({path:testInfo.outputPath('dashboard-phone.png'),fullPage:true});
   await page.getByRole('button',{name:'Buka menu penuh'}).click();

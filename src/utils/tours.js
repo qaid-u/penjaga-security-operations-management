@@ -8,9 +8,9 @@ export const TOURS = {
     ['a[href="/jadual"].workspace-text-link', 'Jadual akan datang', 'Pautan ini memaparkan semua tugasan anda.'],
   ] },
   'ringkasan': { roles: [ROLE.admin, ROLE.chief], route: '/dashboard', steps: [
-    ['[aria-label="Paparan ringkasan"]', 'Dua paparan', 'Pilih Operasi semasa atau Statistik & trend.'],
+    ['.ds-queue', 'Tindakan sekarang', 'Tekan kad untuk membuka kerja yang menunggu.'],
     ['.ops-dashboard-filters', 'Tempoh dan penapis', 'Buka bahagian ini untuk menukar tempoh, pos atau risiko.'],
-    ['.ops-dashboard-latest', 'Laporan terkini', 'Buka bahagian ini untuk melihat laporan terbaharu.'],
+    ['.ds-lower-grid', 'Pos dan semakan', 'Lihat pos berisiko dan usia laporan yang menunggu.'],
   ] },
   'notifikasi': { roles: [ROLE.admin, ROLE.chief, ROLE.guard], route: '/notifikasi', steps: [
     ['[aria-label="Paparan notifikasi"]', 'Semua atau belum dibaca', 'Tukar senarai yang dipaparkan.'],
