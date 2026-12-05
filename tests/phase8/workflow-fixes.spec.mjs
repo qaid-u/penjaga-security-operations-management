@@ -100,3 +100,31 @@ test('completed classification is shown on the review page',async({page})=>{
   await expect(page.getByRole('region',{name:'Klasifikasi automatik'}).getByText('Rondaan Biasa',{exact:true})).toBeVisible();
   expect(polls).toBeGreaterThanOrEqual(1);
 });
+
+test('camera cannot capture a black photo before the first frame arrives',async({page})=>{
+  await page.addInitScript(()=>{
+    const canvas=document.createElement('canvas');canvas.width=320;canvas.height=240;
+    // A captureStream with nothing drawn delivers no frame until draw() is called.
+    window.draw=()=>{const ctx=canvas.getContext('2d');ctx.fillStyle='red';ctx.fillRect(0,0,320,240);};
+    const stream=canvas.captureStream();
+    Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:async()=>stream}});
+  });
+  await session(page,'Pengawal Keselamatan',async()=>false);
+  await page.goto('/laporan');
+  await page.getByRole('button',{name:/kamera/i}).first().click();
+  await expect(page.getByRole('button',{name:'Menunggu kamera...'})).toBeDisabled();
+  await page.evaluate(()=>{window.draw();setInterval(window.draw,50);});
+  await expect(page.getByRole('button',{name:'Tangkap gambar'})).toBeEnabled();
+});
+
+test('evidence photos load from the server root, not under /api',async({page})=>{
+  const paths=[];
+  page.on('request',request=>{ if(request.url().includes('/uploads/')) paths.push(new URL(request.url()).pathname); });
+  await session(page,'Ketua Pengawal',async(route,url)=>{
+    if(url.pathname!=='/api/reports/7') return false;
+    await route.fulfill({json:{report:{id_laporan:7,tajuk_laporan:'Evidence',status_laporan:'Diluluskan',kandungan_laporan:'x',lampiran_fail:'["/uploads/proof.png"]'},checklist:[],actions:[],reviews:[]}});return true;
+  });
+  await page.goto('/semakan?report=7');
+  await expect.poll(()=>paths.length).toBeGreaterThan(0);
+  expect(paths.every(path=>path==='/uploads/proof.png')).toBe(true);
+});

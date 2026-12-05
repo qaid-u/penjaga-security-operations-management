@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Eye, EyeOff, ChevronDown, Paperclip } from 'lucide-react';
 import api from '../api/axios';
+import { API_ORIGIN } from '../utils/helpers';
 
 export function Badge({ children, tone = 'default' }) {
   const tones = {
@@ -186,7 +187,7 @@ function ProtectedAttachment({ path, label, image = false, className = '' }) {
     let active = true;
     let currentUrl = '';
     const controller=new AbortController();
-    api.get(`/uploads/${encodeURIComponent(filename)}`, { responseType: 'blob', signal:controller.signal })
+    api.get(`/uploads/${encodeURIComponent(filename)}`, { baseURL: API_ORIGIN, responseType: 'blob', signal:controller.signal })
       .then(({ data }) => {
         if (!active) return;
         currentUrl = URL.createObjectURL(data);

@@ -29,6 +29,7 @@ export function DailyReport() {
   const [form, setForm] = useState(freshForm);
   const [fileKey, setFileKey] = useState(0);
   const [cameraOpen, setCameraOpen] = useState(false);
+  const [cameraReady, setCameraReady] = useState(false);
   const [cameraError, setCameraError] = useState('');
   const [previewUrls, setPreviewUrls] = useState([]);
   const videoRef = useRef(null);
@@ -147,6 +148,7 @@ export function DailyReport() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
       streamRef.current = stream;
+      setCameraReady(false);
       setCameraOpen(true);
       notifyAction('Kamera dibuka');
       setTimeout(() => {
@@ -160,10 +162,11 @@ export function DailyReport() {
   
   const capturePhoto = async () => {
     const video = videoRef.current;
-    if (!video) return;
+    // Without a decoded frame, drawImage leaves the canvas empty and the JPEG saves as solid black.
+    if (!video?.videoWidth) return;
     const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth || 1280;
-    canvas.height = video.videoHeight || 720;
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
     canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
     canvas.toBlob((blob) => {
       if (!blob) return setCameraError('Gambar gagal ditangkap. Cuba sekali lagi.');
@@ -249,9 +252,9 @@ export function DailyReport() {
             {cameraError && <AlertMessage>{cameraError}</AlertMessage>}
             {cameraOpen && (
               <div className="app-row motion-pop space-y-3 rounded-md border p-3">
-                <video ref={videoRef} autoPlay playsInline muted className="aspect-video w-full rounded-md object-cover" />
+                <video ref={videoRef} onLoadedData={() => setCameraReady(true)} autoPlay playsInline muted className="aspect-video w-full rounded-md object-cover" />
                 <div className="grid gap-2 sm:grid-cols-2">
-                  <Button type="button" onClick={capturePhoto}><Camera size={16} /> Tangkap gambar</Button>
+                  <Button type="button" onClick={capturePhoto} disabled={!cameraReady}><Camera size={16} /> {cameraReady ? 'Tangkap gambar' : 'Menunggu kamera...'}</Button>
                   <Button type="button" variant="ghost" onClick={stopCamera}>Tutup kamera</Button>
                 </div>
               </div>
