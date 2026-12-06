@@ -132,3 +132,28 @@ Not fixed:
 - **Action status.** The chief still cannot change an action's status. This is a business rule, not a bug.
 - **Confirmed category.** `id_kategori_insiden` on the report is still empty after the chief confirms. This needs a decision.
 - **Old API process.** It was restarted for this check. Do the same before any demo.
+
+## Second round (2 December 2026, merged code on `main`)
+
+The same three roles were walked again on `main` after PRs #11 and #12 merged. Accounts: `amir`, `ketua`, `admin`.
+
+### Confirmed fixed
+| Area | Result |
+| --- | --- |
+| Chief: roster | The schedule page opens on the current week with today selected. "Cipta minggu baharu" had already created 30 Nov – 6 Dec. The chief assigned amir to Pos Lobi Utama (Pagi) for today. |
+| Guard: report form | The assignment prefilled post and shift. Step 5 shows "Pos / Syif / Tarikh / Checklist 7 / 7 / Lampiran". Checklist buttons carry an `aria-label` and `aria-pressed`. The file picker reads "Pilih fail / Tiada fail dipilih". |
+| Chief: review queue | The pending list shows Critical reports first. Reports with no roster entry carry "Tiada tugasan direkod". Report #140, which was rostered, carries no badge. |
+| Chief: report modal | The header stays fixed and the checklist rows scroll below it. The training checkbox wording is plain. Confirming the category shows "✓ Kategori disahkan: Rondaan Biasa". |
+| Admin: users | At 1024px, names and emails no longer break mid-word. Changing a role asks "Tukar peranan pengguna?", names both roles, and cancelling keeps the old role. |
+| Admin: actions | Chief names are suggested. Priority follows the selected report (Critical, High, Medium tested). The start date defaults to today. |
+| Admin: audit and dashboard | Audit dates use the Malay format, and login and logout rows show module "Akaun". The dashboard opens with "Tindakan sekarang" (4 / 19 / 1 and "24 laporan High/Critical menunggu semakan"). |
+
+### New findings
+1. **Check-in fails with "Gagal mengemas kini kehadiran" (HTTP 500).** The local `penjaga_db` has no unique index on `tbl_kehadiran_tugas(id_jadual)`, but `checkAttendance` inserts with `ON CONFLICT (id_jadual)`. `schema.sql:234` creates `uq_kehadiran_jadual`, yet no migration adds it, so a database created before that line was added cannot record attendance. The database has no duplicate rows, so adding the index is safe. **Fixed** by migration `012_unique_attendance_and_action_indexes.sql`, which also restores `uq_tindakan_laporan` (one follow-up action per report), missing from the same database. After applying it, amir checked in ("Hadir") and checked out ("Selesai"). The guard still sees only a generic error if a similar failure happens again.
+2. **Guards see draft assignments and are offered "Check-in".** The week was still "Draf", yet amir's schedule showed the duty with a "Draf" label and a Check-in button. Decide whether guards should see a week only once it is "Disahkan".
+3. **Not covered in either round:** CSV and PDF schedule import, password change, report rejection, and uploading real evidence files.
+
+### Test data left in `penjaga_db`
+- Draft week 30 Nov – 6 Dec 2026, created by the chief
+- One assignment: amir, Pos Lobi Utama, Pagi, 2 Dec, with a recorded check-in and check-out
+- Report #140 "Rondaan pagi lobi", classified Rondaan Biasa / Low, category confirmed, approved with no follow-up. Its training label is excluded from training.
