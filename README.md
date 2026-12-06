@@ -51,8 +51,10 @@ More screenshots: [`docs/academic/psm/evidence/`](docs/academic/psm/evidence/) (
 ## Features
 
 - Role-based access (Pentadbir Sistem, Ketua Pengawal, Pengawal Keselamatan) with JWT auth, bcrypt, audit trail and notifications.
-- Duty scheduling with CSV import and check-in/check-out attendance.
-- Mobile-friendly daily reports with checklist and evidence attachments; chief review (approve/reject with comment); follow-up actions.
+- Weekly duty rosters (draft, publish, copy to next week) with per-post staffing requirements, conflict checks, CSV/PDF roster upload and guard check-in/check-out attendance.
+- Mobile-friendly daily reports with checklist and evidence attachments (camera capture or file upload, up to 6); chief review (approve/reject with comment); follow-up actions with progress notes and update requests.
+- Report intelligence: draft assistant for guards, similar-report search and a shift briefing for admin and chief.
+- In-app user guide (`/panduan`) with guided tours, admin-managed articles and feedback.
 - **Local NLP**: trained Multinomial Naive Bayes model plus context-aware rules and database-configured keywords. Produces category, risk score (0-100), risk level and a short summary, stored in `tbl_hasil_nlp`; High/Critical risk notifies the Ketua Pengawal.
 - Reports can contain reported, suspected, negated, drill or unclear events, with optional clarification questions stored separately from the original narrative.
 - Automatic retraining only after the chief explicitly confirms a category (batches of 20 eligible new families, demo data excluded, candidate activated only after regression checks). See [automatic learning](docs/testing/AUTOMATIC_LEARNING.md).
@@ -63,11 +65,36 @@ More screenshots: [`docs/academic/psm/evidence/`](docs/academic/psm/evidence/) (
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | React, Vite, Tailwind CSS, React Router, Axios, Recharts |
-| Backend | Node.js, Express.js, JWT, bcrypt |
+| Frontend | React 19, Vite, Tailwind CSS, React Router 7, TanStack Query, Axios, Recharts, three.js (@react-three/fiber, drei) |
+| Backend | Node.js 24, Express.js (helmet, CORS, rate limiting), JWT (HS256), bcrypt |
 | Database | PostgreSQL relational schema |
-| NLP | Local multinomial Naive Bayes count model + rules (`backend/ml/`) |
+| NLP | Local multinomial Naive Bayes count model + rules (`backend/ml/`), run by a durable job worker |
+| Deployment | Docker Compose (PostgreSQL 16, API, Nginx-served build); Vercel for the frontend preview |
 | 3D | Blender-authored GLB exterior models ([catalogue](design/3d-models/README.md)) |
+
+## Architecture
+
+```text
+Browser (React SPA, role-gated routes)
+   │  Axios + Bearer JWT            /uploads/:file (authenticated download)
+   ▼
+Nginx (Docker) / Vite dev server
+   ▼
+Express API (backend/server.js, long-running, binds 127.0.0.1)
+   ├─ middleware: helmet, CORS, no-store, rate limits, auth (re-reads user each request), requireRole
+   ├─ routes → controllers: auth, reports, actions, schedules (jadual), dashboard, 3d, panduan, audit, notifications, nlp
+   ├─ background workers (same process)
+   │    ├─ NLP job worker      services/nlpJobs.js         (tbl_job_nlp → ml/nlpService → tbl_hasil_nlp)
+   │    └─ auto-retrain worker services/automaticLearning.js (candidate model in a worker thread)
+   ▼
+PostgreSQL (schema.sql + numbered migrations, checksummed in tbl_schema_migrations)
+```
+
+- **Report → NLP:** a submitted report and a `tbl_job_nlp` row commit together; the worker classifies it, stores category, risk and per-event spans, updates `tahap_risiko` and notifies chiefs on High/Critical.
+- **Learning loop:** a chief's explicit category confirmation becomes a label; at 20 new eligible label families a candidate model is trained and activated only if it passes regression checks. The tracked `nlp-model.json` is the fallback baseline.
+- **Scheduling:** `tbl_jadual_mingguan` (week, status) → `tbl_jadual_bertugas` (assignments) with `tbl_keperluan_pos` (staffing needs) and `tbl_kehadiran_tugas` (attendance).
+- **3D command centre:** one GLB loaded at a time from `public/models/`; building and post metadata come from `backend/config/*.json` via `/api/3d`.
+- **Access control:** frontend role gating is presentation only; the backend enforces roles and scopes guards to their own records.
 
 ## Quick start
 
@@ -146,6 +173,8 @@ Usernames are matched case-insensitively and surrounding spaces are ignored. Sig
 | Rekod aktiviti (audit trail) | `/audit` | Pentadbir Sistem |
 | Notifikasi | `/notifikasi` | All roles |
 | Tukar kata laluan | `/kata-laluan` | All roles |
+| Panduan pengguna | `/panduan` | All roles |
+| Urus panduan | `/panduan/urus` | Pentadbir Sistem |
 
 </details>
 
@@ -175,40 +204,41 @@ Synthetic evaluation is development evidence, not independently measured operati
 
 | Method | Endpoint | Role |
 | --- | --- | --- |
-| GET | `/health` | Public |
-| POST | `/auth/login` | Public |
-| GET | `/auth/me` | Authenticated |
-| POST | `/auth/change-password` | Authenticated; current password required |
-| GET | `/meta` | Authenticated |
-| GET | `/reports` | All roles, scoped for Pengawal |
-| GET | `/reports/export.csv` | All roles, scoped for Pengawal; same filters as report list |
-| POST | `/reports` | Pengawal Keselamatan |
-| PATCH | `/reports/:id/review` | Ketua Pengawal |
+| GET | `/health`, `/ready` | Public |
+| POST | `/auth/login` | Public (rate limited) |
+| POST | `/auth/logout`, `/auth/change-password` | Authenticated |
+| GET | `/auth/me`, `/meta` | Authenticated |
+| GET | `/reports`, `/reports/export.csv`, `/reports/:id` | All roles, scoped for Pengawal |
+| POST | `/reports` | Pengawal Keselamatan (up to 6 attachments) |
+| POST | `/reports/assist` | Pengawal Keselamatan |
+| GET | `/reports/search`, `/reports/:id/analysis`, `/reports/:id/similar` | Authenticated |
+| GET | `/reports/briefing` | Pentadbir Sistem, Ketua Pengawal |
+| POST | `/reports/:id/reanalyse`, `/reports/:id/analysis-feedback` | Pentadbir Sistem, Ketua Pengawal |
+| PATCH | `/reports/:id/review`, `/reports/:id/classification` | Ketua Pengawal |
 | GET | `/dashboard` | Pentadbir Sistem, Ketua Pengawal |
-| GET | `/guard-dashboard` | Pengawal Keselamatan |
+| GET | `/dashboard/guard` | Pengawal Keselamatan |
 | GET | `/actions` | Pentadbir Sistem, Ketua Pengawal |
-| POST | `/actions` | Pentadbir Sistem |
+| POST, PATCH | `/actions`, `/actions/:id` | Pentadbir Sistem |
 | POST | `/actions/:id/progress` | Ketua Pengawal |
-| PATCH | `/actions/:id` | Pentadbir Sistem |
-| GET | `/nlp/:reportId` | Pentadbir Sistem |
-| GET | `/nlp-training` | Pentadbir Sistem |
-| PATCH | `/nlp-training/:id` | Pentadbir Sistem |
-| GET | `/schedules` | All roles, scoped for Pengawal |
-| POST | `/schedules` | Pentadbir Sistem, Ketua Pengawal |
-| POST | `/schedules/import` | Pentadbir Sistem, Ketua Pengawal |
-| PATCH | `/schedules/:id` | Pentadbir Sistem, Ketua Pengawal |
-| PATCH | `/schedules/:id/check-in` | Pengawal Keselamatan |
-| PATCH | `/schedules/:id/check-out` | Pengawal Keselamatan |
-| GET | `/notifications` | All roles, own notifications |
-| PATCH | `/notifications/:id/read` | All roles, own notifications |
-| GET | `/audit` | Pentadbir Sistem |
-| GET | `/audit?format=csv` | Pentadbir Sistem; current audit filters supported |
-| GET | `/users` | Pentadbir Sistem |
-| POST | `/users` | Pentadbir Sistem |
-| PATCH | `/users/:id` | Pentadbir Sistem |
-| GET | `/posts` | Pentadbir Sistem |
-| POST | `/posts` | Pentadbir Sistem |
-| PATCH | `/posts/:id` | Pentadbir Sistem |
+| POST | `/actions/:id/request-update`, `/actions/:id/progress/seen` | Pentadbir Sistem |
+| GET, POST, PATCH, DELETE | `/nlp-training`, `/nlp/:reportId`, `/nlp/status` | Pentadbir Sistem |
+| GET, POST | `/jadual/mingguan`, `/jadual/mingguan/:id` (+ `coverage-summary`, `copy-next`, `assignments`, `daily-assignments`, `:action`) | Pentadbir Sistem, Ketua Pengawal |
+| POST | `/jadual/mingguan/:id/import-csv`, `/upload-pdf` | Pentadbir Sistem |
+| GET, POST | `/jadual/keperluan-pos`, `/jadual/check-conflict` | Pentadbir Sistem, Ketua Pengawal |
+| PUT, DELETE | `/jadual/assignments/:id` | Pentadbir Sistem, Ketua Pengawal |
+| GET | `/jadual/my-schedule` | Pengawal Keselamatan |
+| POST | `/jadual/assignments/:id/check-in`, `/check-out` | Pengawal Keselamatan |
+| GET, PATCH | `/notifications`, `/notifications/unread-count`, `/notifications/read-all`, `/notifications/:id/read` | All roles, own notifications |
+| GET | `/audit`, `/audit/security-summary` | Pentadbir Sistem (`?format=csv` supported) |
+| GET, POST, PATCH | `/users`, `/users/:id`; POST `/users/:id/password` | Pentadbir Sistem |
+| GET, POST, PATCH | `/posts`, `/posts/:id` | Pentadbir Sistem |
+| GET | `/3d/locations`, `/3d/overview`, `/3d/incidents`, `/3d/filters`, `/3d/locations/:id/summary` | Authenticated |
+| PATCH | `/3d/locations/:id/mapping` | Pentadbir Sistem |
+| GET | `/panduan`, `/panduan/:slug/imej/:fail` | Authenticated |
+| POST | `/panduan/:slug/maklum-balas` | Authenticated |
+| GET, POST, PUT, DELETE | `/panduan`, `/panduan/imej`, `/panduan/:id`, `/panduan/maklum-balas` | Pentadbir Sistem |
+
+`/jadual` is also served as `/schedules`, and `/nlp` as `/nlp-training`. Evidence files are downloaded from `GET /uploads/:filename` (server root, not under `/api`), only when a database row references the file and the caller's role or ownership allows it.
 
 </details>
 
@@ -224,6 +254,7 @@ npm run test:evaluation
 npm run test:backend
 npm run test:building:browser
 npm run test:phase5:browser
+npm run test:phase8:browser    # intercepted-API browser specs, no backend needed
 ```
 
 The last suite requires the separate synthetic demonstration database described in [DEMONSTRATION_CHECKLIST.md](docs/academic/psm-evaluation/DEMONSTRATION_CHECKLIST.md); it never seeds the operational database, and 3D integration fixtures are rolled back. Use Node 24 with the committed lockfiles. Set `PLAYWRIGHT_CHANNEL=chromium` to use Playwright's bundled Chromium instead of Edge.
@@ -262,8 +293,9 @@ A sign-in-disabled frontend preview is hosted on Vercel at <https://penjaga-secu
 ## Project structure
 
 ```text
-src/            React frontend
-backend/        Express API, database migrations/seed, ml/ (NLP model + training)
+src/            React frontend (pages, components, building/ 3D viewer, api/axios.js)
+backend/        Express API: routes, controllers, services (workers), middleware,
+                database/ (schema, migrations, seed), ml/ (NLP model + training), tests/
 public/models/  Deployed GLB exterior models
 design/         3d-models/: Blender sources, previews, integration screenshots
 docs/           Developer docs; academic PSM material in academic/ (docs/README.md)
