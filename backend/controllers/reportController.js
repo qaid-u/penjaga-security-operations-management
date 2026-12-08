@@ -50,7 +50,8 @@ const getReports = async (req, res) => {
          jsonb_build_object('sourceChecks', jsonb_build_object('status', nlp_metadata#>>'{sourceChecks,status}')) as nlp_metadata`;
     const result = await client.query(
       `${base} select ${columns}, to_char(tarikh_laporan, 'YYYY-MM-DD') as tarikh_laporan from report_rows${where}
-       order by report_rows.tarikh_laporan desc, masa_laporan desc, id_laporan desc
+       order by ${req.query.sort === 'risiko' ? "case tahap_risiko when 'Critical' then 4 when 'High' then 3 when 'Medium' then 2 else 1 end desc," : ''}
+         report_rows.tarikh_laporan desc, masa_laporan desc, id_laporan desc
        limit $${params.length + 1} offset $${params.length + 2}`,
       [...params, isCsv ? 10000 : limit, isCsv ? 0 : offset]
     );
