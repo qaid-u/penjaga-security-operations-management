@@ -261,3 +261,18 @@
 
 .ops-period-controls > :only-child { grid-column:1/-1; }
 @media screen and (max-width:1023px) { .workspace-shell .workspace-disclosure > summary small, .workspace-shell .recharts-text, .workspace-shell .recharts-text tspan { font-size:11px; } }
+
+/* Follow-up status colours: blue = Baru, amber = Dalam Tindakan, green = Selesai. */
+[data-status="Baru"] { --status:#1d4ed8; --status-soft:#eaf1ff; }
+[data-status="Dalam Tindakan"] { --status:#a14b00; --status-soft:#fff3e0; }
+[data-status="Selesai"] { --status:#157347; --status-soft:#e6f6ec; }
+.ops-status-badge { border:1px solid var(--status); background:var(--status-soft); color:var(--status); border-radius:999px; padding:4px 10px; font-weight:500; }
+.ops-status-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.ops-status-actions button { display:flex; align-items:center; gap:7px; min-height:44px; padding:10px 16px; border:1px solid var(--status); border-radius:10px; background:var(--status-soft); color:var(--status); font-size:13px; font-weight:600; cursor:pointer; transition:background-color .18s,color .18s,transform .18s,box-shadow .18s; }
+.ops-status-actions button:hover:not(:disabled) { background:var(--status); color:#fff; transform:translateY(-1px); box-shadow:0 4px 10px #0002; }
+.ops-status-actions button[aria-pressed=true] { background:var(--status); color:#fff; cursor:default; opacity:1; }
+.ops-status-chips button[data-status]:not([data-status=""]) { border-color:var(--status); color:var(--status); cursor:pointer; }
+.ops-status-chips button[data-status]:not([data-status=""]):hover { background:var(--status-soft); }
+.ops-status-chips button[data-status]:not([data-status=""])[aria-pressed=true] { background:var(--status); color:#fff; }
+.ops-status-chips button[data-status]:not([data-status=""])[aria-pressed=true] strong { color:var(--status); }
+@media(prefers-reduced-motion:reduce) { .ops-status-actions button { transition:none; } }
