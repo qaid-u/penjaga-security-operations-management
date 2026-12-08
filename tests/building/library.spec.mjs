@@ -155,14 +155,15 @@ test('mobile 3D stage fits the viewport and keeps the chosen building identity',
   await page.screenshot({ path: 'design/3d-models/integration/library-bdara-mobile.png', fullPage: true });
 });
 
-test('compact dashboard link opens 3D without preloading models and gallery is optional', async ({ page }) => {
+test('dashboard navigation opens 3D without preloading models and gallery is optional', async ({ page }) => {
   const { models } = await setup(page);
   await page.route('**/api/dashboard*', route => route.fulfill({ json: { cards: {}, priority: {}, latest: [] } }));
   await page.goto('/dashboard');
-  await expect(page.getByRole('region', { name: 'Terokai portfolio bangunan 3D' })).toBeVisible();
+  const link = page.getByRole('link', { name: 'Pusat Kawalan 3D', exact: true });
+  await expect(link).toBeVisible();
   expect(models).toEqual([]);
-  await page.locator('.model-showcase__cta').click();
-  await expect(page).toHaveURL(/\/3d-command-centre\?building=DJM$/u);
+  await link.click();
+  await expect(page).toHaveURL(/\/3d-command-centre$/u);
   await expect(page.locator('canvas')).toBeVisible();
   await expect(page.getByRole('group', { name: 'Pilihan bangunan 3D' })).toBeHidden();
   await page.getByText('Galeri bangunan', { exact: false }).click();
