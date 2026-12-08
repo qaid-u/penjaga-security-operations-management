@@ -1,15 +1,17 @@
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Eye, X, ClipboardCheck, ChevronDown, Plus, CheckCircle2, Clock } from 'lucide-react';
+import { Eye, X, ClipboardCheck, ChevronDown, Plus, CheckCircle2, Clock, CircleDot } from 'lucide-react';
 import api from '../api/axios';
-import { ROLE, notifyAction, notifyError, notifySuccess, statusTone } from '../utils/helpers';
+import { ROLE, notifyAction, notifyError, notifySuccess } from '../utils/helpers';
 import { PageHeader, Card, AlertMessage, Field, Input, Select, Textarea, Button, Badge, EmptyState, AttachmentLinks, Pagination, LoadingState } from '../components/ui';
 import { HelpTip } from '../components/Help';
 import { ReportDetailContent } from '../components/ReportDetailContent';
 import { klToday } from '../utils/periodRange';
 
 const newForm = () => ({ status_tindakan: 'Baru', tahap_keutamaan: 'High', tarikh_mula: klToday() });
+const reportWhen = (r) => `${r.tarikh_laporan?.slice(0, 10) || '-'} ${r.masa_laporan?.slice(0, 5) || ''}`.trim();
+const statusIcons = { Baru: CircleDot, 'Dalam Tindakan': Clock, Selesai: CheckCircle2 };
 const priorityFor = (risk) => (risk === 'Critical' || risk === 'High' ? risk : 'Medium');
 
 export function FollowUp({ auth }) {
@@ -157,7 +159,7 @@ export function FollowUp({ auth }) {
           <p className="mb-3 text-sm text-secondary-token">Laporan diluluskan yang belum ada tindakan susulan. {canManageFollowUp ? 'Cipta tindakan untuk setiap laporan.' : 'Admin perlu cipta tindakan.'}</p>
           <ul className="space-y-2">
             {filteredReportsForAction.map(r => <li key={r.id_laporan} className="app-row flex flex-wrap items-center gap-2 rounded-md border p-3 text-sm">
-              <span className="min-w-0 basis-full break-words sm:basis-0 sm:flex-1"><strong className="block text-primary-token">#{r.id_laporan} {r.tajuk_laporan}</strong>{r.nama_pos || '-'} · {r.tarikh_laporan}</span>
+              <span className="min-w-0 basis-full break-words sm:basis-0 sm:flex-1"><strong className="block text-primary-token">#{r.id_laporan} {r.tajuk_laporan}</strong>{r.nama_pos || '-'} · {reportWhen(r)}</span>
               <Badge tone={r.tahap_risiko}>{r.tahap_risiko}</Badge>
               <Button variant="ghost" aria-label={`Lihat laporan ${r.id_laporan}`} onClick={() => loadReportDetail(r.id_laporan)}><Eye size={16} /> Lihat</Button>
               {canManageFollowUp && <Button aria-label={`Cipta tindakan untuk laporan ${r.id_laporan}`} onClick={() => startAction(r)}>Cipta tindakan</Button>}
@@ -178,11 +180,12 @@ export function FollowUp({ auth }) {
             <Field label="Laporan">
               <Select required value={form.id_laporan || ''} onChange={(e) => setForm({ ...form, id_laporan: e.target.value, tahap_keutamaan: priorityFor(filteredReportsForAction.find((r) => String(r.id_laporan) === e.target.value)?.tahap_risiko) })}>
                 <option value="">Pilih laporan diluluskan</option>
-                {filteredReportsForAction.map((r) => <option key={r.id_laporan} value={r.id_laporan}>{r.tajuk_laporan} - {r.nama_pos} - {r.tahap_risiko}</option>)}
+                {filteredReportsForAction.map((r) => <option key={r.id_laporan} value={r.id_laporan}>{r.tajuk_laporan} - {r.nama_pos} - {reportWhen(r)} - {r.tahap_risiko}</option>)}
               </Select>
             </Field>
             {!candidatesQuery.isPending && !candidatesQuery.isError && !filteredReportsForAction.length && <AlertMessage type="success">Tiada laporan diluluskan yang sepadan dan memerlukan tindakan susulan.</AlertMessage>}
-            <Field label="Pegawai bertanggungjawab"><Input required list="pegawai-ketua" value={form.pegawai_bertanggungjawab || ''} onChange={(e) => setForm({ ...form, pegawai_bertanggungjawab: e.target.value })} /><datalist id="pegawai-ketua">{chiefs.map((u) => <option key={u.id_pengguna} value={u.nama_penuh} />)}</datalist></Field>
+            <Field label="Pegawai bertanggungjawab"><Select required value={form.pegawai_bertanggungjawab || ''} onChange={(e) => setForm({ ...form, pegawai_bertanggungjawab: e.target.value })}><option value="">Pilih pegawai</option>{chiefs.map((u) => <option key={u.id_pengguna} value={u.nama_penuh}>{u.nama_penuh}</option>)}</Select></Field>
+            {chiefsQuery.isError && <AlertMessage>Senarai pegawai belum dapat dimuatkan. <button type="button" className="underline" onClick={() => chiefsQuery.refetch()}>Cuba lagi</button></AlertMessage>}
             <Field label="Tindakan diambil"><Textarea required rows={4} value={form.tindakan_diambil || ''} onChange={(e) => setForm({ ...form, tindakan_diambil: e.target.value })} /></Field>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Keutamaan"><Select value={form.tahap_keutamaan} onChange={(e) => setForm({ ...form, tahap_keutamaan: e.target.value })}><option>Medium</option><option>High</option><option>Critical</option></Select></Field>
@@ -193,7 +196,7 @@ export function FollowUp({ auth }) {
           </form>
         </div></details>}
         <div className="space-y-5">
-          <div className="ops-action-filter"><div className="ops-status-chips" aria-label="Status tindakan pantas">{[['','Semua'],['Baru','Baru'],['Dalam Tindakan','Dalam tindakan'],['Selesai','Selesai']].map(([value,label])=><button key={value} aria-pressed={filters.status===value} onClick={()=>{setFilters({...filters,status:value});setActionPage(1);}}>{value==='Selesai'?<CheckCircle2 size={15}/>:<Clock size={15}/>}<span>{label}</span><strong>{actions.filter(a=>!value||a.status_tindakan===value).length}</strong></button>)}</div>
+          <div className="ops-action-filter"><div className="ops-status-chips" aria-label="Status tindakan pantas">{[['','Semua'],['Baru','Baru'],['Dalam Tindakan','Dalam tindakan'],['Selesai','Selesai']].map(([value,label])=><button key={value} data-status={value} aria-pressed={filters.status===value} onClick={()=>{setFilters({...filters,status:value});setActionPage(1);}}>{value==='Selesai'?<CheckCircle2 size={15}/>:value==='Baru'?<CircleDot size={15}/>:<Clock size={15}/>}<span>{label}</span><strong>{actions.filter(a=>!value||a.status_tindakan===value).length}</strong></button>)}</div>
             <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-[minmax(260px,1fr)_220px]">
               <Input aria-label="Cari tindakan" placeholder="Cari laporan, pegawai, pos" value={filters.search} onChange={(e) => {setFilters({ ...filters, search: e.target.value });setActionPage(1);}} />
               <Select aria-label="Status tindakan" value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}><option value="">Semua status</option><option>Baru</option><option>Dalam Tindakan</option><option>Selesai</option></Select>
@@ -205,7 +208,7 @@ export function FollowUp({ auth }) {
             {actionsQuery.isError && <AlertMessage>Tindakan belum dapat dimuatkan. <button type="button" className="underline" onClick={() => actionsQuery.refetch()}>Cuba lagi</button></AlertMessage>}
             {actionsQuery.isPending ? <LoadingState message="Memuatkan tindakan..." /> : actionsQuery.isError ? null : filteredActions.length ? visibleActions.map((a) => (
               <details key={a.id_tindakan} open={linkedId === a.id_tindakan || undefined} className="ops-post-record ops-action-record">
-                <summary><ClipboardCheck size={19}/><span className="ops-record-heading"><strong>{a.tajuk_laporan}</strong><small>{a.nama_pos||'-'} · {a.pegawai_bertanggungjawab||'-'}</small></span><span className="ops-action-badges">{threadState(a) && <Badge tone={threadState(a).tone}>{threadState(a).label}</Badge>}<Badge tone={statusTone(a.status_tindakan)}>{a.status_tindakan}</Badge><Badge tone={a.tahap_keutamaan}>{a.tahap_keutamaan}</Badge></span><ChevronDown size={17} className="ops-chevron"/></summary>
+                <summary><ClipboardCheck size={19}/><span className="ops-record-heading"><strong>{a.tajuk_laporan}</strong><small>{a.nama_pos||'-'} · {a.pegawai_bertanggungjawab||'-'}</small></span><span className="ops-action-badges">{threadState(a) && <Badge tone={threadState(a).tone}>{threadState(a).label}</Badge>}<span className="ops-status-badge" data-status={a.status_tindakan}>{a.status_tindakan}</span><Badge tone={a.tahap_keutamaan}>{a.tahap_keutamaan}</Badge></span><ChevronDown size={17} className="ops-chevron"/></summary>
                 <div className="ops-record-body">
                 <p className="mt-2">{a.tindakan_diambil}</p>
                 <p className="mt-1">Pegawai: {a.pegawai_bertanggungjawab}</p>
@@ -246,8 +249,8 @@ export function FollowUp({ auth }) {
                 {canManageFollowUp && <div className="mt-4 grid gap-2 border-t pt-3">
                   <p className="label-caps">Status tindakan</p>
                   <Textarea rows={1} aria-label="Catatan status" placeholder="Catatan status (pilihan)" value={notes[a.id_tindakan] || ''} onChange={(e) => setNotes({ ...notes, [a.id_tindakan]: e.target.value })} />
-                  <div className="flex flex-wrap gap-2">
-                    {['Baru', 'Dalam Tindakan', 'Selesai'].map(status => <Button key={status} variant={status === 'Selesai' ? 'primary' : 'ghost'} disabled={a.status_tindakan === status} onClick={() => update(a.id_tindakan, status)}>{status}</Button>)}
+                  <div className="ops-status-actions">
+                    {Object.entries(statusIcons).map(([status, Icon]) => <button type="button" key={status} data-status={status} aria-pressed={a.status_tindakan === status} disabled={a.status_tindakan === status} onClick={() => update(a.id_tindakan, status)}><Icon size={16} />{status}</button>)}
                   </div>
                 </div>}
                 </details>

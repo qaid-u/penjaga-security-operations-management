@@ -14,7 +14,7 @@ export function GuardDashboard() {
         <Link to="/laporan" className="workspace-metric"><span className="workspace-metric-top"><FileText size={20} />Laporan hari ini</span><strong>{data.today?.laporan_dihantar ?? 0}</strong><small>Tulis laporan harian<ArrowRight size={16} /></small></Link>
       </div>
       <Card title="Jadual akan datang" action={<Link to="/jadual" className="workspace-text-link">Lihat jadual saya</Link>}>
-        {data.duty?.length ? data.duty.map(d => <Link to="/jadual" key={d.id_jadual} className="workspace-report-row"><div><strong>{d.nama_pos}</strong><p>{d.tarikh_tugas?.slice(0, 10)} · {d.syif} · {d.masa_mula?.slice(0,5)} – {d.masa_tamat?.slice(0,5)}</p></div><Badge>{d.status_kehadiran || d.status_bertugas}</Badge><ArrowRight size={16} /></Link>) : <EmptyState title="Belum ada tugasan" description="Jadual anda akan dipaparkan selepas tugasan ditetapkan oleh Ketua atau Admin." />}
+        {data.duty?.length ? data.duty.map(d => <Link to="/jadual" key={d.id_jadual} className="workspace-report-row"><div><strong>{d.nama_pos}</strong><p>{d.tarikh_tugas?.slice(0, 10)} · {d.syif} · {d.masa_mula?.slice(0,5)} – {d.masa_tamat?.slice(0,5)}</p></div><Badge>{d.status_kehadiran || d.status_bertugas}</Badge><ArrowRight size={16} /></Link>) : <EmptyState title="Belum ada tugasan" description="Jadual hanya dipaparkan selepas Ketua atau Admin menerbitkannya. Jika anda sepatutnya bertugas, hubungi Ketua Pengawal." />}
       </Card>
     </>}
   </div>;

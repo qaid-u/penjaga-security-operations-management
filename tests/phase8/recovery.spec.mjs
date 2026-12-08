@@ -103,6 +103,7 @@ test('follow-up searches the full pending queue and includes requested low-risk 
       await route.fulfill({json:{data:[{id_laporan:second||search?99:1,tajuk_laporan:second||search?'Older Low request':'New request',nama_pos:'Main post',tahap_risiko:'Low',status_laporan:'Diluluskan',perlu_tindakan_susulan:true,ada_tindakan_susulan:false}],meta:{total:search?1:51,totalPages:search?1:2}}});return true;
     }
     if(url.pathname==='/api/actions'&&route.request().method()==='POST'){body=route.request().postDataJSON();await route.fulfill({json:{}});return true;}
+    if(url.pathname==='/api/users'){await route.fulfill({json:[{id_pengguna:2,nama_penuh:'Supervisor',nama_peranan:'Ketua Pengawal',status_akaun:'Aktif'}]});return true;}
     return false;
   });
   await page.goto('/tindakan');
@@ -116,7 +117,7 @@ test('follow-up searches the full pending queue and includes requested low-risk 
   await page.getByRole('button',{name:'Seterusnya',exact:true}).click();
   await expect(page.getByRole('combobox',{name:'Laporan',exact:true})).toContainText('Older Low request');
   await page.getByRole('combobox',{name:'Laporan',exact:true}).selectOption('99');
-  await page.getByLabel('Pegawai bertanggungjawab').fill('Supervisor');
+  await page.getByRole('combobox',{name:'Pegawai bertanggungjawab'}).selectOption('Supervisor');
   await page.getByLabel('Tindakan diambil').fill('Repair the lock');
   await page.getByRole('button',{name:'Simpan tindakan',exact:true}).click();
   await expect.poll(()=>body?.id_laporan).toBe(99);

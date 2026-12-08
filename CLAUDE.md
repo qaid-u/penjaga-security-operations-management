@@ -24,7 +24,7 @@ Install with `npm install` at the root and `npm --prefix backend install`.
 | Single test by name | `node --test --test-name-pattern="pattern" backend/tests/<file>.test.js` |
 | NLP / event-dialogue tests | `npm run test:nlp`, `npm run test:events` |
 | Building/3D pure-logic tests | `npm run test:building` |
-| Browser suites (Playwright) | `npm run test:building:browser`, `test:phase5:browser`, `test:phase8:browser`, `test:phase6` |
+| Browser suites (Playwright) | `npm run test:building:browser`, `test:phase5:browser`, `test:phase8:browser`, `test:phase6`; `test:phase7:browser` runs only `classification.spec.mjs` via the phase8 config |
 | Single Playwright spec | `npx playwright test --config playwright.phase8.config.mjs schedule-usability.spec.mjs` |
 | Retrain the baseline NLP model | `npm run train:nlp` (writes `backend/ml/model/nlp-model.json`) |
 | DB migrations | `npm --prefix backend run db:status`, `db:migrate`, `db:migrate -- --init` (empty DB only), `db:backup` |
