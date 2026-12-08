@@ -5,6 +5,7 @@ import { ReportDetailContent } from '../components/ReportDetailContent';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../api/axios';
 import { klToday } from '../utils/periodRange';
+import { readStoredUser } from '../utils/sessionStorage';
 import { maxEvidenceFiles, shiftForTime, shiftTimeLabel, notifyError, notifyAction, notifySuccess, statusTone } from '../utils/helpers';
 
 import { HelpTip } from '../components/Help';
@@ -26,7 +27,15 @@ export function DailyReport() {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedReport = searchParams.get('report');
   const selectedReportId = /^[1-9]\d*$/.test(requestedReport || '') ? Number(requestedReport) : null;
-  const [form, setForm] = useState(freshForm);
+  const draftKey = `penjaga-draf-laporan-${readStoredUser()?.id_pengguna ?? ''}`;
+  const [form, setForm] = useState(() => {
+    try { return { ...freshForm(), ...JSON.parse(localStorage.getItem(draftKey) || '{}') }; } catch { return freshForm(); }
+  });
+  // shortcut: draft keeps text fields only (no evidence files), so a lost signal does not lose the narrative.
+  useEffect(() => {
+    const { lampiran_fail, tarikh_laporan, masa_laporan, ...draft } = form; // eslint-disable-line no-unused-vars
+    localStorage.setItem(draftKey, JSON.stringify(draft));
+  }, [form, draftKey]);
   const [fileKey, setFileKey] = useState(0);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [cameraReady, setCameraReady] = useState(false);
@@ -86,6 +95,7 @@ export function DailyReport() {
       setAnalysisJob(data.analysisJob || null);
       setSubmitted(data.report);
       setHistoryPage(1);
+      localStorage.removeItem(draftKey);
       setForm(freshForm());
       clearEvidenceFiles();
       setFileKey((prev) => prev + 1);
@@ -215,6 +225,9 @@ export function DailyReport() {
             <Field label="Tarikh"><Input type="date" required max={klToday()} value={form.tarikh_laporan} onChange={(e) => setForm({ ...form, tarikh_laporan: e.target.value })} /></Field>
             <Field label="Masa"><Input type="time" required value={form.masa_laporan} onChange={(e) => setForm({ ...form, masa_laporan: e.target.value })} /></Field>
           </div>
+          {idPos && todayDuty && String(todayDuty.id_pos) !== String(idPos) && <AlertMessage>Anda ditugaskan di pos lain pada tarikh ini. Pastikan pos ini betul.</AlertMessage>}
+          {idPos && !todayDuty && scheduleQuery.isSuccess && <AlertMessage>Tiada tugasan direkod untuk anda pada tarikh ini. Ketua akan melihat amaran ini.</AlertMessage>}
+          {syif !== 'Office Hour' && syif !== shiftForTime(form.masa_laporan) && <AlertMessage>Syif {syif} tidak sepadan dengan masa {form.masa_laporan}. Semak syif dan masa.</AlertMessage>}
           <p className="nlp-step-label"><span>2</span> Ceritakan apa yang berlaku</p>
           <div data-tour="laporan-cerita"><Field label="Kandungan laporan"><Textarea required maxLength={20000} placeholder="Nyatakan apa yang berlaku, lokasi dan tindakan yang telah diambil." rows={7} value={form.kandungan_laporan || ''} onChange={(e) => { setForm({ ...form, kandungan_laporan: e.target.value }); }} /></Field></div>
           <p className="workspace-note">Kategori dan tahap risiko akan dicadangkan secara automatik selepas laporan dihantar.</p>

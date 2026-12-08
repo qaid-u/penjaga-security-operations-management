@@ -27,7 +27,7 @@ export function ReviewReports({ auth }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const {data:reviewMeta}=useQuery({queryKey:['meta'],queryFn:async()=>(await api.get('/meta')).data,enabled:canReviewReports});
-  const filterParams = { ...reviewFilters, attention: String(attentionOnly) };
+  const filterParams = { ...reviewFilters, attention: String(attentionOnly), sort: 'risiko' };
   const changeFilters = (next) => { setReviewFilters(next); setPage(1); };
 
   const { data, isLoading, isError, refetch, isFetching } = useQuery({
