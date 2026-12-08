@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "penjaga", "runtimeExecutable": "node", "runtimeArgs": ["scripts/dev-system.mjs"], "port": 3000 }
+  ]
+}
