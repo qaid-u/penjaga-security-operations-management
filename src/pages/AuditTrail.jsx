@@ -12,6 +12,49 @@ const auditTime = (r) => new Date(r.tarikh_masa_aktiviti || r.tarikh_tindakan).t
 // Stored module is always 'Operasi'; only the display groups sign-in events under Akaun.
 const auditModule = (r) => /^(LOGIN_|LOGOUT)/.test(r.jenis_aktiviti || '') ? 'Akaun' : (r.modul_sistem || r.sasaran_sumber);
 
+const activityNames = {
+  LOGIN_SUCCESS: 'Log masuk berjaya',
+  LOGIN_FAILED: 'Log masuk gagal',
+  LOGIN_BLOCKED: 'Akaun disekat',
+  LOGIN_RATE_LIMITED: 'Had percubaan log masuk dicapai',
+  LOGOUT: 'Log keluar',
+  ACCESS_DENIED: 'Akses ditolak',
+  CHANGE_PASSWORD: 'Tukar kata laluan',
+  RESET_PASSWORD: 'Set semula kata laluan',
+  CREATE_USER: 'Tambah pengguna',
+  UPDATE_USER: 'Kemas kini pengguna',
+  CREATE_POST: 'Tambah pos',
+  UPDATE_POST: 'Kemas kini pos',
+  UPDATE_POST_REQUIREMENT: 'Kemas kini keperluan pos',
+  SUBMIT_REPORT: 'Hantar laporan',
+  ANALYSE_REPORT: 'Analisis laporan',
+  REQUEST_NLP_REVIEW: 'Minta analisis semula',
+  NLP_FEEDBACK: 'Maklum balas analisis',
+  REVIEW_REPORT: 'Semak laporan',
+  VALIDATE_CLASSIFICATION: 'Sahkan kategori',
+  SET_RISK_LEVEL: 'Tetapkan tahap risiko',
+  CREATE_ACTION: 'Cipta tindakan susulan',
+  UPDATE_ACTION: 'Kemas kini tindakan',
+  REQUEST_ACTION_UPDATE: 'Minta kemas kini tindakan',
+  ADD_ACTION_PROGRESS: 'Hantar kemajuan tindakan',
+  CREATE_SCHEDULE_WEEK: 'Cipta minggu jadual',
+  COPY_SCHEDULE_WEEK: 'Salin minggu jadual',
+  UPDATE_WEEK_STATUS: 'Kemas kini status minggu',
+  CREATE_ASSIGNMENT: 'Tambah tugasan',
+  CREATE_DAILY_ASSIGNMENTS: 'Tambah tugasan harian',
+  UPDATE_ASSIGNMENT: 'Sunting tugasan',
+  DELETE_ASSIGNMENT: 'Padam tugasan',
+  IMPORT_SCHEDULE_CSV: 'Import jadual CSV',
+  UPLOAD_SCHEDULE_PDF: 'Muat naik jadual PDF',
+  CREATE_NLP_CATEGORY: 'Tambah kategori',
+  UPDATE_NLP_CATEGORY: 'Kemas kini kategori',
+  CREATE_GUIDE: 'Cipta panduan',
+  UPDATE_GUIDE: 'Kemas kini panduan',
+  DELETE_GUIDE: 'Padam panduan',
+  AUTO_TRAIN_MODEL: 'Latihan model automatik',
+};
+const activityLabel = (r) => activityNames[r.jenis_aktiviti] || r.jenis_aktiviti || r.tindakan;
+
 export function AuditTrail() {
   const [meta, setMeta] = useState({ roles: [], posts: [] });
   const [users, setUsers] = useState([]);
@@ -96,7 +139,7 @@ export function AuditTrail() {
               {rows.length ? rows.map((r) => (
                 <div key={r.id_audit} className="app-row rounded-md border p-3 text-sm">
                   <p className="text-data">{auditTime(r)}</p>
-                  <p className="font-medium text-primary-token">{r.jenis_aktiviti || r.tindakan}</p>
+                  <p className="font-medium text-primary-token">{activityLabel(r)}</p>
                   <p>{auditModule(r)} - {r.status_aktiviti || r.status_tindakan}</p>
                   <p>{r.nama_penuh || '-'} - {r.nama_peranan || '-'}</p>
                 </div>
@@ -120,7 +163,7 @@ export function AuditTrail() {
                       <td className="text-data py-2">{auditTime(r)}</td>
                       <td>{r.nama_penuh || '-'}</td>
                       <td>{r.nama_peranan || '-'}</td>
-                      <td>{r.jenis_aktiviti || r.tindakan}</td>
+                      <td>{activityLabel(r)}</td>
                       <td>{auditModule(r)}</td>
                       <td>{r.status_aktiviti || r.status_tindakan}</td>
                     </tr>

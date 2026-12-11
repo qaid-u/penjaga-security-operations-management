@@ -46,6 +46,8 @@ const getDashboard = async (req, res) => {
            (select count(*)::int from tbl_laporan_harian where status_laporan = 'Dihantar') as laporan_menunggu_semakan,
            (select count(*)::int from tbl_laporan_harian l left join lateral (select * from tbl_hasil_nlp where id_laporan=l.id_laporan order by tarikh_analisis desc,id_nlp desc limit 1) n on true
              where l.status_laporan = 'Dihantar' and case when n.tahap_risiko in ('Low','Medium','High','Critical') then n.tahap_risiko else 'Unknown' end in ('High', 'Critical')) as laporan_kritikal_menunggu,
+           (select count(*)::int from tbl_laporan_harian l left join lateral (select * from tbl_hasil_nlp where id_laporan=l.id_laporan order by tarikh_analisis desc,id_nlp desc limit 1) n on true
+             where l.status_laporan = 'Dihantar' and coalesce(n.tahap_risiko,'Unknown') not in ('Low','Medium','High','Critical')) as laporan_belum_pasti_menunggu,
            (select count(*)::int from tbl_tindakan_susulan where status_tindakan <> 'Selesai') as tindakan_terbuka,
            (select count(*)::int from tbl_laporan_harian l
              where l.status_laporan = 'Diluluskan' and l.perlu_tindakan_susulan = true

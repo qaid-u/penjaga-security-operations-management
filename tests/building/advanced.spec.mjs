@@ -82,7 +82,7 @@ test('history paginates, resolves mapped reports, preserves unmapped records and
 
 test('analytics cards and Kuala Lumpur quick ranges drive queries and matching totals',async({page})=>{
   const {calls}=await setup(page);await page.goto('/3d-command-centre');
-  await page.getByRole('button',{name:/Laporan High \/ Critical/}).click();
+  await page.getByRole('button',{name:/Laporan Tinggi \/ Kritikal/}).click();
   await expect(page.getByLabel('Tahap risiko')).toHaveValue('HighCritical');
   await expect(page.getByRole('region',{name:'Sejarah laporan'}).getByText(/1 laporan ·/)).toBeVisible();
   await page.getByText('Penapis lanjutan & julat pantas',{exact:true}).click();

@@ -146,13 +146,13 @@ test('guard home has two clear tasks and no management navigation',async({page},
 test('guard can switch between report writing and history without losing a draft',async({page})=>{
   await setup(page,'Pengawal Keselamatan');
   await page.goto('/laporan');
-  await page.getByLabel('Tajuk laporan',{exact:true}).fill('Draf rondaan');
+  await page.getByLabel('Tajuk laporan (wajib)',{exact:true}).fill('Draf rondaan');
   await page.getByRole('button',{name:'Laporan saya',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Laporan Saya',exact:true})).toBeVisible();
-  await expect(page.getByLabel('Tajuk laporan',{exact:true})).toBeHidden();
+  await expect(page.getByLabel('Tajuk laporan (wajib)',{exact:true})).toBeHidden();
   await page.getByRole('button',{name:'Buka laporan',exact:true}).click();
   await expect(page.getByRole('dialog',{name:'Dokumen Laporan #42'})).toBeVisible();
   await page.getByRole('button',{name:'Tutup',exact:true}).click();
   await page.getByRole('button',{name:'Tulis laporan',exact:true}).click();
-  await expect(page.getByLabel('Tajuk laporan',{exact:true})).toHaveValue('Draf rondaan');
+  await expect(page.getByLabel('Tajuk laporan (wajib)',{exact:true})).toHaveValue('Draf rondaan');
 });

@@ -1,3 +1,4 @@
+import { riskLabel } from '../../utils/riskLabel.js';
 import { Link } from 'react-router-dom';
 import { CalendarCheck, ChevronDown, ClipboardCheck, FileText } from 'lucide-react';
 import { Card, Button } from '../ui';
@@ -31,9 +32,9 @@ export function LocationInformationPanel({ location, operations }) {
           </details>
           <details className="building-record-section" data-kind="reports"><summary><FileText size={17} aria-hidden="true" /><span>Laporan & klasifikasi tersimpan ({data.metrics.incidents.total})</span><ChevronDown size={15} aria-hidden="true" /></summary>
             <p className="my-2 text-xs">Metadata NLP prototaip; bukan ramalan insiden atau penilaian keselamatan bangunan.</p>
-            <p className="text-sm">{['Low','Medium','High','Critical','Unknown'].map((level) => `${level}: ${data.metrics.incidents[level]}`).join(' · ')}</p>
+            <p className="text-sm">{['Low','Medium','High','Critical','Unknown'].map((level) => `${riskLabel(level)}: ${data.metrics.incidents[level]}`).join(' · ')}</p>
             {!data.reports.length && <p>Tiada laporan dalam julat ini.</p>}
-            <ul className="mt-3 max-h-64 overflow-auto space-y-2">{data.reports.map((r) => <li key={r.id_laporan} className="border-b pb-2"><strong>{r.tajuk_laporan}</strong><p className="text-xs">{r.tarikh_laporan} · {r.status_laporan}<br />{r.tahap_risiko} · {r.kategori_dikesan || 'Kategori belum tersedia'}</p></li>)}</ul>
+            <ul className="mt-3 max-h-64 overflow-auto space-y-2">{data.reports.map((r) => <li key={r.id_laporan} className="border-b pb-2"><strong>{r.tajuk_laporan}</strong><p className="text-xs">{r.tarikh_laporan} · {r.status_laporan}<br />{riskLabel(r.tahap_risiko)} · {r.kategori_dikesan || 'Kategori belum tersedia'}</p></li>)}</ul>
             <p className="text-xs">Sehingga 10 laporan terkini. Naratif dan bukti hanya melalui modul laporan yang dibenarkan.</p>
           </details>
           <details className="building-record-section" data-kind="actions"><summary><ClipboardCheck size={17} aria-hidden="true" /><span>Tindakan susulan</span><ChevronDown size={15} aria-hidden="true" /></summary>

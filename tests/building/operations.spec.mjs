@@ -20,7 +20,7 @@ test('API-driven panel, missing fields, separate indicators, manual refresh and 
   await expect(page.getByRole('link',{name:'Lihat Jadual',exact:true})).toHaveAttribute('href','/jadual');
   await expect(page.getByRole('link',{name:'Lihat Laporan',exact:true})).toHaveAttribute('href','/semakan');
   await page.getByLabel('Paparan operasi').selectOption('incidents');
-  await expect(entrance(page)).toContainText('Klasifikasi tertinggi: High');
+  await expect(entrance(page)).toContainText('Klasifikasi tertinggi: Tinggi');
   await page.getByLabel('Paparan operasi').selectOption('attendance');
   await expect(entrance(page)).toContainText('1 daftar masuk');
   const count=fixture.requests.filter((r)=>r.url.endsWith('/summary')).length;

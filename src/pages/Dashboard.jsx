@@ -1,3 +1,4 @@
+import { riskLabel } from '../utils/riskLabel.js';
 import {DashboardIntelligence} from '../components/DashboardIntelligence';
 import {klToday,periodRange} from '../utils/periodRange';
 import '../components/dashboard-intelligence.css';
@@ -32,11 +33,11 @@ export function Dashboard({ auth }) {
     <details className="workspace-disclosure ops-dashboard-filters"><summary><CalendarDays size={15} className="inline mr-2"/>Tempoh & penapis statistik{filters.from ? ' · '+filters.from+' hingga '+filters.to : ' · Semua masa'}</summary><PeriodControls defaultMode="fortnight" key={periodReset} onChange={range=>setFilters(current=>({...current,from:range.from,to:range.to,date:''}))}/><Card title="Tapis statistik">
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label="Pos kawalan"><Select value={filters.location} onChange={e => setFilters({ ...filters, location: e.target.value })}><option value="">Semua pos</option>{(meta?.posts || []).map(p => <option key={p.id_pos} value={p.id_pos}>{p.nama_pos}</option>)}</Select></Field>
-        <Field label="Tahap risiko"><Select value={filters.risk} onChange={e => setFilters({ ...filters, risk: e.target.value })}><option value="">Semua risiko</option>{['Low','Medium','High','Critical'].map(r => <option key={r}>{r}</option>)}</Select></Field>
+        <Field label="Tahap risiko"><Select value={filters.risk} onChange={e => setFilters({ ...filters, risk: e.target.value })}><option value="">Semua risiko</option>{['Low','Medium','High','Critical'].map(r => <option key={r} value={r}>{riskLabel(r)}</option>)}</Select></Field>
       </div>
       {Object.values(filters).some(Boolean) && <Button className="mt-4" variant="ghost" onClick={() => {setFilters({...periodRange('fortnight',klToday()), date: '', location: '', risk: '' });setPeriodReset(value=>value+1);}}>Kosongkan penapis</Button>}
     </Card></details>
-    {(filters.location||filters.risk)&&<p className="ds-method-note">Skop laporan: {meta?.posts?.find(p=>String(p.id_pos)===String(filters.location))?.nama_pos||'Semua pos'} · Risiko: {filters.risk||'Semua klasifikasi'}</p>}
+    {(filters.location||filters.risk)&&<p className="ds-method-note">Skop laporan: {meta?.posts?.find(p=>String(p.id_pos)===String(filters.location))?.nama_pos||'Semua pos'} · Risiko: {riskLabel(filters.risk)||'Semua klasifikasi'}</p>}
     {isPending ? <LoadingState message="Memuatkan ringkasan operasi..." /> : isError ? <Card><AlertMessage>Ringkasan belum dapat dimuatkan.</AlertMessage><Button className="mt-3" variant="ghost" onClick={() => refetch()}>Cuba lagi</Button></Card> : <>
       <DashboardIntelligence data={data} metrics={metrics} filters={filters}/>
       <details className="workspace-disclosure" onToggle={event => setBriefingOpen(event.currentTarget.open)}><summary>Taklimat syif <small>Ringkasan tambahan untuk serahan tugas</small></summary>{briefingOpen && <ShiftBriefing />}</details>
