@@ -1,3 +1,4 @@
+import { riskLabel } from '../../utils/riskLabel.js';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Badge } from '../ui';
@@ -28,7 +29,7 @@ export function IncidentHistory({ query, page, setPage, onLocate, zone }) {
       </button></li>)}</ol>
       <div className="flex flex-wrap items-center gap-3"><Button variant="ghost" disabled={page <= 1 || query.isFetching} onClick={() => { setSelectedId(null); setPage(page-1); }}>Halaman sebelumnya</Button><span>Halaman {page} / {Math.max(1,Math.ceil(data.total / data.limit))}</span><Button variant="ghost" disabled={page * data.limit >= data.total || query.isFetching} onClick={() => { setSelectedId(null); setPage(page+1); }}>Halaman seterusnya</Button></div>
       {selected && <div ref={detailRef} tabIndex={-1} className="rounded-xl border border-amber-400 p-4 space-y-2" aria-label="Butiran laporan dipilih">
-        <h3>{selected.tajuk_laporan}</h3><p>{selected.nama_pos} · {selected.tahap_risiko} · {selected.status_laporan}</p>
+        <h3>{selected.tajuk_laporan}</h3><p>{selected.nama_pos} · {riskLabel(selected.tahap_risiko)} · {selected.status_laporan}</p>
         <p className="text-sm">{selected.open_actions} tindakan terbuka · {selected.completed_actions} selesai. Status tindakan: {selected.action_statuses?.join(', ') || 'Tiada'}. Metadata sahaja; naratif dan bukti melalui modul laporan.</p>
         {selected.locations.length ? <div className="flex flex-wrap gap-2">{selected.locations.filter((l) => !zone || l.hotspot_id === zone).map((l) => <Button key={l.id_lokasi} variant="ghost" onClick={() => onLocate(l.hotspot_id, true)}>Lihat pos {l.nama_paparan}</Button>)}</div> : <p>Pos ini tiada pautan 3D. Tiada kedudukan bangunan diandaikan.</p>}
         {selected.locations.length > 1 && <p className="text-xs">Pos dipautkan ke beberapa zon; pilih zon yang ingin dilihat. Lokasi kejadian tepat tidak direkodkan.</p>}

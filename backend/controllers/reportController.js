@@ -50,7 +50,8 @@ const getReports = async (req, res) => {
          jsonb_build_object('sourceChecks', jsonb_build_object('status', nlp_metadata#>>'{sourceChecks,status}')) as nlp_metadata`;
     const result = await client.query(
       `${base} select ${columns}, to_char(tarikh_laporan, 'YYYY-MM-DD') as tarikh_laporan from report_rows${where}
-       order by ${req.query.sort === 'risiko' ? "case tahap_risiko when 'Critical' then 4 when 'High' then 3 when 'Medium' then 2 else 1 end desc," : ''}
+       order by ${req.query.sort === 'risiko' ? // Unknown ranks above Medium: nobody has judged it yet.
+        "case tahap_risiko when 'Critical' then 5 when 'High' then 4 when 'Unknown' then 3 when 'Medium' then 2 else 1 end desc," : ''}
          report_rows.tarikh_laporan desc, masa_laporan desc, id_laporan desc
        limit $${params.length + 1} offset $${params.length + 2}`,
       [...params, isCsv ? 10000 : limit, isCsv ? 0 : offset]
@@ -242,6 +243,44 @@ const validateClassification = async (req, res) => {
   }
 };
 
+// Stored as a new analysis row, so every screen that reads the latest one follows the chief.
+const setRiskLevel = async (req, res) => {
+  const { risk } = req.body || {};
+  if (!['Low', 'Medium', 'High', 'Critical'].includes(risk)) return res.status(400).json({ message: 'Tahap risiko tidak sah.' });
+  const client = await pool.connect();
+  try {
+    await client.query('begin');
+    const { rows: [report] } = await client.query('select * from tbl_laporan_harian where id_laporan=$1 for update', [req.params.id]);
+    if (!report || !['Dihantar', 'Diluluskan'].includes(report.status_laporan)) {
+      await client.query('rollback');
+      return report
+        ? res.status(409).json({ message: 'Tahap risiko hanya boleh ditetapkan untuk laporan dihantar atau diluluskan.' })
+        : res.status(404).json({ message: 'Laporan tidak ditemui.' });
+    }
+    const manual = { manualRisk: { level: risk, by: req.user.id_pengguna, at: new Date().toISOString() } };
+    const copied = await client.query(
+      `insert into tbl_hasil_nlp(id_laporan,teks_diproses,kata_kunci_dikesan,kategori_dikesan,skor_sentimen,skor_risiko,tahap_risiko,ringkasan_automatik,tahap_keyakinan,metadata)
+       select id_laporan,teks_diproses,kata_kunci_dikesan,kategori_dikesan,skor_sentimen,skor_risiko,$2,ringkasan_automatik,tahap_keyakinan,coalesce(metadata,'{}'::jsonb)||$3::jsonb
+       from tbl_hasil_nlp where id_laporan=$1 order by tarikh_analisis desc,id_nlp desc limit 1`,
+      [report.id_laporan, risk, manual]
+    );
+    if (!copied.rowCount) await client.query(
+      "insert into tbl_hasil_nlp(id_laporan,teks_diproses,kategori_dikesan,skor_risiko,tahap_risiko,metadata) values($1,'','Unknown',0,$2,$3)",
+      [report.id_laporan, risk, manual]
+    );
+    await client.query('update tbl_laporan_harian set tahap_risiko=$1, tarikh_kemaskini=now() where id_laporan=$2', [risk, report.id_laporan]);
+    await logAudit(client, req.user.id_pengguna, 'SET_RISK_LEVEL', `Laporan #${report.id_laporan}`, `Tahap risiko ditetapkan: ${risk}`);
+    await client.query('commit');
+    res.json({ risk });
+  } catch (error) {
+    await client.query('rollback');
+    console.error('Set risk level error:', error.code || error.name);
+    res.status(500).json({ message: 'Tahap risiko gagal ditetapkan.' });
+  } finally {
+    client.release();
+  }
+};
+
 const reviewReport = async (req, res) => {
   const { id } = req.params;
   const { status, comment = '', requiresFollowUp = false, confirmedCategory } = req.body;
@@ -321,4 +360,4 @@ const reviewReport = async (req, res) => {
   }
 };
 
-module.exports = require('../utils/asyncHandlers')({ getReports, getReport, createReport, reviewReport, validateClassification });
+module.exports = require('../utils/asyncHandlers')({ getReports, getReport, createReport, reviewReport, validateClassification, setRiskLevel });

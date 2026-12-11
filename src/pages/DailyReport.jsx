@@ -45,6 +45,9 @@ export function DailyReport() {
   const streamRef = useRef(null);
   const previewUrlsRef = useRef([]);
   const queryClient = useQueryClient();
+  // The confirmation renders under the long form, off screen on a phone.
+  const savedRef = useRef(null);
+  useEffect(() => { savedRef.current?.scrollIntoView({ block: 'center' }); }, [submitted]);
   
   const { data: metaData, isPending: metaPending, isError: metaError, refetch: retryMeta } = useQuery({
     queryKey: ['meta'],
@@ -229,9 +232,9 @@ export function DailyReport() {
           {idPos && !todayDuty && scheduleQuery.isSuccess && <AlertMessage>Tiada tugasan direkod untuk anda pada tarikh ini. Ketua akan melihat amaran ini.</AlertMessage>}
           {syif !== 'Office Hour' && syif !== shiftForTime(form.masa_laporan) && <AlertMessage>Syif {syif} tidak sepadan dengan masa {form.masa_laporan}. Semak syif dan masa.</AlertMessage>}
           <p className="nlp-step-label"><span>2</span> Ceritakan apa yang berlaku</p>
-          <div data-tour="laporan-cerita"><Field label="Kandungan laporan"><Textarea required maxLength={20000} placeholder="Nyatakan apa yang berlaku, lokasi dan tindakan yang telah diambil." rows={7} value={form.kandungan_laporan || ''} onChange={(e) => { setForm({ ...form, kandungan_laporan: e.target.value }); }} /></Field></div>
+          <div data-tour="laporan-cerita"><Field label="Kandungan laporan (wajib)"><Textarea required maxLength={20000} placeholder="Nyatakan apa yang berlaku, lokasi dan tindakan yang telah diambil." rows={7} value={form.kandungan_laporan || ''} onChange={(e) => { setForm({ ...form, kandungan_laporan: e.target.value }); }} /></Field></div>
           <p className="workspace-note">Kategori dan tahap risiko akan dicadangkan secara automatik selepas laporan dihantar.</p>
-          <Field label="Tajuk laporan"><Input maxLength={160} required value={form.tajuk_laporan || ''} onChange={(e) => setForm({ ...form, tajuk_laporan: e.target.value })} /></Field>
+          <Field label="Tajuk laporan (wajib)"><Input maxLength={160} required value={form.tajuk_laporan || ''} onChange={(e) => setForm({ ...form, tajuk_laporan: e.target.value })} /></Field>
           <details className="nlp-disclosure"><summary>Nyatakan kategori sendiri (pilihan)</summary><p className="nlp-helper-hint mb-2">Sistem akan menganalisis kandungan secara automatik. Pilih kategori jika anda sudah mengenal pasti jenis laporan.</p><Field label="Kategori insiden pilihan"><Select value={form.id_kategori_insiden || ''} onChange={(e) => setForm({ ...form, id_kategori_insiden: e.target.value })}><option value="">Analisis secara automatik</option>{meta.categories.map((c) => <option key={c.id_kategori_insiden} value={c.id_kategori_insiden}>{c.nama_kategori}</option>)}</Select></Field></details>
           <div data-tour="laporan-checklist" className="space-y-2">
             <p className="nlp-step-label"><span>3</span> Checklist pemeriksaan</p>
@@ -303,7 +306,7 @@ export function DailyReport() {
         </form>}
       </Card>
       <div className="space-y-5">
-        {submitted && <AlertMessage type="success">Laporan berjaya disimpan. Analisis automatik diproses berasingan dan keputusan rasmi dibuat oleh Ketua Pengawal.</AlertMessage>}
+        {submitted && <div ref={savedRef} role="status"><AlertMessage type="success">Laporan berjaya disimpan. Analisis automatik diproses berasingan dan keputusan rasmi dibuat oleh Ketua Pengawal.</AlertMessage></div>}
         {submitted && <ClassificationSummary key={submitted.id_laporan} report={submitted} analysis={analysis} job={analysisJob} />}
 
         <Card title="Laporan Saya" className={view === 'history' ? '' : 'hidden'}>{reportsPending ? <LoadingState message="Memuatkan sejarah laporan..." /> : reportsError ? <AlertMessage>Sejarah laporan belum dapat dimuatkan. <button type="button" className="underline" onClick={() => retryReports()}>Cuba lagi</button></AlertMessage> : reports.length ? reports.map((report) => <div key={report.id_laporan} className="app-row mb-2 rounded-md border p-3 text-sm"><div className="flex justify-between gap-2"><span className="font-medium text-primary-token">{report.tajuk_laporan}</span><Badge tone={report.tahap_risiko}>{report.tahap_risiko}</Badge></div><div className="mt-2 flex flex-wrap gap-2"><Badge tone={statusTone(report.status_laporan)}>{report.status_laporan}</Badge><span>{report.nama_pos}</span></div>{report.status_laporan === 'Ditolak' && <AlertMessage>Laporan ditolak. Semak catatan Ketua dan hantar laporan baharu jika pembetulan diperlukan.</AlertMessage>}{report.status_laporan === 'Diluluskan' && <AlertMessage type="success">Laporan telah diluluskan.</AlertMessage>}<div className="mt-3"><Button type="button" variant="ghost" onClick={() => setSearchParams({ report: report.id_laporan })}><Eye size={15} /> Buka laporan</Button></div><AttachmentLinks value={report.lampiran_fail} label="Lampiran" /></div>) : <EmptyState title="Tiada laporan" description="Laporan yang anda hantar akan dipaparkan di sini." />}<Pagination page={historyPage} totalPages={reportsData?.meta?.totalPages || 1} onPageChange={setHistoryPage} /></Card>

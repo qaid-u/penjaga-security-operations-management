@@ -1,3 +1,4 @@
+import { riskLabel } from '../utils/riskLabel.js';
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -180,7 +181,7 @@ export function FollowUp({ auth }) {
             <Field label="Laporan">
               <Select required value={form.id_laporan || ''} onChange={(e) => setForm({ ...form, id_laporan: e.target.value, tahap_keutamaan: priorityFor(filteredReportsForAction.find((r) => String(r.id_laporan) === e.target.value)?.tahap_risiko) })}>
                 <option value="">Pilih laporan diluluskan</option>
-                {filteredReportsForAction.map((r) => <option key={r.id_laporan} value={r.id_laporan}>{r.tajuk_laporan} - {r.nama_pos} - {reportWhen(r)} - {r.tahap_risiko}</option>)}
+                {filteredReportsForAction.map((r) => <option key={r.id_laporan} value={r.id_laporan}>{r.tajuk_laporan} - {r.nama_pos} - {reportWhen(r)} - {riskLabel(r.tahap_risiko)}</option>)}
               </Select>
             </Field>
             {!candidatesQuery.isPending && !candidatesQuery.isError && !filteredReportsForAction.length && <AlertMessage type="success">Tiada laporan diluluskan yang sepadan dan memerlukan tindakan susulan.</AlertMessage>}
@@ -188,7 +189,7 @@ export function FollowUp({ auth }) {
             {chiefsQuery.isError && <AlertMessage>Senarai pegawai belum dapat dimuatkan. <button type="button" className="underline" onClick={() => chiefsQuery.refetch()}>Cuba lagi</button></AlertMessage>}
             <Field label="Tindakan diambil"><Textarea required rows={4} value={form.tindakan_diambil || ''} onChange={(e) => setForm({ ...form, tindakan_diambil: e.target.value })} /></Field>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Keutamaan"><Select value={form.tahap_keutamaan} onChange={(e) => setForm({ ...form, tahap_keutamaan: e.target.value })}><option>Medium</option><option>High</option><option>Critical</option></Select></Field>
+              <Field label="Keutamaan"><Select value={form.tahap_keutamaan} onChange={(e) => setForm({ ...form, tahap_keutamaan: e.target.value })}>{['Medium', 'High', 'Critical'].map(value => <option key={value} value={value}>{riskLabel(value)}</option>)}</Select></Field>
               <Field label="Tarikh mula"><Input type="date" value={form.tarikh_mula || ''} onChange={(e) => setForm({ ...form, tarikh_mula: e.target.value })} /></Field>
             </div>
             <Field label="Catatan awal"><Textarea rows={3} value={form.catatan_tindakan || ''} onChange={(e) => setForm({ ...form, catatan_tindakan: e.target.value })} /></Field>

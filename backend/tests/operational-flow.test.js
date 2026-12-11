@@ -83,6 +83,12 @@ test('a submitted report is automatically classified, reviewed and resolved thro
     assert.ok((await request('/notifications/unread-count',tokens.flow_admin)).data.unread>0);
     const unclassified=(await pool.query("insert into tbl_laporan_harian(id_pengguna,id_pos,tajuk_laporan,syif,tarikh_laporan,masa_laporan,kandungan_laporan) values(3,$1,'SYNTHETIC pending classification','Pagi',current_date,'10:00','Human review can proceed when classification is unavailable.') returning id_laporan",[post])).rows[0].id_laporan;
     assert.equal((await request(`/reports/${unclassified}/review`,tokens.flow_chief,'PATCH',{status:'approved',requiresFollowUp:true})).status,200,'Unknown AI risk must not block a human follow-up decision');
+    assert.equal((await request(`/reports/${unclassified}/risk`,tokens.flow_admin,'PATCH',{risk:'High'})).status,403);
+    assert.equal((await request(`/reports/${unclassified}/risk`,tokens.flow_chief,'PATCH',{risk:'Unknown'})).status,400);
+    assert.equal((await request(`/reports/${unclassified}/risk`,tokens.flow_chief,'PATCH',{risk:'High'})).status,200,'a report with no analysis can still be rated');
+    const jobs=require('../services/nlpJobs'),rerun=await pool.connect();
+    try{await jobs.saveAnalysis(rerun,(await pool.query('select * from tbl_laporan_harian where id_laporan=$1',[unclassified])).rows[0],{riskLevel:'Low',topCategory:'Rondaan Biasa',cleanText:'synthetic'});}finally{rerun.release();}
+    assert.equal((await pool.query('select tahap_risiko from tbl_hasil_nlp where id_laporan=$1 order by tarikh_analisis desc,id_nlp desc limit 1',[unclassified])).rows[0].tahap_risiko,'High','re-analysis keeps the chief level');
     assert.equal((await pool.query('select count(*)::int n from tbl_tindakan_susulan where id_laporan=$1',[unclassified])).rows[0].n,0);
   }finally{
     if(server)await new Promise(resolve=>server.close(resolve));

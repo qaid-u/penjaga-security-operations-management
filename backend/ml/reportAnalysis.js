@@ -11,11 +11,11 @@ const canonicalName = name => cleanText(String(name || '').replace(/^DEMO\s+/iu,
 const escape = value => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const patterns = {
   'rondaan biasa': ['rondaan', 'keadaan terkawal', 'semua pintu berkunci', 'routine patrol', 'all clear', 'patrol completed'],
-  pencerobohan: ['pencerobohan', 'ceroboh', 'masuk tanpa izin', 'masuk tanpa pas', 'masuk tanpa kebenaran', 'tanpa pas keselamatan', 'gagal menunjukkan pas', 'unauthorised entry', 'unauthorized entry', 'intrusion', 'trespass', 'without an access pass', 'without permission'],
+  pencerobohan: ['pencerobohan', 'ceroboh', 'menceroboh', 'diceroboh', 'pecah masuk', 'memecah masuk', 'dipecah masuk', 'memecahkan pintu', 'memanjat pagar', 'masuk tanpa izin', 'masuk tanpa pas', 'masuk tanpa kebenaran', 'tanpa pas keselamatan', 'gagal menunjukkan pas', 'unauthorised entry', 'unauthorized entry', 'intrusion', 'trespass', 'without an access pass', 'without permission'],
   kebakaran: ['kebakaran', 'api', 'asap', 'bau hangit', 'bau terbakar', 'fire', 'flames', 'smoke', 'burning smell'],
   pergaduhan: ['pergaduhan', 'kekecohan', 'pertengkaran', 'agresif', 'saling menolak', 'bergaduh', 'memukul', 'dipukul', 'mengancam', 'diancam', 'mengugut', 'diugut', 'threatened', 'armed with', 'with a knife', 'fight', 'fighting', 'brawl', 'assault'],
-  'kehilangan aset': ['hilang', 'dicuri', 'kecurian', 'stolen', 'missing asset', 'theft', 'lost access card'],
-  vandalisme: ['vandalisme', 'diconteng', 'dirosakkan', 'vandalism', 'graffiti', 'vandalised', 'vandalized'],
+  'kehilangan aset': ['hilang', 'curi', 'mencuri', 'dicuri', 'kecurian', 'stolen', 'missing asset', 'theft', 'lost access card'],
+  vandalisme: ['vandalisme', 'diconteng', 'memecahkan', 'dipecahkan', 'dirosakkan', 'vandalism', 'graffiti', 'vandalised', 'vandalized'],
   'keselamatan fizikal': ['tidak berkunci', 'pintu terbuka', 'pagar terbuka', 'laluan kecemasan terhalang', 'unlocked', 'door left open', 'blocked emergency exit'],
   'kerosakan kemudahan': ['rosak', 'tidak berfungsi', 'tidak beroperasi', 'tersekat', 'broken', 'not working', 'out of order', 'malfunction'],
 };

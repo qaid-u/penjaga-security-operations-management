@@ -1,3 +1,4 @@
+import { riskLabel } from '../utils/riskLabel.js';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Eye, EyeOff, ChevronDown, Paperclip } from 'lucide-react';
 import api from '../api/axios';
@@ -11,7 +12,7 @@ export function Badge({ children, tone = 'default' }) {
     High: 'badge-high',
     Critical: 'badge-critical',
   };
-  return <span className={`inline-flex rounded-full border px-2.5 py-1 text-[var(--fs-label)] font-medium ${tones[tone] || tones.default}`}>{children === 'Unknown' ? 'Belum pasti' : children}</span>;
+  return <span className={`inline-flex rounded-full border px-2.5 py-1 text-[var(--fs-label)] font-medium ${tones[tone] || tones.default}`}>{riskLabel(children)}</span>;
 }
 
 export function Card({ title, children, action, className = '' }) {
@@ -37,16 +38,25 @@ export function Field({ label, children }) {
   );
 }
 
+// The browser's own empty-field bubble follows its language; the app is Malay.
+// Cleared right after, so a value filled in by code does not stay invalid.
+function invalidInMalay(event) {
+  const field = event.target;
+  if (!field.validity.valueMissing) return;
+  field.setCustomValidity('Sila isi ruangan ini.');
+  setTimeout(() => field.setCustomValidity(''));
+}
+
 export function Input(props) {
-  return <input {...props} className={`app-input w-full rounded-lg border px-3 py-2 text-sm ${props.className || ''}`} />;
+  return <input onInvalid={invalidInMalay} {...props} className={`app-input w-full rounded-lg border px-3 py-2 text-sm ${props.className || ''}`} />;
 }
 
 export function Select(props) {
-  return <select {...props} className={`app-input w-full rounded-lg border px-3 py-2 text-sm ${props.className || ''}`} />;
+  return <select onInvalid={invalidInMalay} {...props} className={`app-input w-full rounded-lg border px-3 py-2 text-sm ${props.className || ''}`} />;
 }
 
 export function Textarea(props) {
-  return <textarea {...props} className={`app-input w-full rounded-lg border px-3 py-2 text-sm ${props.className || ''}`} />;
+  return <textarea onInvalid={invalidInMalay} {...props} className={`app-input w-full rounded-lg border px-3 py-2 text-sm ${props.className || ''}`} />;
 }
 
 export function Button({ children, variant = 'primary', ...props }) {

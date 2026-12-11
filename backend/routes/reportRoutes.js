@@ -1,5 +1,5 @@
 const express = require('express');
-const { getReports, getReport, createReport, reviewReport, validateClassification } = require('../controllers/reportController');
+const { getReports, getReport, createReport, reviewReport, validateClassification, setRiskLevel } = require('../controllers/reportController');
 const { auth, requireRole, roles } = require('../middleware/auth');
 const { upload, validateEvidenceUploads, cleanupFailedUploads } = require('../middleware/upload');
 const { csvBudget, reportWriteBudget } = require('../middleware/rateLimit');
@@ -21,6 +21,7 @@ router.post('/:id/analysis-feedback', auth, requireRole(roles.admin, roles.chief
 router.get('/:id', auth, getReport);
 router.post('/', auth, requireRole(roles.guard), reportWriteBudget, upload.array('lampiran_fail', 6), validateEvidenceUploads, createReport);
 router.patch('/:id/review', auth, requireRole(roles.chief), reviewReport);
+router.patch('/:id/risk', auth, requireRole(roles.chief), setRiskLevel);
 router.patch('/:id/classification', auth, requireRole(roles.chief), validateClassification);
 
 module.exports = router;
