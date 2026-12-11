@@ -15,7 +15,7 @@ test('R01 genuine login, database-connected mapped hotspot, history, module and 
   await page.getByLabel('Panel lokasi').locator('summary',{hasText:'Jadual & rekod kehadiran'}).click();await expect(page.getByText('Demo guard_a',{exact:true})).toBeVisible();
   await expect(page.getByText(/23\/10\/(?:20)?26/).first()).toBeVisible();
   await page.getByLabel('Paparan operasi').selectOption('incidents');await page.getByText('Penapis lanjutan & julat pantas',{exact:true}).click();await page.getByLabel('Tahap risiko').selectOption('High');
-  const history=page.getByRole('region',{name:'Sejarah laporan'});await history.getByRole('button',{name:/DEMO Laporan 1\s+High/}).click();
+  const history=page.getByRole('region',{name:'Sejarah laporan'});await history.getByRole('button',{name:/DEMO Laporan 1\s+Tinggi/}).click();
   await expect(page.getByLabel('Butiran laporan dipilih')).toContainText('Dalam Tindakan');
   await page.getByLabel('Butiran laporan dipilih').getByRole('link',{name:'Buka modul laporan'}).click();await expect(page).toHaveURL(/semakan$/);
   await page.getByRole('link',{name:'Pusat Kawalan 3D',exact:true}).click();await expect(page.locator('canvas')).toBeVisible();
