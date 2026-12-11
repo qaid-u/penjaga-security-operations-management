@@ -1,3 +1,4 @@
+import { riskLabel } from '../../utils/riskLabel.js';
 import { Button, Field, Select } from '../ui';
 import { apiMessage } from './operationalIndicators';
 import { klDay, dateRange } from './operationalFilters';
@@ -17,7 +18,7 @@ export function AdvancedFilters({ data, filters, change, mode, operations, perio
       {field('mapping','Pemetaan pos',[['all','Semua pos (termasuk tanpa pautan)'],['linked','Pos dipautkan'],['unlinked','Pos tanpa pautan 3D']])}
       {field('post','Pos kawalan',[['','Semua pos'],...(refs.data?.posts || []).map((p) => [String(p.id_pos),`${p.nama_pos}${p.status_pos !== 'Aktif' ? ' (tidak aktif)' : ''}`])])}
       {incident && <>
-        {field('risk','Tahap risiko',[['','Semua klasifikasi'],...['Low','Medium','High','Critical','Unknown'].map((v) => [v,v]),['HighCritical','High / Critical']])}
+        {field('risk','Tahap risiko',[['','Semua klasifikasi'],...['Low','Medium','High','Critical','Unknown'].map((v) => [v,riskLabel(v)]),['HighCritical','Tinggi / Kritikal']])}
         {field('category','Kategori NLP',[['','Semua kategori'],...(refs.data?.categories || []).map((v) => [v,v])])}
         {field('report_status','Status laporan',[['','Semua status'],...['Dihantar','Diluluskan','Ditolak'].map((v) => [v,v])])}
         {field('action_status','Status tindakan',[['','Semua tindakan'],...['Baru','Dalam Tindakan','Selesai'].map((v) => [v,v])])}

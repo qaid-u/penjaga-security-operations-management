@@ -32,7 +32,7 @@ async function alertOnce(client,report,analysis){
   await client.query(`insert into tbl_notifikasi(id_pengguna,id_laporan,tajuk_notifikasi,mesej_notifikasi,jenis_notifikasi,tahap_keutamaan)
     select p.id_pengguna,$1,$2,$3,'Risiko Tinggi',$4 from tbl_pengguna p join tbl_peranan r using(id_peranan)
     where r.nama_peranan='Ketua Pengawal' and p.status_akaun='Aktif'`,
-  [report.id_laporan,`Insiden ${alert.riskLevel}`,['High','Critical'].includes(analysis.riskLevel)
+  [report.id_laporan,`Insiden ${{High:'Tinggi',Critical:'Kritikal'}[alert.riskLevel]||alert.riskLevel}`,['High','Critical'].includes(analysis.riskLevel)
     ?`Laporan #${report.id_laporan} memerlukan semakan segera.`
     :`Laporan #${report.id_laporan}: kata kunci berisiko dikesan, tetapi analisis automatik tidak dapat mengesahkannya. Sila baca laporan.`,alert.riskLevel]);
 }
@@ -41,9 +41,13 @@ async function saveAnalysis(client,report,result,{jobId=null,inputHash:sourceHas
   const score=Number.isFinite(result.riskScore)?Math.max(0,Math.min(100,Math.round(result.riskScore))):0;
   const confidence=Number.isFinite(result.confidence)?Math.max(0,Math.min(1,result.confidence)):0;
   const risk=['Low','Medium','High','Critical','Unknown'].includes(result.riskLevel)?result.riskLevel:'Unknown';
+  // A level set by the chief outlives re-analysis.
+  const manualRisk=(await client.query("select metadata->'manualRisk' as value from tbl_hasil_nlp where id_laporan=$1 order by tarikh_analisis desc,id_nlp desc limit 1",[report.id_laporan])).rows[0]?.value;
+  if(manualRisk)metadata.manualRisk=manualRisk;
+  const level=manualRisk?.level||risk;
   const saved=await client.query(`insert into tbl_hasil_nlp(id_laporan,teks_diproses,kata_kunci_dikesan,kategori_dikesan,skor_risiko,tahap_risiko,ringkasan_automatik,tahap_keyakinan,metadata)
-    values($1,$2,$3,$4,$5,$6,$7,$8,$9) returning *`,[report.id_laporan,result.cleanText,result.matchedKeywords||[],result.topCategory||'Unknown',score,risk,result.summary||'',confidence,metadata]);
-  await client.query('update tbl_laporan_harian set tahap_risiko=$1 where id_laporan=$2',[risk,report.id_laporan]);
+    values($1,$2,$3,$4,$5,$6,$7,$8,$9) returning *`,[report.id_laporan,result.cleanText,result.matchedKeywords||[],result.topCategory||'Unknown',score,level,result.summary||'',confidence,metadata]);
+  await client.query('update tbl_laporan_harian set tahap_risiko=$1 where id_laporan=$2',[level,report.id_laporan]);
   await alertOnce(client,report,result);
   if(jobId)await client.query("update tbl_job_nlp set status='completed',id_nlp=$1,completed_at=now(),locked_at=null,lease_token=null,last_error=null where id_job=$2",[saved.rows[0].id_nlp,jobId]);
   return saved.rows[0];

@@ -25,14 +25,14 @@ test('report classification arrives automatically without model or review contro
     if(url.pathname==='/api/reports/91/analysis'){polls++;await route.fulfill({json:polls===1?{analysis:null,job:{status:'processing'}}:{analysis,job:{status:'completed'}}});return true;}return false;
   });await page.goto('/semakan?report=91');const panel=page.getByRole('region',{name:'Klasifikasi automatik'});
   await expect(panel.getByText(/sedang dikenal pasti/)).toBeVisible();await expect(panel.getByText('Kerosakan Kemudahan',{exact:true})).toBeVisible({timeout:12000});
-  await expect(panel.getByText('Medium',{exact:true})).toBeVisible();expect(await panel.innerText()).not.toMatch(/Gemini|NLP|confidence|hidden-model-version|%/);
+  await expect(panel.getByText('Sederhana',{exact:true})).toBeVisible();expect(await panel.innerText()).not.toMatch(/Gemini|NLP|confidence|hidden-model-version|%/);
   await expect(page.getByRole('button',{name:'Luluskan',exact:true})).toHaveCount(0);
   await page.setViewportSize({width:390,height:844});await page.screenshot({path:info.outputPath('classification-mobile.png'),fullPage:true});
 });
 test('guard sends the report without running or configuring an analysis tool',async({page})=>{
   let posted='';const requests=await setup(page,'Pengawal Keselamatan',async(route,url)=>{
     if(url.pathname==='/api/reports'&&route.request().method()==='POST'){posted=route.request().postData();await route.fulfill({status:201,json:{report,analysis,analysisJob:{status:'completed'}}});return true;}return false;
-  });await page.goto('/laporan');await page.getByRole('combobox',{name:'Pos kawalan',exact:true}).selectOption('1');await page.getByLabel('Kandungan laporan',{exact:true}).fill(report.kandungan_laporan);await page.getByLabel('Tajuk laporan',{exact:true}).fill(report.tajuk_laporan);
+  });await page.goto('/laporan');await page.getByRole('combobox',{name:'Pos kawalan',exact:true}).selectOption('1');await page.getByLabel('Kandungan laporan (wajib)',{exact:true}).fill(report.kandungan_laporan);await page.getByLabel('Tajuk laporan (wajib)',{exact:true}).fill(report.tajuk_laporan);
   await page.getByRole('button',{name:'Hantar laporan',exact:true}).click();await expect(page.getByRole('region',{name:'Klasifikasi automatik'}).getByText('Kerosakan Kemudahan',{exact:true})).toBeVisible();
   expect(posted).toContain(report.kandungan_laporan);expect(posted).not.toContain('nlp_context');expect(requests.some(path=>path.includes('/assist'))).toBe(false);
 });

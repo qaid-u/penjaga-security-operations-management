@@ -18,7 +18,7 @@ test('decision dashboard shows denominators, comparisons and usable post drill-d
   const api=await setup(page);await page.goto('/dashboard');
   await expect(page.getByText('27.5%',{exact:true})).toBeVisible();await expect(page.getByText('22 daripada 80 laporan dikelaskan',{exact:true})).toBeVisible();await expect(page.getByText('+34.4%',{exact:true})).toBeVisible();
   await expect(page.getByText('6 laporan belum dikelaskan',{exact:true})).toBeVisible();
-  await page.getByRole('button',{name:'High/Critical',exact:true}).click();await expect(page.getByRole('button',{name:'High/Critical',exact:true})).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('button',{name:'Tinggi/Kritikal',exact:true}).click();await expect(page.getByRole('button',{name:'Tinggi/Kritikal',exact:true})).toHaveAttribute('aria-pressed','true');
   await page.getByRole('button',{name:'Jumlah laporan',exact:true}).click();
   await page.screenshot({path:info.outputPath('analytics-desktop.png'),fullPage:true});
   await page.getByRole('link').filter({hasText:'Pos Lobi Utama'}).click();await expect(page).toHaveURL(/semakan\?post=1/);

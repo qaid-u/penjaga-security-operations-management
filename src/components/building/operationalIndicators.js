@@ -1,3 +1,4 @@
+import { riskLabel } from '../../utils/riskLabel.js';
 export const modes = { coverage: 'Liputan operasi', mapping: 'Pautan pos', schedule: 'Jadual', attendance: 'Rekod kehadiran', incidents: 'Klasifikasi laporan', followup: 'Tindakan susulan' };
 export const tones = { neutral: '#64748b', linked: '#002b5b', Medium: '#a16207', High: '#c2410c', Critical: '#b91c1c', Low: '#15803d' };
 export function indicator(location, mode, unavailable = false) {
@@ -15,7 +16,7 @@ export function indicator(location, mode, unavailable = false) {
   if (mode === 'attendance') return { text: `${m.attendance.checked_in} daftar masuk · ${m.attendance.checked_out} daftar keluar`, color: m.attendance.checked_in ? tones.linked : tones.neutral };
   if (mode === 'incidents') {
     const risk = ['Critical','High','Medium','Low'].find((level) => m.incidents[level] > 0);
-    return risk ? { text: `Klasifikasi tertinggi: ${risk} · ${m.incidents.total} laporan${m.incidents.Unknown ? ` · ${m.incidents.Unknown} belum dikelaskan` : ''}`, color: tones[risk] } : neutral(m.incidents.total ? `${m.incidents.total} laporan · Klasifikasi tidak tersedia` : 'Tiada laporan dalam julat');
+    return risk ? { text: `Klasifikasi tertinggi: ${riskLabel(risk)} · ${m.incidents.total} laporan${m.incidents.Unknown ? ` · ${m.incidents.Unknown} belum dikelaskan` : ''}`, color: tones[risk] } : neutral(m.incidents.total ? `${m.incidents.total} laporan · Klasifikasi tidak tersedia` : 'Tiada laporan dalam julat');
   }
   return { text: `${m.follow_up.open} terbuka · ${m.follow_up.in_progress} dalam tindakan · ${m.follow_up.completed} selesai`, color: m.follow_up.in_progress ? tones.linked : m.follow_up.open ? tones.Medium : m.follow_up.completed ? tones.Low : tones.neutral };
 }
