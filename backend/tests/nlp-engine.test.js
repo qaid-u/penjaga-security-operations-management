@@ -252,3 +252,18 @@ test('keyword alerts are dismissed only by explicit negation or drill wording', 
   assert.equal(run('Api marak di bilik server.').baseline.dismissed, false);
   assert.ok(['High', 'Critical'].includes(run('A man with a knife threatened the receptionist.').riskLevel));
 });
+
+test('prefixed Malay break-in and theft wording is rated High or above without matching look-alike words', () => {
+  for (const text of [
+    'Seorang lelaki memanjat pagar belakang dan cuba memecahkan pintu stor.',
+    'Seorang lelaki telah menceroboh pejabat dan mencuri komputer riba.',
+    'Stor diceroboh malam tadi.',
+    'Ada orang pecah masuk ke stor.',
+  ]) {
+    const result = run(text);
+    assert.match(result.riskLevel, /^(High|Critical)$/, text);
+    assert.equal(result.topCategory, 'Pencerobohan', text);
+  }
+  assert.equal(run('Tiada sesiapa menceroboh kawasan.').riskLevel, 'Unknown');
+  assert.equal(analyzeText({ text: 'Kelakuan lelaki itu mencurigakan.', categories: [{ name: 'Kehilangan Aset', priority: 'High', keywords: ['curi'] }] }).riskLevel, 'Unknown');
+});

@@ -1,3 +1,4 @@
+import { riskNames } from '../utils/riskLabel.js';
 import { ExportButton } from '../components/ExportButton';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -9,6 +10,34 @@ import { PageHeader, Field, Card, Button, AlertMessage, Select, Input, Badge, Em
 import { HelpTip } from '../components/Help';
 import { ReportDetailContent } from '../components/ReportDetailContent';
 import { ReportClassificationValidation } from '../components/ReportClassificationValidation';
+
+function RiskLevelForm({ id, current, onSaved }) {
+  const queryClient = useQueryClient();
+  const saved = riskNames[current] && current !== 'Unknown' ? current : '';
+  const [risk, setRisk] = useState(saved);
+  const mutation = useMutation({
+    mutationFn: async () => (await api.patch(`/reports/${id}/risk`, { risk })).data,
+    onSuccess: () => {
+      onSaved(risk);
+      // Written into the cache: this key also has a skipToken observer, so a refetch can fail.
+      queryClient.setQueryData(['reportAnalysis', id], old => old?.analysis
+        ? { ...old, analysis: { ...old.analysis, tahap_risiko: risk, metadata: { ...old.analysis.metadata, manualRisk: { level: risk } } } }
+        : old);
+      for (const key of ['reports', 'myReports', 'dashboard']) queryClient.invalidateQueries({ queryKey: [key] });
+      notifySuccess('Tahap risiko disimpan');
+    },
+    onError: error => notifyError(error, 'Tahap risiko gagal ditetapkan'),
+  });
+  return <section className="workspace-review-decision space-y-3" aria-label="Tahap risiko laporan">
+    <h3>Tahap risiko</h3>
+    <p className="workspace-note">Tetapkan tahap yang betul jika cadangan sistem salah atau belum pasti.</p>
+    <Field label="Tahap risiko pilihan Ketua Pengawal"><Select value={risk} onChange={event => setRisk(event.target.value)}>
+      <option value="">Pilih tahap</option>
+      {['Low', 'Medium', 'High', 'Critical'].map(value => <option key={value} value={value}>{riskNames[value]}</option>)}
+    </Select></Field>
+    <Button type="button" disabled={!risk || risk === saved || mutation.isPending} onClick={() => mutation.mutate()}>Simpan tahap risiko</Button>
+  </section>;
+}
 
 export function ReviewReports({ auth }) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -123,7 +152,7 @@ export function ReviewReports({ auth }) {
           <div className="workspace-filter-options">
             <Field label="Pos kawalan"><Select value={reviewFilters.post} onChange={(e) => changeFilters({ ...reviewFilters, post: e.target.value })}><option value="">Semua pos</option>{postOptions.map((post) => <option key={post.id_pos} value={post.id_pos}>{post.nama_pos}</option>)}</Select></Field>
             <Field label="Syif"><Select value={reviewFilters.shift} onChange={(e) => changeFilters({ ...reviewFilters, shift: e.target.value })}><option value="">Semua syif</option><option>Pagi</option><option>Petang</option><option>Malam</option><option>Office Hour</option></Select></Field>
-            <Field label="Tahap risiko"><Select value={reviewFilters.risk} onChange={(e) => changeFilters({ ...reviewFilters, risk: e.target.value })}><option value="">Semua risiko</option><option>Low</option><option>Medium</option><option>High</option><option>Critical</option><option value="HighCritical">High / Critical</option></Select></Field>
+            <Field label="Tahap risiko"><Select value={reviewFilters.risk} onChange={(e) => changeFilters({ ...reviewFilters, risk: e.target.value })}><option value="">Semua risiko</option>{['Low', 'Medium', 'High', 'Critical', 'Unknown'].map(value => <option key={value} value={value}>{riskNames[value]}</option>)}<option value="HighCritical">Tinggi / Kritikal</option></Select></Field>
             <Field label="Tarikh laporan"><Input type="date" value={reviewFilters.date} onChange={(e) => changeFilters({ ...reviewFilters, date: e.target.value,from:'',to:'' })} /></Field>
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
@@ -188,6 +217,9 @@ export function ReviewReports({ auth }) {
                     }} />
                 : null
             } />
+            {canReviewReports && ['Dihantar', 'Diluluskan'].includes(detail.report.status_laporan) && <RiskLevelForm key={`risk-${detail.report.id_laporan}`} id={detail.report.id_laporan}
+              current={detail.analysis?.tahap_risiko || detail.report.tahap_risiko}
+              onSaved={risk => setDetail(open => open && { ...open, report: { ...open.report, tahap_risiko: risk }, analysis: open.analysis && { ...open.analysis, tahap_risiko: risk, metadata: { ...open.analysis.metadata, manualRisk: { level: risk } } } })} />}
             {canReviewReports && detail.report.status_laporan === 'Dihantar' && <section className="workspace-review-decision" aria-label="Keputusan semakan">
               <h3>Keputusan Ketua Pengawal</h3>
               <HelpTip slug="semak-laporan" label="Bila tindakan susulan diperlukan?">Pilih "Perlu" jika masih ada kerja yang mesti dibuat selepas laporan ini. Admin akan dimaklumkan. Keputusan Lulus atau Tolak tidak boleh diubah.</HelpTip>

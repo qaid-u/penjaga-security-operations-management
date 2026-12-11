@@ -21,7 +21,7 @@ export function ClassificationSummary({report={},analysis:initialAnalysis,job:in
   const pending=['pending','processing'].includes(job?.status);
   const category=analysis?.kategori_dikesan||analysis?.topCategory||report.kategori_dikesan;
   const risk=analysis?.tahap_risiko||analysis?.riskLevel||report.tahap_risiko;
-  const riskHint={Low:'Semakan rutin',Medium:'Perlu perhatian',High:'Utamakan semakan',Critical:'Semak segera'}[risk]||'Semak kandungan asal';
+  const riskHint=analysis?.metadata?.manualRisk?'Ditetapkan Ketua Pengawal':{Low:'Semakan rutin',Medium:'Perlu perhatian',High:'Utamakan semakan',Critical:'Semak segera'}[risk]||'Semak kandungan asal';
   useEffect(()=>{
     if(!analysis?.id_nlp||pending||published.current===analysis.id_nlp)return;
     published.current=analysis.id_nlp;

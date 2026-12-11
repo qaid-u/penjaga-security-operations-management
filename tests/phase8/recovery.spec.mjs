@@ -90,7 +90,7 @@ test('guard history paginates older reports and remains available when form meta
   expect(pages).toContain(2);
   await page.getByRole('button',{name:'Tulis laporan',exact:true}).click();
   metaFails=false;await page.getByRole('button',{name:'Cuba lagi',exact:true}).click();
-  await expect(page.getByLabel('Tajuk laporan',{exact:true})).toBeVisible();
+  await expect(page.getByLabel('Tajuk laporan (wajib)',{exact:true})).toBeVisible();
   expect(errors).toEqual([]);
 });
 
