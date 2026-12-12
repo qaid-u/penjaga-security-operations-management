@@ -85,7 +85,7 @@ export function UsersPage({ auth }) {
             <div key={u.id_pengguna} className="app-row mb-2 grid gap-2 rounded-md border p-3 text-sm">
               <span className="min-w-0 break-words">
                 <span className="font-medium text-primary-token">{u.nama_penuh}</span>
-                {isSelf && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">Akaun saya</span>}<br />
+                {isSelf && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-amber-800">Akaun saya</span>}<br />
                 {u.nama_pengguna} - {u.emel}
               </span>
               <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
