@@ -123,25 +123,21 @@ const createReport = async (req, res) => {
     tajuk_laporan,
     kandungan_laporan,
     syif,
-    tarikh_laporan,
-    masa_laporan,
     checklist: checklistInput,
   } = req.body;
   const uploads = req.files || [];
-  if (!id_pos || typeof tajuk_laporan !== 'string' || typeof kandungan_laporan !== 'string' || !tajuk_laporan.trim() || !kandungan_laporan.trim() || !syif || !tarikh_laporan || !masa_laporan) {
-    return res.status(400).json({ message: 'Sila lengkapkan pos, syif, tarikh, masa, tajuk dan kandungan laporan' });
+  if (!id_pos || typeof tajuk_laporan !== 'string' || typeof kandungan_laporan !== 'string' || !tajuk_laporan.trim() || !kandungan_laporan.trim() || !syif) {
+    return res.status(400).json({ message: 'Sila lengkapkan pos, syif, tajuk dan kandungan laporan' });
   }
 
-  const date = new Date(`${tarikh_laporan}T00:00:00Z`);
-  if (kandungan_laporan.length > 20000 || tajuk_laporan.length > 160 || !/^\d{4}-\d{2}-\d{2}$/.test(tarikh_laporan)
-    || Number.isNaN(date.valueOf()) || date.toISOString().slice(0,10)!==tarikh_laporan
-    || !/^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(masa_laporan) || !['Pagi','Petang','Malam','Office Hour'].includes(syif)) {
-    return res.status(400).json({message:'Panjang teks, tarikh, masa atau syif laporan tidak sah'});
+  if (kandungan_laporan.length > 20000 || tajuk_laporan.length > 160 || !['Pagi','Petang','Malam','Office Hour'].includes(syif)) {
+    return res.status(400).json({message:'Panjang teks atau syif laporan tidak sah'});
   }
 
-  if (tarikh_laporan > new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur' }).format(new Date())) {
-    return res.status(400).json({ message: 'Tarikh laporan tidak boleh pada masa hadapan' });
-  }
+  // The report time is the server's clock, never the device's: a guard cannot back-date or post-date a report.
+  const now = new Date();
+  const tarikh_laporan = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur' }).format(now);
+  const masa_laporan = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(now);
   if ([id_pos, id_kategori_insiden || 1].some((value) => !/^[1-9]\d{0,8}$/.test(String(value)))) {
     return res.status(400).json({ message: 'Pos atau kategori tidak sah' });
   }

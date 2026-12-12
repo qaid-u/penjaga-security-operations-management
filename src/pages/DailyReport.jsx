@@ -4,7 +4,6 @@ import { useSearchParams } from 'react-router-dom';
 import { ReportDetailContent } from '../components/ReportDetailContent';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../api/axios';
-import { klToday } from '../utils/periodRange';
 import { readStoredUser } from '../utils/sessionStorage';
 import { maxEvidenceFiles, shiftForTime, shiftTimeLabel, notifyError, notifyAction, notifySuccess, statusTone } from '../utils/helpers';
 
@@ -205,7 +204,7 @@ export function DailyReport() {
     const body = new FormData();
     Object.entries({ ...form, syif, id_pos: Number(idPos), id_kategori_insiden: form.id_kategori_insiden ? Number(form.id_kategori_insiden) : '' }).forEach(([key, value]) => {
       if (key === 'checklist') body.append(key, JSON.stringify(value));
-      else if (key !== 'lampiran_fail' && value !== undefined && value !== null) body.append(key, value);
+      else if (!['lampiran_fail', 'tarikh_laporan', 'masa_laporan'].includes(key) && value !== undefined && value !== null) body.append(key, value);
     });
     (form.lampiran_fail || []).forEach((file) => body.append('lampiran_fail', file));
 
@@ -225,8 +224,7 @@ export function DailyReport() {
           <div data-tour="laporan-pos" className="grid gap-3 sm:grid-cols-2">
             <Field label="Pos kawalan"><Select required value={idPos} onChange={(e) => { setForm({ ...form, id_pos: e.target.value }); }}><option value="">Pilih pos</option>{meta.posts.map((p) => <option key={p.id_pos} value={p.id_pos}>{p.nama_pos}</option>)}</Select></Field>
             <Field label="Syif"><Select value={syif} onChange={(e) => { setForm({ ...form, syif: e.target.value }); }}><option>Pagi</option><option>Petang</option><option>Malam</option><option>Office Hour</option></Select></Field>
-            <Field label="Tarikh"><Input type="date" required max={klToday()} value={form.tarikh_laporan} onChange={(e) => setForm({ ...form, tarikh_laporan: e.target.value })} /></Field>
-            <Field label="Masa"><Input type="time" required value={form.masa_laporan} onChange={(e) => setForm({ ...form, masa_laporan: e.target.value })} /></Field>
+            <p className="text-data sm:col-span-2" data-testid="masa-automatik">Tarikh dan masa direkodkan automatik oleh sistem apabila laporan dihantar.</p>
           </div>
           {idPos && todayDuty && String(todayDuty.id_pos) !== String(idPos) && <AlertMessage>Anda ditugaskan di pos lain pada tarikh ini. Pastikan pos ini betul.</AlertMessage>}
           {idPos && !todayDuty && scheduleQuery.isSuccess && <AlertMessage>Tiada tugasan direkod untuk anda pada tarikh ini. Ketua akan melihat amaran ini.</AlertMessage>}
@@ -295,7 +293,7 @@ export function DailyReport() {
           <dl className="app-row grid gap-x-4 gap-y-1 rounded-md border p-3 text-sm sm:grid-cols-2">
             <div><dt className="inline font-medium">Pos: </dt><dd className="inline">{meta.posts.find((p) => String(p.id_pos) === String(idPos))?.nama_pos || 'Belum dipilih'}</dd></div>
             <div><dt className="inline font-medium">Syif: </dt><dd className="inline">{syif} ({shiftTimeLabel(syif)})</dd></div>
-            <div><dt className="inline font-medium">Tarikh / masa: </dt><dd className="inline">{form.tarikh_laporan} {form.masa_laporan}</dd></div>
+            <div><dt className="inline font-medium">Tarikh / masa: </dt><dd className="inline">Direkod automatik semasa dihantar</dd></div>
             <div><dt className="inline font-medium">Checklist: </dt><dd className="inline">{form.checklist.filter((item) => item.jawapan).length} / {meta.checklist.length} dijawab</dd></div>
             <div><dt className="inline font-medium">Lampiran: </dt><dd className="inline">{evidenceCount}</dd></div>
           </dl>
