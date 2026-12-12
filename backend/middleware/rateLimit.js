@@ -2,8 +2,9 @@ const minute = 60_000;
 const quarterHour = 15 * minute;
 const clientIp = req => req.ip || req.socket.remoteAddress;
 const accountId = req => req.user.id_pengguna;
+const positiveInt = (name, fallback) => (/^[1-9]\d*$/.test(process.env[name] || '') ? Number(process.env[name]) : fallback);
 
-function createRateLimiter({ max, windowMs, key, maxKeys = 5000, message = 'Terlalu banyak permintaan. Cuba lagi sebentar.', onLimit }) {
+function createRateLimiter({ max, windowMs, key, maxKeys = 5000, blockMs, message = 'Terlalu banyak permintaan. Cuba lagi sebentar.', onLimit }) {
   const entries = new Map();
   let nextSweep = 0;
   const middleware = (req, res, next) => {
@@ -29,6 +30,8 @@ function createRateLimiter({ max, windowMs, key, maxKeys = 5000, message = 'Terl
       return res.set('Retry-After', String(Math.ceil((entry.until - now) / 1000))).status(429).json({ message });
     }
     entry.count++;
+    // With blockMs, reaching the limit starts a block of that length instead of waiting out the window.
+    if (blockMs && entry.count === max) entry.until = now + blockMs;
     next();
   };
   middleware.clear = id => entries.delete(id);
@@ -43,9 +46,16 @@ const reportWriteBudget = createRateLimiter({ max: 20, windowMs: quarterHour, ke
 const loginBurst = createRateLimiter({ max: 40, windowMs: quarterHour, key: clientIp });
 // Loaded lazily so this module stays free of database dependencies.
 const reportLockout = scope => () => { void require('../utils/securityEvents').recordLoginLockout(scope); };
+// Fail2ban-style block of one address. A successful sign-in clears its count.
+// shortcut: held in memory, so a restart lifts every block; persist it if the API gets more than one instance.
+const banMinutes = positiveInt('LOGIN_BAN_MINUTES', 15);
 const loginRateLimiter = createRateLimiter({
-  max: 5, windowMs: quarterHour, key: clientIp, onLimit: reportLockout('alamat IP'),
-  message: 'Terlalu banyak percubaan log masuk. Sila cuba lagi selepas 15 minit.',
+  max: positiveInt('LOGIN_BAN_MAX_FAILURES', 5),
+  windowMs: positiveInt('LOGIN_BAN_WINDOW_MINUTES', 15) * minute,
+  blockMs: banMinutes * minute,
+  key: clientIp,
+  onLimit: reportLockout(`alamat IP, disekat ${banMinutes} minit`),
+  message: `Alamat IP anda disekat sementara kerana terlalu banyak percubaan log masuk. Sila cuba lagi selepas ${banMinutes} minit.`,
 });
 // Caps guessing against one account even when the attempts come from many addresses. It applies to
 // unknown usernames too, so the response does not reveal which accounts exist.
