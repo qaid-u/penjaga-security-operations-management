@@ -1,6 +1,7 @@
 const {dashboardInsights} = require('../services/dashboardInsights');
 const {dateRange} = require('../utils/dateRange');
 const pool = require('../config/db');
+const { todaySql } = require('../utils/attendance');
 
 const buildFilters = (query) => {
   const params = [];
@@ -60,7 +61,7 @@ const getDashboard = async (req, res) => {
         `select to_char(l.tarikh_laporan, 'YYYY-MM-DD') as date, count(*)::int as laporan
          from tbl_laporan_harian l
          left join lateral (select * from tbl_hasil_nlp where id_laporan=l.id_laporan order by tarikh_analisis desc,id_nlp desc limit 1) n on true
-         ${where} ${req.query.from ? '' : `${where ? 'and' : 'where'} l.tarikh_laporan >= current_date - interval '6 days'`}
+         ${where} ${req.query.from ? '' : `${where ? 'and' : 'where'} l.tarikh_laporan >= ${todaySql} - interval '6 days'`}
          group by l.tarikh_laporan order by l.tarikh_laporan`,
         params
       ),
@@ -96,7 +97,7 @@ const getDashboard = async (req, res) => {
       ),
     ];
     const scheduleToday = await client.query(
-      'select count(*)::int as count from tbl_jadual_bertugas where tarikh_tugas = current_date'
+      `select count(*)::int as count from tbl_jadual_bertugas where tarikh_tugas = ${todaySql}`
     );
     const insights = await dashboardInsights(client,req.query);
     await client.query('commit');
@@ -131,8 +132,8 @@ const getGuardDashboard = async (req, res) => {
     const [today, duty] = [
       await client.query(
         `select
-           (select count(*)::int from tbl_jadual_bertugas j join tbl_jadual_mingguan w on w.id_jadual_mingguan = j.id_jadual_mingguan where j.id_pengguna = $1 and j.tarikh_tugas = current_date and (w.status_jadual <> 'Draf' or exists (select 1 from tbl_kehadiran_tugas k where k.id_jadual = j.id_jadual and k.masa_check_in is not null))) as tugasan_hari_ini,
-           (select count(*)::int from tbl_laporan_harian where id_pengguna = $1 and tarikh_laporan = current_date) as laporan_dihantar`,
+           (select count(*)::int from tbl_jadual_bertugas j join tbl_jadual_mingguan w on w.id_jadual_mingguan = j.id_jadual_mingguan where j.id_pengguna = $1 and j.tarikh_tugas = ${todaySql} and (w.status_jadual <> 'Draf' or exists (select 1 from tbl_kehadiran_tugas k where k.id_jadual = j.id_jadual and k.masa_check_in is not null))) as tugasan_hari_ini,
+           (select count(*)::int from tbl_laporan_harian where id_pengguna = $1 and tarikh_laporan = ${todaySql}) as laporan_dihantar`,
         [req.user.id_pengguna]
       ),
       await client.query(
@@ -143,7 +144,7 @@ const getGuardDashboard = async (req, res) => {
          join tbl_pos_kawalan pos on pos.id_pos = s.id_pos
          join tbl_jadual_mingguan w on w.id_jadual_mingguan = s.id_jadual_mingguan
          left join tbl_kehadiran_tugas a on a.id_jadual = s.id_jadual
-         where s.id_pengguna = $1 and s.tarikh_tugas >= current_date and (w.status_jadual <> 'Draf' or a.masa_check_in is not null)
+         where s.id_pengguna = $1 and s.tarikh_tugas >= ${todaySql} and (w.status_jadual <> 'Draf' or a.masa_check_in is not null)
          order by s.tarikh_tugas, s.masa_mula limit 5`,
         [req.user.id_pengguna]
       ),

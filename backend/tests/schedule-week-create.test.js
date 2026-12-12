@@ -14,7 +14,9 @@ test('POST /jadual/mingguan creates empty Monday weeks and guards see past shift
   const schema=`penjaga_workflow_test_${process.pid}_${Date.now()}`;
   const admin=new Pool(dbOptions());
   const pool=require('../config/db');
-  pool.options.options=`-c search_path=${schema} -c timezone=UTC`;
+  // A session zone whose date is not Malaysia's right now, so any use of current_date fails at every hour.
+  const otherZone=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kuala_Lumpur',hour:'2-digit',hourCycle:'h23'}).format())<20?'Etc/GMT+12':'Pacific/Kiritimati';
+  pool.options.options=`-c search_path=${schema} -c timezone=${otherZone}`;
   let server;
   try{
     await admin.query(`create schema ${schema}`);

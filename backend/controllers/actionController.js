@@ -1,4 +1,5 @@
 const pool = require('../config/db');
+const { todaySql } = require('../utils/attendance');
 const { logAudit } = require('../utils/audit');
 
 const getActions = async (req, res) => {
@@ -100,7 +101,7 @@ const createAction = async (req, res) => {
     const result = await client.query(
       `insert into tbl_tindakan_susulan
          (id_laporan, pegawai_bertanggungjawab, tindakan_diambil, tahap_keutamaan, tarikh_mula, catatan_tindakan)
-       values ($1, $2, $3, $4, coalesce($5::date, current_date), $6)
+       values ($1, $2, $3, $4, coalesce($5::date, ${todaySql}), $6)
        returning *`,
       [
         id_laporan,
@@ -145,7 +146,7 @@ const updateAction = async (req, res) => {
       `update tbl_tindakan_susulan
        set status_tindakan = $1::text,
            catatan_tindakan = coalesce($2, catatan_tindakan),
-           tarikh_selesai = case when $1::text = 'Selesai' then current_date else null end,
+           tarikh_selesai = case when $1::text = 'Selesai' then ${todaySql} else null end,
            tarikh_kemaskini = now()
        where id_tindakan = $3 returning *`,
       [status_tindakan, catatan_tindakan?.trim() || null, req.params.id]
