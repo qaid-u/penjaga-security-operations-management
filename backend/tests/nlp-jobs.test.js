@@ -107,6 +107,8 @@ test('durable analysis jobs and report intelligence use an isolated synthetic sc
       await pool.query("update tbl_kategori_insiden set status_kategori='Tidak Aktif'");
       const response=await request('/api/reports',3,'POST',{id_pos:1,tajuk_laporan:'DEMO Pending',kandungan_laporan:'Laporan tanpa konfigurasi kategori yang aktif.',syif:'Pagi',tarikh_laporan:'2026-10-25',masa_laporan:'10:20',checklist:[]});
       assert.equal(response.status,201);assert.equal(response.data.nlp,null);assert.equal(response.data.analysisJob.status,'pending');assert.equal(response.data.report.tahap_risiko,'Unknown');
+      // The client's back-dated date and time are ignored: the server stamps the report itself.
+      assert.notEqual(response.data.report.tarikh_laporan,'2026-10-25');assert.notEqual(response.data.report.masa_laporan.slice(0,5),'10:20');
     });
     await t.test('stale job input fails without appending misleading analysis',async()=>{
       await pool.query("update tbl_job_nlp set status='failed' where id_laporan<>1 and status='pending'");
