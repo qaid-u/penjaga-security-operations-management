@@ -3,6 +3,7 @@ const path = require('path');
 const { createHash } = require('node:crypto');
 const pool = require('../config/db');
 const { logAudit } = require('../utils/audit');
+const { saveUploads } = require('../utils/storedFiles');
 const { currentRequest } = require('../utils/requestContext');
 const { roles } = require('../middleware/auth');
 const { todaySql, eligibleSql, checkInSql } = require('../utils/attendance');
@@ -844,6 +845,7 @@ const importSchedules = async (req, res) => {
        values ($1, $2, 'CSV', $3, $4)`,
       [req.params.id, req.file.originalname, `/uploads/${req.file.filename}`, req.user.id_pengguna]
     );
+    await saveUploads(client, [req.file]);
     await logAudit(client, req.user.id_pengguna, 'IMPORT_SCHEDULE_CSV', `Jadual #${req.params.id}`, `${imported} tugasan diimport`);
     await client.query('commit');
     transactionStarted = false;
@@ -892,6 +894,7 @@ const uploadSchedulePdf = async (req, res) => {
       transactionStarted = false;
       return res.status(404).json({ message: 'Jadual mingguan tidak ditemui' });
     }
+    await saveUploads(client, [req.file]);
     await logAudit(client, req.user.id_pengguna, 'UPLOAD_SCHEDULE_PDF', `Jadual #${req.params.id}`, req.file.originalname);
     await client.query('commit');
     transactionStarted = false;

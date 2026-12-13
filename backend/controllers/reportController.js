@@ -3,6 +3,7 @@ const pool = require('../config/db');
 const roles = require('../config/roles');
 const { enqueue, wakeWorker, schemaReady } = require('../services/nlpJobs');
 const { logAudit } = require('../utils/audit');
+const { saveUploads } = require('../utils/storedFiles');
 const { processNLP } = require('../ml/nlpService');
 const { parseClarificationInput } = require('../ml/clarificationInput');
 const { reportFilters } = require('../utils/reportFilters');
@@ -173,6 +174,7 @@ const createReport = async (req, res) => {
        values($1,$2,$3,$4,$5,$6,$7,$8,'Dihantar','Unknown',$9,$10) returning *`,
       [req.user.id_pengguna,id_pos,id_kategori_insiden||null,tajuk_laporan.trim(),syif,tarikh_laporan,masa_laporan,kandungan_laporan,JSON.stringify(uploads.map(file=>`/uploads/${file.filename}`)),nlpContext]
     );
+    await saveUploads(client,uploads);
     const reportId=reportResult.rows[0].id_laporan;
     const job=await enqueue(client,reportResult.rows[0],req.user.id_pengguna);
     for (const item of checklist) {
