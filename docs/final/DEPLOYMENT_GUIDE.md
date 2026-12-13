@@ -22,7 +22,7 @@ Reuse the repository's Nginx/frontend, Express/backend and PostgreSQL Compose se
 | VITE_API_ORIGIN | public backend origin for downloads; blank for same-origin |
 | NLP_MODEL_PATH | optional file path; does not resolve the trained-inference mismatch |
 
-Uploads have a fixed `backend/uploads` root and Compose persistent volume; there is no UPLOAD_DIR environment variable. Do not introduce fictitious settings. Node environment loading depends on current directory; start host backend from backend, or inject environment explicitly through the service manager.
+Uploaded file contents are stored in PostgreSQL (migration 019), so a database backup includes them. `backend/uploads` is the fixed staging root (with a Compose persistent volume for files uploaded before 019); there is no UPLOAD_DIR environment variable. Do not introduce fictitious settings. Node environment loading depends on current directory; start host backend from backend, or inject environment explicitly through the service manager.
 
 ## New and existing PostgreSQL targets
 

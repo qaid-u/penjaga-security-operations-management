@@ -87,7 +87,7 @@ test('Phase 5 security and legacy data regressions on separate synthetic databas
         const response=await fetch(base+'/api/reports',{method:'POST',headers:{Authorization:`Bearer ${token(3)}`},body:form});assert.equal(response.status,status);
       }
       await new Promise((resolve)=>setTimeout(resolve,100));
-      const after=await fs.readdir(path.join(__dirname,'../uploads'));assert.ok(after.every((file)=>before.has(file)));
+      const after=await fs.readdir(path.join(__dirname,'../uploads'));assert.ok(after.every((file)=>before.has(file)||!file.endsWith('phase5-rejected.pdf')),'other test files upload into this folder at the same time');
     });
     await t.test('R03 connection failures return controlled errors rather than unhandled rejections',async()=>{
       pool.connect=(...args)=>typeof args[0]==='function' ? originalConnect(...args) : Promise.reject(new Error('private DSN details'));

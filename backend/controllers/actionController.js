@@ -1,6 +1,7 @@
 const pool = require('../config/db');
 const { todaySql } = require('../utils/attendance');
 const { logAudit } = require('../utils/audit');
+const { saveUploads } = require('../utils/storedFiles');
 
 const getActions = async (req, res) => {
   let client;
@@ -196,6 +197,7 @@ const saveProgress = async (req, res, type) => {
       await client.query('rollback');
       return res.status(404).json({ message: 'Tindakan tidak ditemui' });
     }
+    await saveUploads(client, uploads);
     // The chief's reply answers every request still open on this action.
     if (type === 'Kemaskini Ketua') await clearPendingRequests(client, req.params.id);
     await client.query(
