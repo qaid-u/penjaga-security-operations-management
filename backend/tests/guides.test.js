@@ -50,6 +50,7 @@ test('guides are role scoped, admin managed and expose only guide images',async(
     const upload=await request('/panduan/imej',adminToken,'POST',image(png));
     assert.equal(upload.status,201);uploaded=upload.data.fail;
     assert.match(uploaded,/^panduan-[0-9a-f-]{36}\.png$/);
+    await assert.rejects(fs.access(path.join(uploads,uploaded)),'guide images are kept in the database, not on disk');
 
     await fs.writeFile(path.join(uploads,evidence),png);
     const guide={slug:'ujian-ketua',tajuk:' Ujian ',kategori:'Ujian',peranan:['Ketua Pengawal'],kandungan:{penerangan:' x ',laluan:'/laporan',langkah:['satu'],extra:'dropped',imej:[{fail:uploaded,kapsyen:'k',petunjuk:['p'],extra:1}]}};

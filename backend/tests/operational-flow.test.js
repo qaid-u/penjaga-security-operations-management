@@ -4,6 +4,8 @@ process.env.PORT='0';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {setTimeout:delay}=require('node:timers/promises');
+const fs=require('node:fs/promises');
+const path=require('node:path');
 const bcrypt=require('bcrypt');
 const {configureDemo}=require('../scripts/phase5-demo-config');
 configureDemo();
@@ -90,6 +92,22 @@ test('a submitted report is automatically classified, reviewed and resolved thro
     try{await jobs.saveAnalysis(rerun,(await pool.query('select * from tbl_laporan_harian where id_laporan=$1',[unclassified])).rows[0],{riskLevel:'Low',topCategory:'Rondaan Biasa',cleanText:'synthetic'});}finally{rerun.release();}
     assert.equal((await pool.query('select tahap_risiko from tbl_hasil_nlp where id_laporan=$1 order by tarikh_analisis desc,id_nlp desc limit 1',[unclassified])).rows[0].tahap_risiko,'High','re-analysis keeps the chief level');
     assert.equal((await pool.query('select count(*)::int n from tbl_tindakan_susulan where id_laporan=$1',[unclassified])).rows[0].n,0);
+    // A photo must survive the loss of the disk, which Render wipes on every redeploy.
+    const photo=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
+    const form=new FormData();
+    for(const [name,value] of Object.entries({id_pos:post,tajuk_laporan:'SYNTHETIC photo report',kandungan_laporan:'Rondaan biasa, tiada kejadian.',syif:'Pagi',checklist:JSON.stringify([{id_checklist:checklist,jawapan:'Ya'}])}))form.append(name,String(value));
+    form.append('lampiran_fail',new Blob([photo],{type:'image/png'}),'gambar.png');
+    const withPhoto=await fetch(base+'/reports',{method:'POST',headers:{Authorization:'Bearer '+tokens.flow_guard},body:form,signal:AbortSignal.timeout(10000)});
+    assert.equal(withPhoto.status,201);
+    const [url]=JSON.parse((await withPhoto.json()).report.lampiran_fail);
+    await fs.rm(path.join(__dirname,'..',url));
+    const origin=base.replace(/\/api$/,'');
+    const download=token=>fetch(origin+url,{headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(10000)});
+    const served=await download(tokens.flow_chief);
+    assert.equal(served.status,200);assert.equal(served.headers.get('content-type'),'image/png');
+    assert.match(served.headers.get('content-disposition'),/^attachment;/);
+    assert.deepEqual(Buffer.from(await served.arrayBuffer()),photo);
+    assert.equal((await download(tokens.flow_other)).status,404);
   }finally{
     if(server)await new Promise(resolve=>server.close(resolve));
     await pool.end();

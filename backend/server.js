@@ -2,12 +2,12 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-const fs = require('fs');
 const helmet = require('helmet');
 const pool = require('./config/db');
 const { ipBudget, downloadBudget } = require('./middleware/rateLimit');
 const { requestContext } = require('./utils/requestContext');
 const { logAudit } = require('./utils/audit');
+const { readUpload } = require('./utils/storedFiles');
 const { passwordProblem } = require('./utils/passwordPolicy');
 const { clearAccountAttempts } = require('./middleware/rateLimit');
 
@@ -72,8 +72,6 @@ app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '64kb', parameterLimit: 100 }));
 app.use(requestContext);
 
-const uploadDir = path.join(__dirname, 'uploads');
-fs.mkdirSync(uploadDir, { recursive: true });
 
 app.use('/api', sysRoutes);
 app.use('/api/auth', authRoutes);
@@ -306,15 +304,13 @@ app.get('/uploads/:filename', auth, downloadBudget, async (req, res) => {
       [attachmentPath, req.user.nama_peranan, roles.admin, roles.chief, req.user.id_pengguna]
     );
     if (!result.rows.some((row) => require('./utils/attachments').referencesAttachment(row.reference, attachmentPath))) return res.status(404).json({ message: 'Fail tidak ditemui' });
-    const fullPath = path.join(uploadDir, filename);
-    if (!fs.existsSync(fullPath)) return res.status(404).json({ message: 'Fail tidak ditemui' });
-    const handle=await fs.promises.open(fullPath,'r');
-    const header=Buffer.alloc(12);
-    try { await handle.read(header,0,12,0); } finally { await handle.close(); }
+    const data = await readUpload(client, filename);
+    if (!data) return res.status(404).json({ message: 'Fail tidak ditemui' });
+    res.attachment(filename);
     // Blob previews retain Content-Type; an uploaded filename must never select HTML MIME.
-    res.type(require('./utils/attachments').evidenceMime(header));
+    res.type(require('./utils/attachments').evidenceMime(data));
     res.set('Cache-Control','private, no-store');
-    res.download(fullPath, filename);
+    res.send(data);
   } catch (error) {
     console.error('Serve protected upload error:', error.code || error.name);
     res.status(500).json({ message: 'Gagal memuat turun fail' });

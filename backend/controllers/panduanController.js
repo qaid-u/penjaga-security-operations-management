@@ -5,9 +5,9 @@ const pool = require('../config/db');
 const roles = require('../config/roles');
 const { logAudit } = require('../utils/audit');
 const { evidenceMime } = require('../utils/attachments');
+const { uploadDir, saveUpload, readUpload } = require('../utils/storedFiles');
 
 const assetDir = path.join(__dirname, '..', 'guide-assets');
-const uploadDir = path.join(__dirname, '..', 'uploads');
 const slugPattern = /^[a-z0-9-]{1,80}$/;
 const imageExtensions = { 'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp' };
 
@@ -15,7 +15,7 @@ const invalid = (message) => Object.assign(new Error(message), { status: 400 });
 
 const isFile = (file) => fs.statSync(file, { throwIfNoEntry: false })?.isFile() === true;
 
-// Report evidence shares uploads/ (named uuid-originalname), so only bundled assets
+// Report evidence shares the upload store (named uuid-originalname), so only bundled assets
 // and 'panduan-' uploads may ever be referenced or served as guide images.
 function imagePath(fail) {
   if (typeof fail !== 'string' || fail.length > 200 || !/^[A-Za-z0-9._-]+$/.test(fail) || fail.includes('..')) return null;
@@ -171,12 +171,12 @@ const handlers = {
     res.json({ message: 'Panduan dipadam' });
   },
 
-  // shortcut: images replaced or removed from guides stay in uploads/; add a sweep if they accumulate.
+  // shortcut: images replaced or removed from guides stay stored; add a sweep if they accumulate.
   async uploadImage(req, res) {
     const extension = req.file && imageExtensions[evidenceMime(req.file.buffer)];
     if (!extension) throw invalid('Imej PNG, JPEG atau WebP diperlukan');
     const fail = `panduan-${randomUUID()}${extension}`;
-    await fs.promises.writeFile(path.join(uploadDir, fail), req.file.buffer, { flag: 'wx' });
+    await saveUpload(pool, fail, req.file.buffer);
     res.status(201).json({ fail });
   },
 
@@ -185,13 +185,11 @@ const handlers = {
     const { fail } = req.params;
     const listed = guide?.kandungan.imej?.some((image) => image.fail === fail);
     const file = listed && imagePath(fail);
-    if (!file || !isFile(path.join(file.root, file.name))) return fileNotFound(res);
-    const header = Buffer.alloc(12);
-    const handle = await fs.promises.open(path.join(file.root, file.name), 'r');
-    try { await handle.read(header, 0, 12, 0); } finally { await handle.close(); }
-    const mime = evidenceMime(header);
+    if (!file) return fileNotFound(res);
+    const data = file.root === uploadDir ? await readUpload(pool, file.name) : await fs.promises.readFile(path.join(file.root, file.name));
+    const mime = data && evidenceMime(data);
     if (!imageExtensions[mime]) return fileNotFound(res);
-    res.type(mime).sendFile(file.name, { root: file.root, cacheControl: false });
+    res.type(mime).send(data);
   },
 
   async saveFeedback(req, res) {

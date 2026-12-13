@@ -5,6 +5,11 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const bcrypt = require('bcrypt');
 const { upgradeDemoPosts } = require('./upgrade-djm-demo-posts');
+// This demo is built without the migration runner, so later tables the app needs are added here.
+async function addUploadStore(client) {
+  if ((await client.query("select to_regclass('tbl_fail_muat_naik') as found")).rows[0].found) return;
+  await client.query(await fs.readFile(path.join(__dirname,'../database/migrations/019_fail_muat_naik.sql'),'utf8'));
+}
 async function main() {
   configureDemo();
   const connection = process.env.DATABASE_URL ? { connectionString: process.env.DATABASE_URL } : { host:process.env.PGHOST || 'localhost',port:Number(process.env.PGPORT)||5432,user:process.env.PGUSER || 'postgres',password:process.env.PGPASSWORD || 'postgres',database };
@@ -23,6 +28,7 @@ async function main() {
       const manifest = await client.query('select version from phase5_demo_manifest');
       if(manifest.rows[0]?.version !== 1)throw new Error('Unexpected demo version; no changes made.');
       await client.query(await fs.readFile(path.join(__dirname,'../database/migrations/004_nlp_review.sql'),'utf8'));
+      await addUploadStore(client);
       await client.query('begin');
       try { await upgradeDemoPosts(client); await client.query('commit'); }
       catch (error) { await client.query('rollback'); throw error; }
@@ -33,6 +39,7 @@ async function main() {
     await client.query(await fs.readFile(path.join(__dirname,'../database/schema.sql'),'utf8'));
     await client.query(await fs.readFile(path.join(__dirname,'../database/migrations/003_lokasi_3d.sql'),'utf8'));
     await client.query(await fs.readFile(path.join(__dirname,'../database/migrations/004_nlp_review.sql'),'utf8'));
+    await addUploadStore(client);
     const hash = await bcrypt.hash(process.env.PHASE5_DEMO_PASSWORD || 'Demo-Penjaga-2026!',10);
     await client.query("insert into tbl_peranan(id_peranan,nama_peranan,tahap_capaian) values (1,'Pentadbir Sistem',1),(2,'Ketua Pengawal',2),(3,'Pengawal Keselamatan',3)");
     for(const [id,role,name] of [[1,1,'admin'],[2,2,'chief'],[3,3,'guard_a'],[4,3,'guard_b']]) await client.query('insert into tbl_pengguna(id_pengguna,id_peranan,nama_penuh,emel,nama_pengguna,kata_laluan) values($1,$2,$3,$4,$5,$6)',[id,role,`Demo ${name}`,`${name}@example.invalid`,`demo_${name}`,hash]);

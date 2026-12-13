@@ -27,8 +27,9 @@ const assist=handle(async(req,res)=>{
 });
 const analysis=handle(async(req,res)=>{
   const report=await ownedReport(req);
-  const result=await pool.query('select * from tbl_hasil_nlp where id_laporan=$1 order by tarikh_analisis desc,id_nlp desc limit 1',[report.id_laporan]);
+  // Job first: a completed job is committed with its result, so the later read always sees it.
   const job=await pool.query('select id_job,status,attempts,last_error,created_at,completed_at from tbl_job_nlp where id_laporan=$1 order by id_job desc limit 1',[report.id_laporan]);
+  const result=await pool.query('select * from tbl_hasil_nlp where id_laporan=$1 order by tarikh_analisis desc,id_nlp desc limit 1',[report.id_laporan]);
   res.set('Cache-Control','no-store').json({analysis:result.rows[0]||null,job:job.rows[0]||null});
 });
 const reanalyse=handle(async(req,res)=>{
