@@ -52,9 +52,9 @@ test('A02 chief mobile touch, keyboard and two-finger pinch use the real demo ba
     const x=box.x+box.width*.5,y=box.y+box.height*.3;
     await touch('touchStart',[p(x-25,y,1),p(x+25,y,2)]);await touch('touchMove',[p(x-55,y,1),p(x+55,y,2)]);await touch('touchEnd',[]);
     await touch('touchStart',[p(x,y,1)]);await touch('touchMove',[p(x+40,y+10,1)]);await touch('touchEnd',[]);
-    // Chromium drops the click of a tap sent straight after a synthetic drag.
-    await page.waitForTimeout(1500);
-    await page.getByRole('button',{name:/01.*Pos Lobi Utama/}).tap();await expect(page.getByRole('button',{name:'Tutup maklumat lokasi'})).toBeVisible();await page.getByRole('button',{name:'Tutup maklumat lokasi'}).tap();
+    // Chromium may drop the click of a tap sent after a synthetic drag, so tap again until the panel opens.
+    await expect(async()=>{await page.getByRole('button',{name:/01.*Pos Lobi Utama/}).tap();await expect(page.getByRole('button',{name:'Tutup maklumat lokasi'})).toBeVisible({timeout:1000});}).toPass({timeout:20000});
+    await page.getByRole('button',{name:'Tutup maklumat lokasi'}).tap();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await expect(page.getByText('Pemetaan lokasi — Pentadbir Sistem',{exact:true})).toHaveCount(0);
   }finally{await context.close();}
