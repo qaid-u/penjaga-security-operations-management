@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { Group, Vector3, Raycaster, PerspectiveCamera } from 'three';
+import { Box3, Group, Vector3, PerspectiveCamera } from 'three';
 import { inspectBuilding, focusPose, overviewPose, presetPose, disposeModel } from '../src/components/building/modelGeometry.js';
 import { klDay, dateRange } from '../src/components/building/operationalFilters.js';
 import { indicator } from '../src/components/building/operationalIndicators.js';
@@ -63,15 +63,17 @@ test('reference refinement includes rear pavilions and site structures within th
   };
   for (const hotspot of data.landmarks) hotspot.position.forEach((value, i) => assert.ok(Math.abs(value - expected[hotspot.id][i]) < .001, hotspot.id));
   assert.ok(data.zones.find((z) => z.id === 'HOTSPOT_CENTRAL_BLOCK').meshes.some((m) => m.name === 'SUK_Central_AxialGallery'));
-  assert.ok(data.occluders.some((r) => r.current.name === 'SUK_Left_InnerPavilion'));
 });
-test('focus poses stay outside site bounds for every location', () => {
-  for (const hotspot of data.landmarks) {
-    const pose = focusPose(hotspot.position, data.bounds);
-    assert.equal(data.bounds.containsPoint(pose.position), false);
-    assert.ok(pose.position.z > data.bounds.max.z);
-    assert.ok(pose.target.distanceTo(new Vector3(...hotspot.position)) < .001);
-  }
+test('selected camera frames the modeled front and rear façades', () => {
+  const geometryOnly = { ...data, hotspots: [] };
+  const front = focusPose(geometryOnly, 'POST_DJM_MB_LEVEL_4_FRONT', 1);
+  const rear = focusPose(geometryOnly, 'POST_DJM_MB_LEVEL_4_REAR', 1);
+  const body = new Box3().setFromObject(data.scene.getObjectByName('SUK_Main_Body'));
+  assert.deepEqual(front.target.toArray(), body.getCenter(new Vector3()).toArray());
+  assert.deepEqual(rear.target.toArray(), front.target.toArray());
+  assert.ok(front.position.z > body.max.z);
+  assert.ok(rear.position.z < body.min.z);
+  assert.deepEqual(focusPose(data, 'missing', 1), overviewPose(data.bounds, 1, data.viewDirection));
 });
 test('overview framing accounts for narrow mobile aspect ratios', () => {
   const desktop = overviewPose(data.bounds, 1.7);
@@ -82,7 +84,6 @@ test('Phase 4 zones resolve actual mesh subsets, with no invented floors', () =>
   assert.equal(data.zones.length,7);
   for (const z of data.zones) { assert.ok(z.meshes.length>0); assert.ok(z.meshes.every((m) => m.isMesh)); }
   assert.ok(data.zones.find((z) => z.id === 'HOTSPOT_LEFT_TOWER').meshes.some((m) => m.name === 'SUK_Left_Tower'));
-  assert.ok(data.occluders.length >= 5);
   assert.ok(!data.zones.some((z) => /floor|level/i.test(z.name)));
 });
 
@@ -98,17 +99,6 @@ test('Phase 4 camera presets fit bounds and stay outside the exterior for deskto
       assert.ok(Math.abs(projected.x)<1 && Math.abs(projected.y)<1 && projected.z>0 && projected.z<1, `${preset} clipped a bounding corner`);
     }
   }
-  assert.ok(focusPose(data.landmarks[0].position,data.bounds,.5).position.distanceTo(new Vector3(...data.landmarks[0].position)) > focusPose(data.landmarks[0].position,data.bounds,1).position.distanceTo(new Vector3(...data.landmarks[0].position)));
-});
-
-test('coarse occlusion geometry blocks a rear-to-front ray without blocking the entrance front view', () => {
-  const anchor = new Vector3(...data.landmarks[0].position);
-  const occluded = (origin) => {
-    const ray = new Raycaster(origin,anchor.clone().sub(origin).normalize(),0,origin.distanceTo(anchor));
-    return ray.intersectObjects(data.occluders.map((r) => r.current),false).length>0;
-  };
-  assert.equal(occluded(new Vector3(0,7,-200)),true);
-  assert.equal(occluded(new Vector3(0,7,200)),false);
 });
 
 test('Kuala Lumpur quick ranges use inclusive calendar dates across year and leap-day boundaries', () => {

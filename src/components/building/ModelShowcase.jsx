@@ -22,7 +22,6 @@ export function ModelShowcase({compact=false}) {
         <div><strong>{String(modelCount).padStart(2, '0')}</strong><span>Model eksterior</span></div>
       </div>
       <button type="button" className="model-showcase__cta" onClick={open}>Buka pusat kawalan 3D <ArrowUpRight size={18} aria-hidden="true" /></button>
-      <p className="model-showcase__footnote">Model eksterior anggaran. Kedudukan dalaman pos belum disahkan.</p>
     </div>
 
     <div className="model-showcase__portfolio" style={{ '--model-accent': selected.accent || '#0f766e' }}>
