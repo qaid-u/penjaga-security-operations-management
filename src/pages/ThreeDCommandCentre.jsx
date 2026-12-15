@@ -25,7 +25,7 @@ export default function ThreeDCommandCentre() {
       </button>)}
     </div>
     </details>
-    <div className="building-context-line"><span><MapPin size={13} aria-hidden="true" /> {building.region}</span>{building.sharedWith && <span>Model dikongsi · rekod bangunan berasingan</span>}<span className="building-context-note">Eksterior anggaran · Kedudukan dalaman pos belum disahkan</span></div>
+    <div className="building-context-line"><span><MapPin size={13} aria-hidden="true" /> {building.region}</span>{building.sharedWith && <span>Model dikongsi · rekod bangunan berasingan</span>}</div>
     <ReportEventContext report={params.get('report')} event={params.get('event')} building={building} post={initialPost} />
     <BuildingViewer key={`${building.id}:${initialPost || ''}`} building={building} initialPost={initialPost} />
   </div>;

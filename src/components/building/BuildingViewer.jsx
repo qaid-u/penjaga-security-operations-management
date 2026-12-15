@@ -3,7 +3,6 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { buildingConfig } from './buildingConfig';
 import { useBuildingAsset } from './useBuildingAsset';
 import { BuildingModel } from './BuildingModel';
-import { BuildingHotspot } from './BuildingHotspot';
 import { CameraController } from './CameraController';
 import { BuildingLoadingState } from './BuildingLoadingState';
 import { ViewerToolbar } from './ViewerToolbar';
@@ -22,7 +21,6 @@ import { cameraPresets } from './buildingZones';
 import { Button, Field, Select } from '../ui';
 import { Box, ChevronDown, MapPin, Maximize2, X } from 'lucide-react';
 import { getBuilding } from './buildingModels';
-import { markerPosition } from './postPlacements';
 
 class ViewerBoundary extends Component {
   state = { failed: false };
@@ -66,21 +64,26 @@ function LoadedViewer({ onRetry, supported, building, initialPost }) {
   const change = (key, value) => { setFilters((old) => ({ ...old, [key]: value })); setPage(1); };
   const operations = use3DOperations(selected, period, filters, mode, page, building.id);
   const locationIndicator = (id) => indicator(operations.overview.data?.locations.find((item) => item.hotspot_id === id), mode, operations.overview.isError || operations.overview.isPending);
-  const [showHotspots, setShowHotspots] = useState(true);
   const [lost, setLost] = useState(false);
   const [command, setCommand] = useState({ reset: 0, zoom: null, preset: initialPost ? 'selected' : 'overview' });
   const viewData = data || { hotspots: building.hotspots, zones: [] };
   const modelReady = supported && !lost && !error && Boolean(data);
   const stage = useRef(null);
   const location = viewData.hotspots.find((item) => item.id === selected);
+  const canFocusPost = modelReady && data.cameraFeatures.has(selected);
+  const cameraPreset = !modelReady || (command.preset === 'selected' && !canFocusPost) ? 'overview' : command.preset;
   const focusPanel = () => requestAnimationFrame(() => {
-    panel.current?.focus({ preventScroll: true });
-    if (window.matchMedia('(max-width: 1439px)').matches) panel.current?.scrollIntoView({ block: 'start' });
+    const element = panel.current;
+    if (!element) return;
+    element.scrollTop = 0;
+    element.focus({ preventScroll: true });
+    const scrollTarget = window.matchMedia('(min-width: 1440px)').matches ? stage.current : element;
+    scrollTarget?.scrollIntoView({ block: 'start' });
   });
   const select = (id, openPanel = true) => {
     trigger.current = document.activeElement;
     setSelected(id); setSheet(openPanel && Boolean(id));
-    if (modelReady && markerPosition(viewData.hotspots.find((item) => item.id === id))) setCommand((old) => ({ ...old, preset: 'selected', reset: old.reset + 1 }));
+    if (id) setCommand((old) => ({ ...old, preset: 'selected', reset: old.reset + 1 }));
     if (openPanel && id) {
       if (document.fullscreenElement === stage.current) document.exitFullscreen().then(focusPanel, focusPanel);
       else focusPanel();
@@ -98,8 +101,6 @@ function LoadedViewer({ onRetry, supported, building, initialPost }) {
     requestAnimationFrame(() => { const node = document.getElementById(['reports','high_critical','unmapped_reports','open_actions','completed_actions'].includes(key) ? 'incident-history' : 'building-location-list'); node?.focus({ preventScroll: true }); node?.scrollIntoView({ block:'nearest' }); });
   };
   const visibleHotspots = viewData.hotspots.filter((h) => !filters.zone || filters.zone === h.id);
-  const positionedHotspots = visibleHotspots.filter((item) => markerPosition(item));
-  const markerNotice = !modelReady ? null : !positionedHotspots.length ? 'Penanda anggaran tidak tersedia · Gunakan senarai pos' : !showHotspots ? 'Penanda anggaran disembunyikan · Gunakan senarai pos' : `${positionedHotspots.length} penanda anggaran · Keyakinan rendah · Bukan lokasi tepat`;
   const modelState = !supported || lost || error ? 'unavailable' : data ? 'ready' : 'loading';
   const closeSheet = () => {
     if (!sheet) return;
@@ -117,15 +118,13 @@ function LoadedViewer({ onRetry, supported, building, initialPost }) {
           <hemisphereLight args={['#fff4db','#75846f',1.0]} />
           <directionalLight position={[-90, 160, 110]} intensity={2.2} castShadow shadow-autoUpdate={false} shadow-needsUpdate={true} shadow-mapSize={[1024, 1024]} shadow-camera-left={-140} shadow-camera-right={140} shadow-camera-top={140} shadow-camera-bottom={-140} shadow-camera-far={500} shadow-normalBias={.25} />
           <BuildingModel data={data} zone={filters.zone || selected} />
-          {showHotspots && positionedHotspots.map((item) => <BuildingHotspot key={item.id} location={item} locations={positionedHotspots} selected={selected === item.id} onSelect={select} indicator={locationIndicator(item.id)} occluders={data.occluders} count={mode === 'incidents' && !operations.overview.isError ? operations.overview.data?.locations.find((l) => l.hotspot_id === item.id)?.metrics?.incidents.total : undefined} />)}
-          <CameraController data={data} selected={selected} command={command} />
+          <CameraController data={data} selected={selected} preset={cameraPreset} command={command} />
           <ContextMonitor onLost={() => setLost(true)} />
         </Canvas>}
-        <div className="building-stage-tools"><ViewerToolbar onReset={reset} onZoom={(direction) => setCommand((old) => ({ ...old, zoom: { direction } }))} showHotspots={showHotspots} modelReady={modelReady} hasHotspots={modelReady && positionedHotspots.length > 0} onToggle={() => setShowHotspots((old) => !old)} /></div>
-        {markerNotice && <p className="building-estimate-notice" role="status">{markerNotice}</p>}
+        <div className="building-stage-tools"><ViewerToolbar onReset={reset} onZoom={(direction) => setCommand((old) => ({ ...old, zoom: { direction } }))} modelReady={modelReady} /></div>
         <div className="building-stage-stamp" data-state={modelState} aria-live="polite"><span className={modelReady ? 'is-ready' : ''} />{modelState === 'ready' ? 'Model sedia' : modelState === 'unavailable' ? 'Model tidak tersedia' : 'Memuatkan model'}</div>
       </div>
-      <div className="building-camera-strip"><Field label="Pratetap kamera"><Select disabled={!modelReady} value={modelReady ? command.preset || 'selected' : 'overview'} onChange={(e) => setCommand((old) => ({...old,preset:e.target.value,reset:old.reset+1}))}>{Object.entries(cameraPresets).map(([key,label]) => <option key={key} value={key} disabled={key === 'selected' && (!modelReady || !markerPosition(location))}>{key === 'selected' ? 'Anggaran pos dipilih' : label}</option>)}</Select></Field><p><span aria-live="polite">Pos dipilih: {location?.name || 'Tiada'}</span></p></div>
+      <div className="building-camera-strip"><Field label="Pratetap kamera"><Select disabled={!modelReady} value={cameraPreset} onChange={(e) => setCommand((old) => ({...old,preset:e.target.value,reset:old.reset+1}))}>{Object.entries(cameraPresets).map(([key,label]) => <option key={key} value={key} disabled={key === 'selected' && !canFocusPost}>{label}</option>)}</Select></Field><p><span aria-live="polite">Pos dipilih: {location?.name || 'Tiada'}</span></p></div>
     </section>
     <div ref={panel} tabIndex={-1} aria-label="Panel lokasi" data-sheet={sheet} className="building-info-panel" onKeyDown={(e) => { if (e.key === 'Escape') closeSheet(); }}>
       <div className="building-record-header">

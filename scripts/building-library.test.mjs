@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { modeledBuildings, getBuilding, matchingBuildingPost } from '../src/components/building/buildingModels.js';
-import { inspectBuilding, overviewPose, disposeModel } from '../src/components/building/modelGeometry.js';
+import { inspectBuilding, focusPose, presetPose, disposeModel } from '../src/components/building/modelGeometry.js';
 
 const root = new URL('../', import.meta.url);
 const publication = JSON.parse(await readFile(new URL('public/models/library/manifest.json', root), 'utf8'));
@@ -103,24 +103,32 @@ for (const published of publication) {
         assert.equal(inspected.buildingId, identity.id);
         assert.deepEqual(inspected.hotspots.map((post) => post.id), identity.hotspots.map((post) => post.id));
         assert.ok(inspected.hotspots.every((post) => !gltf.scene.getObjectByName(post.id)));
+        assert.equal(inspected.cameraFeatures.size, identity.postCount);
       }
+      assert.deepEqual(data.front.toArray(), building.id === 'UTC_JOHOR' ? [-1, 0, 0] : [0, 0, 1]);
       for (const aspect of [.45, 1, 1.7]) {
-        const pose = overviewPose(data.bounds, aspect, building.viewDirection);
-        assert.ok(!data.bounds.containsPoint(pose.position));
-        assert.ok(pose.position.toArray().every(Number.isFinite));
-        const camera = new PerspectiveCamera(40, aspect, .5, 3000);
-        camera.position.copy(pose.position);
-        camera.lookAt(pose.target);
-        camera.updateProjectionMatrix();
-        camera.updateMatrixWorld(true);
-        for (const x of [data.bounds.min.x, data.bounds.max.x]) {
-          for (const y of [data.bounds.min.y, data.bounds.max.y]) {
-            for (const z of [data.bounds.min.z, data.bounds.max.z]) {
-              const projected = new Vector3(x, y, z).project(camera);
-              const label = `${building.id}, aspect ${aspect}, corner ${x}/${y}/${z}`;
-              assert.ok(projected.toArray().every(Number.isFinite), label);
-              assert.ok(Math.abs(projected.x) <= 1 && Math.abs(projected.y) <= 1, `Overview clips an estate corner: ${label}`);
-              assert.ok(projected.z >= -1 && projected.z <= 1, `Estate corner is outside camera depth: ${label}`);
+        const views = [
+          [data.bounds, presetPose(data.bounds, aspect, 'overview', data.viewDirection, data.front)],
+          [data.bounds, presetPose(data.bounds, aspect, 'front', data.viewDirection, data.front)],
+          ...[...data.cameraFeatures].map(([id, feature]) => [feature, focusPose(data, id, aspect)]),
+        ];
+        for (const [bounds, pose] of views) {
+          assert.ok(!data.bounds.containsPoint(pose.position));
+          assert.ok(pose.position.toArray().every(Number.isFinite));
+          const camera = new PerspectiveCamera(40, aspect, .5, 3000);
+          camera.position.copy(pose.position);
+          camera.lookAt(pose.target);
+          camera.updateProjectionMatrix();
+          camera.updateMatrixWorld(true);
+          for (const x of [bounds.min.x, bounds.max.x]) {
+            for (const y of [bounds.min.y, bounds.max.y]) {
+              for (const z of [bounds.min.z, bounds.max.z]) {
+                const projected = new Vector3(x, y, z).project(camera);
+                const label = `${building.id}, aspect ${aspect}, corner ${x}/${y}/${z}`;
+                assert.ok(projected.toArray().every(Number.isFinite), label);
+                assert.ok(Math.abs(projected.x) <= 1 && Math.abs(projected.y) <= 1, `View clips a bounding corner: ${label}`);
+                assert.ok(projected.z >= -1 && projected.z <= 1, `Bounding corner is outside camera depth: ${label}`);
+              }
             }
           }
         }

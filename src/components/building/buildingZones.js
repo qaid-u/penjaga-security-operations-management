@@ -13,4 +13,4 @@ export function inspectZones(scene, hotspots) {
   scene.traverse((object) => { if (object.isMesh) meshes.push(object); });
   return hotspots.filter((h) => h.position).map((h) => ({ id: h.id, name: h.name, meshes: meshes.filter((m) => rules[h.id]?.test(m.name)) })).filter((z) => z.meshes.length);
 }
-export const cameraPresets = { overview: 'Keseluruhan', front: 'Hadapan', left: 'Kiri', right: 'Kanan', top: 'Atas', selected: 'Lokasi dipilih' };
+export const cameraPresets = { overview: 'Keseluruhan', front: 'Hadapan', left: 'Kiri', right: 'Kanan', top: 'Atas', selected: 'Kawasan model' };
