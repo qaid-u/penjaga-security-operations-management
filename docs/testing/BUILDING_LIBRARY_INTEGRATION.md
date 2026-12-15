@@ -21,7 +21,7 @@ Run `node backend/scripts/migrate-3d.js` and restart the backend. It applies mig
 
 Every 3D read and mapping request accepts a validated `building` query parameter. Omission defaults to DJM for compatibility. Location summaries, post/category references, history, metrics and mapping writes enforce that scope. Query-cache keys include building and signed-in identity. Switching buildings resets the selected post and filters, and abandoned requests cannot display another building's summary. NLP recognition accepts the official names while keeping source evidence and uncertainty rules.
 
-Post coordinates remain unconfirmed and API responses return `position: null`. The viewer now calculates separate `estimatedPosition` display coordinates for all 15 posts from named exterior features. Amber dashed markers are labeled “Anggaran”; selecting a marker or list item focuses that estimate and shows its basis and low confidence. The front/rear and supplied floor labels guide DJM estimates, while office sides, CCTV rooms and lift cores are explicitly identified as assumptions. The marker toggle hides the overlays without disabling post records. These display estimates do not change database coordinates, Blender geometry, floor labels or operational records. See [estimated post placement](ESTIMATED_POST_PLACEMENT.md) for the rules and limitations.
+The 3D viewer opens with an overview of the building. Selecting a post from the list opens its operational records and uses the associated exterior feature for the camera view. When the feature is missing, the viewer keeps the overview. The API retains unconfirmed post coordinates and returns `position: null`. See [3D viewer camera and post selection](ESTIMATED_POST_PLACEMENT.md).
 
 ## Assets and performance
 

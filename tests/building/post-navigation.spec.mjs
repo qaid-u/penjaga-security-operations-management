@@ -8,11 +8,10 @@ const metrics = {
   incidents: { total: 0, Low: 0, Medium: 0, High: 0, Critical: 0, Unknown: 0 },
   follow_up: { total: 0, open: 0, in_progress: 0, completed: 0 },
 };
-const marker = (page, post) => page.getByRole('button', { name: `Pilih ${post.name} (anggaran)`, exact: true });
 const listButton = (page, post) => page.getByLabel('Pos keselamatan', { exact: true }).getByRole('button').filter({ hasText: post.name });
 
 async function setup(page, { noWebGL = false } = {}) {
-  await page.addInitScript(() => localStorage.setItem('penjaga_user', JSON.stringify({ id_pengguna: 2, nama_peranan: 'Ketua Pengawal', nama_penuh: 'Ujian Pos Anggaran' })));
+  await page.addInitScript(() => localStorage.setItem('penjaga_user', JSON.stringify({ id_pengguna: 2, nama_peranan: 'Ketua Pengawal', nama_penuh: 'Ujian Pos Keselamatan' })));
   await page.emulateMedia({ reducedMotion: 'reduce' });
   if (noWebGL) await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
@@ -63,7 +62,6 @@ test('deep link selects the requested official post and its own operational summ
   await page.goto(`/3d-command-centre?building=DJM&post=${requested.id}`);
   await expect(page.locator('.building-stage-stamp')).toHaveAttribute('data-state', 'ready');
   await expect(listButton(page, requested)).toHaveAttribute('aria-pressed', 'true');
-  await expect(marker(page, requested)).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByLabel('Panel lokasi').getByRole('heading', { name: requested.name, exact: true })).toBeVisible();
   await expect(page.getByLabel('Panel lokasi')).toContainText('Rekod operasi DJM');
   await expect(page.getByLabel('Pratetap kamera')).toHaveValue('selected');
@@ -83,7 +81,6 @@ test('deep link ignores a post belonging to another building without fetching th
   await expect(page.getByRole('combobox', { name: 'Pilih bangunan', exact: true })).toHaveValue('DJM');
   await expect(page.getByLabel('Panel lokasi').getByRole('heading', { name: 'Pilih lokasi bangunan', exact: true })).toBeVisible();
   await expect(page.getByLabel('Pos keselamatan', { exact: true }).locator('button[aria-pressed="true"]')).toHaveCount(0);
-  await expect(page.locator('.building-hotspot[aria-pressed="true"]')).toHaveCount(0);
   await expect(page.getByLabel('Pratetap kamera')).toHaveValue('overview');
   await expect(page.locator('.building-camera-strip')).toContainText('Pos dipilih: Tiada');
   await expect.poll(() => calls.filter((call) => call.path.endsWith('/overview') || call.path.endsWith('/filters')).length).toBe(2);
@@ -123,10 +120,9 @@ test('report event deep link shows its exact grounded source without changing th
   await expect(card).toContainText('Laporan #881 · Kerosakan Aset · Dilaporkan');
   await expect(card.locator('blockquote')).toHaveText('“CCTV rosak di lif LG Menteri Besar pada 11:20.”');
   await expect(card).toContainText('Pos: Pos Lif LG Pejabat Menteri Besar Johor');
-  await expect(card).toContainText('Penanda 3D kekal anggaran; kiraan operasi mengikut pos laporan asal.');
+  await expect(card).toContainText('Petikan, kaitan pos dan kiraan operasi mengikut laporan asal.');
   await expect(page.getByLabel('Panel lokasi')).toContainText('Rekod operasi DJM');
   await expect(page.getByLabel('Panel lokasi')).toContainText('Tiada laporan dalam julat ini.');
-  await expect(page.getByLabel('Panel lokasi')).toContainText('Kedudukan 3D belum disahkan.');
   expect(requests).toEqual([{ path: '/api/reports/881', method: 'GET' }]);
   expect(calls.some((call) => call.path === '/api/3d/locations/106/summary')).toBe(true);
   expect(calls.every((call) => call.requestedBuilding === 'DJM' && call.method === 'GET')).toBe(true);
@@ -185,136 +181,60 @@ async function modelWithoutReferences() {
   return Buffer.concat([header, chunk, json, remainder]);
 }
 
-test('estimated markers are distinct and select an honest operation panel', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  const calls = await setup(page);
-  await page.goto('/3d-command-centre?building=DJM');
-  await expect(page.locator('canvas')).toBeVisible();
-  await expect(page.locator('.building-stage-stamp')).toHaveAttribute('data-state', 'ready');
-  await expect(page.locator('.building-estimate-notice[role="status"]')).toContainText('7 penanda anggaran');
-  const post = getBuilding('DJM').hotspots[0];
-  const button = marker(page, post);
-  await expect(button).toBeVisible();
-  expect(await button.evaluate((element) => getComputedStyle(element).borderTopStyle)).toBe('dashed');
-  await button.click();
-  await expect(button).toHaveAttribute('aria-pressed', 'true');
-  const panel = page.getByLabel('Panel lokasi');
-  await expect(panel.getByRole('heading', { name: post.name, exact: true })).toBeVisible();
-  await expect(panel).toContainText(/anggaran/iu);
-  await expect(panel).toContainText(/asas/iu);
-  await expect(panel).toContainText(/rendah/iu);
-  await expect(panel).toContainText(/belum disahkan|bukan.*disahkan/iu);
-  expect(calls.every((call) => call.method === 'GET')).toBe(true);
-  await page.locator('.building-canvas').screenshot({ path: 'design/3d-models/integration/estimated-markers.png', scale: 'css' });
-});
-
-test('marker toggle preserves list selection and supplied floor labels', async ({ page }) => {
+test('the viewer shows the model and post controls without estimated overlays', async ({ page }) => {
   await setup(page);
   await page.goto('/3d-command-centre?building=DJM');
-  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('.building-stage-stamp')).toHaveAttribute('data-state', 'ready');
+  await expect(page.locator('.building-canvas').getByRole('button')).toHaveCount(3);
   const level3 = getBuilding('DJM').hotspots.find((post) => post.floor === 'Tingkat 3');
-  const toggle = page.getByRole('button', { name: 'Penanda anggaran', exact: true });
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-  await toggle.click();
-  await expect(page.locator('.building-hotspot')).toHaveCount(0);
-  await expect(page.locator('.building-estimate-notice[role="status"]')).toHaveText('Penanda anggaran disembunyikan · Gunakan senarai pos');
   await listButton(page, level3).click();
-  await expect(page.getByLabel('Panel lokasi')).toContainText('Tingkat 3');
-  await expect(page.getByLabel('Panel lokasi')).toContainText(/anggaran/iu);
-  await toggle.click();
-  await expect(page.locator('.building-hotspot')).toHaveCount(7);
-  await expect(page.locator('.building-estimate-notice[role="status"]')).toContainText('7 penanda anggaran');
-  await expect(page.locator(`button[aria-label="Pilih ${level3.name} (anggaran)"]`)).toHaveAttribute('aria-pressed', 'true');
+  await expect(listButton(page, level3)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByLabel('Pratetap kamera')).toHaveValue('selected');
+  await expect(page.getByLabel('Panel lokasi')).toContainText('Aras: Tingkat 3');
+  await expect(page.getByText(/anggaran/iu)).toHaveCount(0);
 });
 
-test('shared geometry keeps residence markers and record identities separate', async ({ page }) => {
+test('shared geometry keeps residence post lists and record identities separate', async ({ page }) => {
   await setup(page);
   await page.goto('/3d-command-centre?building=RUMAH_SS');
   await expect(page.locator('canvas')).toBeVisible();
-  await expect(page.locator('.building-hotspot')).toHaveCount(1);
   await listButton(page, getBuilding('RUMAH_SS').hotspots[0]).click();
   await expect(page.getByLabel('Panel lokasi')).toContainText('Rekod operasi RUMAH_SS');
   await page.getByRole('combobox', { name: 'Pilih bangunan', exact: true }).selectOption('RUMAH_VIP');
   await expect(page.locator('canvas')).toBeVisible();
-  await expect(page.locator('.building-hotspot')).toHaveCount(1);
-  await expect(page.locator('button[aria-label="Pilih Pos Rumah SS (anggaran)"]')).toHaveCount(0);
-  await expect(page.locator('button[aria-label="Pilih Pos Rumah VIP (anggaran)"]')).toHaveCount(1);
+  await expect(listButton(page, getBuilding('RUMAH_SS').hotspots[0])).toHaveCount(0);
+  await expect(listButton(page, getBuilding('RUMAH_VIP').hotspots[0])).toHaveCount(1);
   await listButton(page, getBuilding('RUMAH_VIP').hotspots[0]).click();
   await expect(page.getByLabel('Panel lokasi')).toContainText('Rekod operasi RUMAH_VIP');
   await expect(page.getByLabel('Panel lokasi')).not.toContainText('Rekod operasi RUMAH_SS');
 });
 
-test('post records stay usable without WebGL and do not claim a surveyed coordinate', async ({ page }) => {
+test('post records stay usable without WebGL', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await setup(page, { noWebGL: true });
   await page.goto('/3d-command-centre?building=UTC_JOHOR');
   await expect(page.getByRole('alert').filter({ hasText: 'WebGL 2 tidak tersedia' })).toBeVisible();
   await expect(page.locator('.building-stage-stamp')).toHaveAttribute('data-state', 'unavailable');
-  await expect(page.locator('.building-estimate-notice')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Zum masuk', exact: true })).toBeDisabled();
   await expect(page.getByLabel('Pratetap kamera')).toBeDisabled();
   await listButton(page, getBuilding('UTC_JOHOR').hotspots[0]).click();
   await expect(page.getByLabel('Panel lokasi')).toContainText('Rekod operasi UTC_JOHOR');
-  await expect(page.getByLabel('Panel lokasi')).toContainText(/belum disahkan|bukan.*disahkan/iu);
-  await expect(page.locator('.building-hotspot')).toHaveCount(0);
 });
 
-test('all seven mobile callouts have separate reachable touch targets', async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
-  try {
-    const page = await context.newPage();
-    await setup(page);
-    await page.goto(`${baseURL}/3d-command-centre?building=DJM`);
-    await expect(page.locator('canvas')).toBeVisible();
-    const stage = page.locator('.building-canvas');
-    const markers = page.locator('.building-hotspot[data-placement="estimated"]');
-    await expect(markers).toHaveCount(7);
-    await stage.scrollIntoViewIfNeeded();
-    const targetIssues = () => markers.evaluateAll((buttons) => {
-      const boxes = buttons.map((button) => ({ button, box: button.getBoundingClientRect() }));
-      const issues = [];
-      for (const [{ button, box }, index] of boxes.map((item, index) => [item, index])) {
-        const name = button.getAttribute('aria-label');
-        // CSS transforms can round a 44px box a few millionths below its CSS size.
-        if (box.width < 43.99 || box.height < 43.99) issues.push(`${name}: target ${box.width}x${box.height}`);
-        const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
-        if (hit?.closest('button') !== button) issues.push(`${name}: centre at ${Math.round(box.x + box.width / 2)},${Math.round(box.y + box.height / 2)} hits ${hit?.outerHTML.slice(0, 180) || 'outside viewport'}`);
-        for (const { button: otherButton, box: other } of boxes.slice(index + 1)) {
-          if (box.right > other.left && other.right > box.left && box.bottom > other.top && other.bottom > box.top) issues.push(`${name}: overlaps ${otherButton.getAttribute('aria-label')}`);
-        }
-      }
-      return issues;
-    });
-    await expect.poll(targetIssues).toEqual([]);
-    for (const post of getBuilding('DJM').hotspots) {
-      await page.getByRole('button', { name: 'Tetap semula', exact: true }).tap();
-      await stage.scrollIntoViewIfNeeded();
-      await expect.poll(targetIssues).toEqual([]);
-      await marker(page, post).tap();
-      await expect(page.getByLabel('Panel lokasi').getByRole('heading', { name: post.name, exact: true })).toBeVisible();
-      await expect(page.getByLabel('Panel lokasi')).toContainText('Keyakinan: rendah');
-      await page.getByRole('button', { name: 'Tutup maklumat lokasi', exact: true }).tap();
-    }
-  } finally {
-    await context.close();
-  }
-});
-
-test('keyboard users can reach each marker and return from its panel on desktop and mobile', async ({ page }) => {
+test('keyboard users can reach each post and return from its panel on desktop and mobile', async ({ page }) => {
   await setup(page);
   await page.goto('/3d-command-centre?building=DJM');
-  await expect(page.locator('.building-hotspot')).toHaveCount(7);
   const posts = getBuilding('DJM').hotspots;
   for (const viewport of [{ width: 1440, height: 1000 }, { width: 1100, height: 900 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
-    const first = marker(page, posts[0]);
+    const first = listButton(page, posts[0]);
     await first.focus();
     for (const post of posts.slice(1)) {
       await page.keyboard.press('Tab');
-      await expect(marker(page, post)).toBeFocused();
+      await expect(listButton(page, post)).toBeFocused();
     }
     await page.keyboard.press('Shift+Tab');
-    await expect(marker(page, posts.at(-2))).toBeFocused();
+    await expect(listButton(page, posts.at(-2))).toBeFocused();
     await first.focus();
     await page.keyboard.press('Enter');
     const panel = page.getByLabel('Panel lokasi');
@@ -323,7 +243,6 @@ test('keyboard users can reach each marker and return from its panel on desktop 
     const headingBox = await panel.getByRole('heading', { name: posts[0].name, exact: true }).boundingBox();
     expect(headingBox.y).toBeGreaterThanOrEqual(0);
     expect(headingBox.y + headingBox.height).toBeLessThanOrEqual(viewport.height);
-    await expect(panel).toContainText('Keyakinan: rendah');
     await page.keyboard.press('Escape');
     await expect(first).toBeFocused();
     await expect(panel).toHaveAttribute('data-sheet', 'false');
@@ -340,26 +259,20 @@ test('keyboard users can reach each marker and return from its panel on desktop 
   }
 });
 
-test('missing model references suppress estimates while official records and floor labels stay usable', async ({ page }) => {
+test('missing model features use the overview and keep post records available', async ({ page }) => {
   const body = await modelWithoutReferences();
   await setup(page);
   await page.route('**/models/Bangunan_SUK.glb', (route) => route.fulfill({ contentType: 'model/gltf-binary', body }));
   await page.goto('/3d-command-centre?building=DJM');
   await expect(page.locator('canvas')).toBeVisible();
-  await expect(page.locator('.building-hotspot')).toHaveCount(0);
   await expect(page.locator('.building-stage-stamp')).toHaveAttribute('data-state', 'ready');
-  await expect(page.locator('.building-estimate-notice[role="status"]')).toHaveText('Penanda anggaran tidak tersedia · Gunakan senarai pos');
-  await expect(page.getByRole('button', { name: 'Penanda anggaran', exact: true })).toHaveCount(0);
   const post = getBuilding('DJM').hotspots.find((item) => item.floor === 'Tingkat 3');
   await listButton(page, post).click();
   const panel = page.getByLabel('Panel lokasi');
-  await expect(panel).toContainText('Komponen rujukan tidak ditemui');
-  await expect(panel).toContainText('Penanda anggaran tidak dipaparkan');
   await expect(panel).toContainText('Aras: Tingkat 3');
   await expect(panel).toContainText('Rekod operasi DJM');
   await expect(page.getByLabel('Pratetap kamera').locator('option[value="selected"]')).toHaveJSProperty('disabled', true);
   await expect(page.getByLabel('Pratetap kamera')).toHaveValue('overview');
-  await expect(page.locator('.building-hotspot[data-placement="verified"]')).toHaveCount(0);
 });
 
 test('graphics context loss preserves records and keyboard retry restores the model', async ({ page }) => {
@@ -367,12 +280,9 @@ test('graphics context loss preserves records and keyboard retry restores the mo
   await page.goto('/3d-command-centre?building=UTC_JOHOR');
   const canvas = page.locator('canvas');
   await expect(canvas).toBeVisible();
-  await expect(page.locator('.building-hotspot')).toHaveCount(1);
   await canvas.evaluate((element) => element.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
   await expect(page.getByRole('alert')).toContainText('Konteks grafik terputus');
-  await expect(page.locator('.building-hotspot')).toHaveCount(0);
   await expect(page.locator('.building-stage-stamp')).toHaveAttribute('data-state', 'unavailable');
-  await expect(page.locator('.building-estimate-notice')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Zum masuk', exact: true })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Zum keluar', exact: true })).toBeDisabled();
   await expect(page.getByLabel('Pratetap kamera')).toBeDisabled();
@@ -386,9 +296,7 @@ test('graphics context loss preserves records and keyboard retry restores the mo
   await retry.focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('canvas')).toBeVisible();
-  await expect(page.locator('.building-hotspot')).toHaveCount(1);
   await expect(page.locator('.building-stage-stamp')).toHaveAttribute('data-state', 'ready');
-  await expect(page.locator('.building-estimate-notice[role="status"]')).toContainText('1 penanda anggaran');
   await expect(page.getByRole('button', { name: 'Zum masuk', exact: true })).toBeEnabled();
   await expect(page.getByLabel('Pratetap kamera')).toBeEnabled();
   await expect(page.getByRole('alert').filter({ hasText: 'Konteks grafik terputus' })).toHaveCount(0);
@@ -403,7 +311,6 @@ test('pending model download keeps truthful status and keyboard access to operat
     await page.goto('/3d-command-centre?building=DJM');
     await expect(page.locator('.building-stage-stamp')).toHaveAttribute('data-state', 'loading');
     await expect(page.locator('.building-stage-stamp')).toContainText('Memuatkan model');
-    await expect(page.locator('.building-estimate-notice')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Zum masuk', exact: true })).toBeDisabled();
     await expect(page.getByLabel('Pratetap kamera')).toBeDisabled();
     const post = getBuilding('DJM').hotspots[0];
@@ -415,8 +322,7 @@ test('pending model download keeps truthful status and keyboard access to operat
     release();
     await expect(page.locator('canvas')).toBeVisible();
     await expect(page.locator('.building-stage-stamp')).toHaveAttribute('data-state', 'ready');
-    await expect(page.locator('.building-estimate-notice[role="status"]')).toContainText('7 penanda anggaran');
-    await expect(page.getByLabel('Panel lokasi')).toContainText('Kedudukan 3D belum disahkan');
+    await expect(page.getByLabel('Pratetap kamera')).toHaveValue('selected');
   } finally {
     release();
   }

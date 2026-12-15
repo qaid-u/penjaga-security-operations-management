@@ -88,8 +88,7 @@ test('all eight buildings load their selected model and distinct official post l
     await expect(page.locator('canvas')).toBeVisible();
     await expect(postButton(page, building.hotspots[0])).toBeVisible();
     await expect(page.getByLabel('Pos keselamatan bangunan').locator('option')).toHaveCount(building.postCount + 1);
-    await expect(page.locator('.building-hotspot')).toHaveCount(building.postCount);
-    await expect(page.locator('.building-hotspot[data-placement="verified"]')).toHaveCount(0);
+    await expect(page.getByLabel('Pos keselamatan', { exact: true }).getByRole('button')).toHaveCount(building.postCount);
     visited.add(pathOf(building.modelUrl));
     expect(new Set(models)).toEqual(visited);
     if (['BSI_KOTA_ISKANDAR', 'UTC_JOHOR'].includes(building.id)) {
@@ -114,7 +113,6 @@ test('shared residence geometry never shares selected posts or delayed operation
   await expect(page.getByLabel('Panel lokasi')).toContainText('Rekod operasi RUMAH_VIP');
   await page.waitForTimeout(850);
   await expect(page.getByLabel('Panel lokasi')).not.toContainText('Rekod operasi RUMAH_SS');
-  await expect(page.getByLabel('Panel lokasi')).toContainText('Kedudukan 3D belum disahkan');
 });
 
 test('deep links scope reference, overview, summary and history requests to the selected building', async ({ page }) => {
@@ -141,7 +139,6 @@ test('mobile building selection and post data remain usable without WebGL', asyn
   await page.keyboard.press('Enter');
   await expect(page.getByLabel('Panel lokasi')).toContainText('Rekod operasi UTC_JOHOR');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await expect(page.locator('.building-hotspot')).toHaveCount(0);
   await page.screenshot({ path: 'design/3d-models/integration/library-utc-mobile-fallback.png', fullPage: true });
 });
 

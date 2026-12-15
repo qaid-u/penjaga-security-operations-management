@@ -12,7 +12,7 @@ export function ReportEventContext({ report, event, building, post }) {
     staleTime:30000,retry:false,
   });
   if(!report && !event)return null;
-  if(!valid)return <p className="building-source-context" role="status">Pautan kejadian tidak lengkap. Pilih pos daripada model atau buka semula laporan asal.</p>;
+  if(!valid)return <p className="building-source-context" role="status">Pautan kejadian tidak lengkap. Pilih pos daripada senarai atau buka semula laporan asal.</p>;
   if(query.isPending)return <p className="building-source-context" role="status">Memuatkan petikan laporan…</p>;
   if(query.isError)return <p className="building-source-context" role="status">Petikan laporan tidak tersedia atau akses tidak dibenarkan. Rekod pos masih boleh dilihat.</p>;
   const metadata=query.data?.analysis?.metadata || query.data?.report?.nlp_metadata || {};
@@ -27,6 +27,6 @@ export function ReportEventContext({ report, event, building, post }) {
     <p>Laporan #{report} · {item.category} · {labels[item.status] || 'Belum jelas'}</p>
     <blockquote>“{source.text}”</blockquote>
     <p>Pos: {location.name}{location.source==='clarification'?' · Dijelaskan pengguna':''}</p>
-    <small>Petikan dan kaitan pos daripada laporan. Penanda 3D kekal anggaran; kiraan operasi mengikut pos laporan asal.</small>
+    <small>Petikan, kaitan pos dan kiraan operasi mengikut laporan asal.</small>
   </aside>;
 }
