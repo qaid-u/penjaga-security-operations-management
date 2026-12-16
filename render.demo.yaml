@@ -1,0 +1,40 @@
+# Public demo API with dummy data only. Keep it apart from the live service in render.yaml.
+services:
+  - type: web
+    name: penjaga-demo-api
+    runtime: node
+    region: singapore
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: node scripts/demo-start.js
+    healthCheckPath: /api/ready
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: 1
+      - key: DEMO_SEED
+        value: "true"
+      - key: NLP_AUTO_TRAIN_ENABLED
+        value: "false"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: penjaga-demo-db
+          property: connectionString
+      # Render's internal database address has no TLS certificate to verify.
+      - key: PGSSLMODE
+        value: disable
+      - key: FRONTEND_URL
+        value: https://penjaga-security-preview.vercel.app
+      - key: JWT_SECRET
+        generateValue: true
+
+databases:
+  - name: penjaga-demo-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: "17"
+    ipAllowList: []
