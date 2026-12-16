@@ -286,7 +286,7 @@ The official post list is in `backend/database/seed.sql`.
 <details>
 <summary><b>Deployment</b></summary>
 
-A sign-in-disabled frontend preview is hosted on Vercel at <https://penjaga-security-preview.vercel.app>. It is built with `VITE_PREVIEW_ONLY=true` and has no backend; a working Vercel deployment needs a hosted HTTPS API set in `VITE_API_URL`. See [`DEPLOYMENT.md`](docs/DEPLOYMENT.md) for production environment variables, build/start steps, readiness checks, smoke testing, backups and the release checklist.
+A sign-in-disabled frontend preview is hosted on Vercel at <https://penjaga-security-preview.vercel.app>. `vercel.json` builds it with `VITE_PREVIEW_ONLY=true` and no API address, so it can never reach the live system. A demo server with its own dummy database can set `VITE_DEMO_LOGIN=true` to show the demo accounts on the login page. A working Vercel deployment needs a hosted HTTPS API set in `VITE_API_URL`. See [`DEPLOYMENT.md`](docs/DEPLOYMENT.md) for production environment variables, build/start steps, readiness checks, smoke testing, backups and the release checklist.
 
 </details>
 
