@@ -14,7 +14,7 @@ Security operations platform for guard scheduling, daily reporting, follow-up ac
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 ![JWT](https://img.shields.io/badge/Auth-JWT-000000?logo=jsonwebtokens&logoColor=white)
 
-[Live frontend preview](https://penjaga-security-preview.vercel.app) (sign-in disabled, no backend) | [Handover](docs/final/PROJECT_HANDOVER.md) | [Deployment](docs/DEPLOYMENT.md)
+[Live frontend preview](https://penjaga-security-preview.vercel.app) (demo accounts, dummy data only) | [Handover](docs/final/PROJECT_HANDOVER.md) | [Deployment](docs/DEPLOYMENT.md)
 
 </div>
 
@@ -286,7 +286,7 @@ The official post list is in `backend/database/seed.sql`.
 <details>
 <summary><b>Deployment</b></summary>
 
-A sign-in-disabled frontend preview is hosted on Vercel at <https://penjaga-security-preview.vercel.app>. `vercel.json` builds it with `VITE_PREVIEW_ONLY=true` and no API address, so it can never reach the live system. A demo server with its own dummy database can set `VITE_DEMO_LOGIN=true` to show the demo accounts on the login page. A working Vercel deployment needs a hosted HTTPS API set in `VITE_API_URL`. See [`DEPLOYMENT.md`](docs/DEPLOYMENT.md) for production environment variables, build/start steps, readiness checks, smoke testing, backups and the release checklist.
+A public demo is hosted on Vercel at <https://penjaga-security-preview.vercel.app>. `vercel.json` builds it against a separate demo API (`render.demo.yaml`) with its own dummy-data database, never the live system, and the login page shows the demo accounts. The demo database is on Render's free plan, which deletes it after 30 days, and the first sign-in after an idle spell takes about a minute. A working Vercel deployment needs a hosted HTTPS API set in `VITE_API_URL`. See [`DEPLOYMENT.md`](docs/DEPLOYMENT.md) for production environment variables, build/start steps, readiness checks, smoke testing, backups and the release checklist.
 
 </details>
 

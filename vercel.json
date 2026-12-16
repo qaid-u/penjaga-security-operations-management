@@ -1,5 +1,5 @@
 {
-  "buildCommand": "VITE_PREVIEW_ONLY=true VITE_API_URL= VITE_API_ORIGIN= npm run build:vercel",
+  "buildCommand": "VITE_DEMO_LOGIN=true VITE_PREVIEW_ONLY=false VITE_API_URL=https://penjaga-demo-api.onrender.com/api VITE_API_ORIGIN= npm run build:vercel",
   "outputDirectory": "dist",
   "headers": [
     {
