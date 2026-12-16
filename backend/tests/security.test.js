@@ -3,6 +3,8 @@ process.env.NLP_AUTO_TRAIN_ENABLED='false';
 process.env.PORT='0';
 // Lets one test process present several client addresses through X-Forwarded-For.
 process.env.TRUST_PROXY='1';
+// A block longer than the 15-minute window shows the configured duration is used.
+process.env.LOGIN_BAN_MINUTES='60';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const path=require('node:path');
@@ -31,6 +33,17 @@ test('rate limiter reports the first rejection of a window only',()=>{
   const res={set(){return this;},status(){return this;},json(){return this;}};
   for(let i=0;i<6;i++)limiter({},res,()=>{});
   assert.equal(reports,1);
+});
+
+test('a block starts at the limit, lasts its full length and then lifts',t=>{
+  let now=1_000_000;t.mock.method(Date,'now',()=>now);
+  const limiter=createRateLimiter({max:2,windowMs:1000,blockMs:5000,key:()=>'same'});
+  const res={set(){return this;},status(){return this;},json(){return this;}};
+  const passes=()=>{let passed=false;limiter({},res,()=>{passed=true;});return passed;};
+  assert.equal(passes(),true);
+  now+=900;assert.equal(passes(),true);
+  now+=4999;assert.equal(passes(),false);
+  now+=1;assert.equal(passes(),true);
 });
 
 test('an unattended browser session expires after the idle limit',async()=>{
@@ -183,6 +196,28 @@ test('security controls through real APIs on a disposable schema',async t=>{
       for(const statement of ["update tbl_audit_trail set penerangan_aktiviti='rewritten'",'delete from tbl_audit_trail','truncate tbl_audit_trail']){
         await assert.rejects(pool.query(statement),{code:'42501'},statement);
       }
+    });
+
+    await t.test('repeated failures block one address, which forged headers cannot dodge',async()=>{
+      const ip='192.0.2.50';
+      const fail=async times=>{for(let i=0;i<times;i++)assert.equal((await login(`nobody${i}`,'wrong-password-here',ip)).status,401);};
+      await fail(4);
+      assert.equal((await login('admin',password,ip)).status,200,'a success clears the count');
+      await fail(5);
+      // The proxy's entry is the last one; anything the client prepends is ignored.
+      for(const address of [ip,`192.0.2.99, ${ip}`]){
+        const blocked=await login('admin',password,address);
+        assert.equal(blocked.status,429);
+        assert.match(blocked.data.message,/disekat sementara.*60 minit/);
+        assert.ok(Number(blocked.headers.get('retry-after'))>15*60);
+      }
+      assert.equal((await login('admin',password,'192.0.2.51')).status,200,'other addresses are unaffected');
+      let row;
+      for(let attempt=0;attempt<40&&row?.alamat_ip!==ip;attempt++){
+        row=await auditRow('LOGIN_RATE_LIMITED');
+        if(row.alamat_ip!==ip)await new Promise(resolve=>setTimeout(resolve,50));
+      }
+      assert.equal(row.alamat_ip,ip);assert.match(row.penerangan_aktiviti,/disekat 60 minit/);
     });
 
     await t.test('responses carry strict headers and unknown web origins are refused',async()=>{
