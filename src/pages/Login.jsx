@@ -7,6 +7,8 @@ import './login.css';
 const LoginBuilding=lazy(()=>import('../components/LoginBuilding'));
 const base=import.meta.env.BASE_URL;
 const previewOnly = import.meta.env.VITE_PREVIEW_ONLY === 'true';
+// Only for a demo server with its own dummy database; never set this on the live system.
+const demoLogin = import.meta.env.VITE_DEMO_LOGIN === 'true';
 // The 3D backdrop is decorative but costs several MB, so phones and data-saver users keep the still image.
 const wantsLoginModel=()=>window.matchMedia('(min-width: 768px) and (min-height: 501px)').matches&&!navigator.connection?.saveData;
 class LoginBackdropBoundary extends Component {
@@ -48,7 +50,7 @@ export function Login({ auth }) {
             <label htmlFor="login-password">Kata laluan</label><div className="login-input-wrap"><LockKeyhole size={18}/><input id="login-password" name="password" type={visible?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} required autoComplete="current-password" disabled={auth.loading} placeholder="Masukkan kata laluan" aria-describedby={error?'login-error':undefined}/><button type="button" className="login-password-toggle" aria-label={visible?'Sembunyikan kata laluan':'Tunjuk kata laluan'} aria-pressed={visible} onClick={()=>setVisible(value=>!value)}>{visible?<EyeOff size={18}/>:<Eye size={18}/>}</button></div>
             {error&&<p id="login-error" className="login-error" role="alert">{error}</p>}
             <button className="login-submit" type="submit" disabled={auth.loading}><span>{auth.loading?'Sedang log masuk…':'Log Masuk'}</span>{auth.loading?<LoaderCircle size={19} className="login-spinner"/>:<ArrowRight size={19}/>}</button>
-          </form>}{!previewOnly && <div className="login-assistance"><span>Perlukan bantuan akses?</span><p>Hubungi pentadbir sistem anda.</p></div>}
+          </form>}{demoLogin && !previewOnly && <div className="login-assistance"><span>Akaun demo (data contoh sahaja)</span><p>Pentadbir: <b>admin</b> · Ketua: <b>ketua</b> · Pengawal: <b>amir</b>, <b>siti</b>, <b>kumar</b><br/>Kata laluan: <b>Password123!</b></p></div>}{!previewOnly && <div className="login-assistance"><span>Perlukan bantuan akses?</span><p>Hubungi pentadbir sistem anda.</p></div>}
         </section>
       </div>
       <footer className="login-footer"><span>Sistem Pengurusan Operasi Keselamatan</span><span>PENJAGA<span className="login-footer-dot"> / </span>JOHOR</span></footer>

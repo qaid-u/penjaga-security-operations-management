@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npm run build:vercel",
+  "buildCommand": "VITE_PREVIEW_ONLY=true VITE_API_URL= VITE_API_ORIGIN= npm run build:vercel",
   "outputDirectory": "dist",
   "headers": [
     {
