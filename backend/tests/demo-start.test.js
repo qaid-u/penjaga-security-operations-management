@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const bcrypt = require('bcrypt');
-require('dotenv').config({ path: path.join(__dirname, '../.env') });
+require('../scripts/phase5-demo-config').configureDemo();
 const { Pool } = require('pg');
 const { dbOptions } = require('../config/dbOptions');
 const { prepareDemo } = require('../scripts/demo-start');

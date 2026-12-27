@@ -128,3 +128,19 @@ test('evidence photos load from the server root, not under /api',async({page})=>
   await expect.poll(()=>paths.length).toBeGreaterThan(0);
   expect(paths.every(path=>path==='/uploads/proof.png')).toBe(true);
 });
+
+test('a double tap on submit sends one report',async({page})=>{
+  let posts=0;
+  await session(page,'Pengawal Keselamatan',async(route,url)=>{
+    if(url.pathname==='/api/meta'){await route.fulfill({json:{posts:[{id_pos:1,nama_pos:'Pos A'}],guards:[],roles:[],categories:[],checklist:[]}});return true;}
+    if(url.pathname==='/api/reports'&&route.request().method()==='POST'){posts++;await new Promise(resolve=>setTimeout(resolve,300));await route.fulfill({status:201,json:{report:{id_laporan:9}}});return true;}
+    return false;
+  });
+  await page.goto('/laporan');
+  await page.getByRole('combobox',{name:'Pos kawalan',exact:true}).selectOption('1');
+  await page.getByLabel('Kandungan laporan (wajib)',{exact:true}).fill('Rondaan selesai');
+  await page.getByLabel('Tajuk laporan (wajib)',{exact:true}).fill('Rondaan');
+  await page.getByRole('button',{name:'Hantar laporan',exact:true}).evaluate(button=>{button.click();button.click();});
+  await expect(page.getByText('Laporan berjaya disimpan.',{exact:false})).toBeVisible();
+  expect(posts).toBe(1);
+});

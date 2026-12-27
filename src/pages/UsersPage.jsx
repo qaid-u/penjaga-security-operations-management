@@ -78,7 +78,7 @@ export function UsersPage({ auth }) {
         </form>
       </Card></div>
       
-      <div data-tour="pengguna-senarai"><Card title="Senarai Pengguna" action={<Input placeholder="Cari nama / username" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="sm:min-w-64" />}>
+      <div data-tour="pengguna-senarai"><Card title="Senarai Pengguna" action={<Input aria-label="Cari pengguna" placeholder="Cari nama / username" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="sm:min-w-64" />}>
         {filteredUsers.length ? filteredUsers.slice((currentPage - 1) * 10, currentPage * 10).map((u) => { 
           const isSelf = Number(u.id_pengguna) === Number(auth.user?.id_pengguna); 
           return (
@@ -90,7 +90,7 @@ export function UsersPage({ auth }) {
               </span>
               <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
                 <div className="min-w-0">
-                <Select value={u.id_peranan} disabled={isSelf} onChange={(e) => setRoleChange({ user: u, id_peranan: Number(e.target.value) })}>
+                <Select aria-label={`Peranan ${u.nama_penuh}`} value={u.id_peranan} disabled={isSelf} onChange={(e) => setRoleChange({ user: u, id_peranan: Number(e.target.value) })}>
                   {meta.roles.map((r) => <option key={r.id_peranan} value={r.id_peranan}>{r.nama_peranan}</option>)}
                 </Select>
                 {isSelf && <p className="mt-1 text-xs text-secondary-token">Peranan dan status akaun sendiri tidak boleh ditukar.</p>}

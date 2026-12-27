@@ -7,7 +7,8 @@ function configureDemo(targetDatabase = database) {
   if (require('node:fs').existsSync(localConfig)) {
     const local = JSON.parse(require('node:fs').readFileSync(localConfig,'utf8'));
     if(local.host!=='127.0.0.1' || local.port!==55435)throw new Error('Invalid isolated demo cluster configuration.');
-    delete process.env.DATABASE_URL;
+    // Empty, not deleted: a later dotenv load would restore the operational URL from backend/.env.
+    process.env.DATABASE_URL = '';
     Object.assign(process.env,{PGHOST:local.host,PGPORT:String(local.port),PGUSER:local.user,PGPASSWORD:local.password,PGDATABASE:targetDatabase});
   }
   if (process.env.DATABASE_URL) {

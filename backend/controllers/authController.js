@@ -36,6 +36,12 @@ const login = async (req, res) => {
       await logAudit(client, user.id_pengguna, 'LOGIN_BLOCKED', 'System', `Akaun disekat: ${username}`, 'Gagal');
       return res.status(403).json({ message: 'Akaun anda tidak aktif. Sila hubungi admin.' });
     }
+    // Admin resets revoke the entire current JWT second. Issue the replacement
+    // only once the reset boundary has passed, without relaxing revocation.
+    const validFrom = new Date(user.kata_laluan_ditukar ?? 0).getTime();
+    const delay = validFrom - Date.now();
+    if (delay > 2000) return res.status(503).json({ message: 'Sila cuba semula sebentar lagi.' });
+    if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay + 1));
     const token = signSession(user.id_pengguna, user.nama_pengguna, user.nama_peranan);
     const ip = req.ip || req.connection.remoteAddress;
     clearLoginAttempts(ip);

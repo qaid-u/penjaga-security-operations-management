@@ -4,7 +4,7 @@ const fs = require('fs');
 const fsPromises = require('fs/promises');
 const { randomUUID } = require('node:crypto');
 
-const uploadDir = path.join(__dirname, '..', 'uploads');
+const uploadDir = process.env.VERCEL === '1' ? path.join(require('node:os').tmpdir(), 'penjaga') : path.join(__dirname, '..', 'uploads');
 fs.mkdirSync(uploadDir, { recursive: true });
 
 const upload = multer({

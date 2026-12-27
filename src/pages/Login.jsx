@@ -34,7 +34,7 @@ export function Login({ auth }) {
       notifyError({ message: result.message }, result.message);
       return setError(result.message);
     }
-    notifySuccess('Login berjaya');
+    notifySuccess('Log masuk berjaya');
     navigate(result.role === ROLE.guard ? '/pengawal' : '/dashboard');
   };
 

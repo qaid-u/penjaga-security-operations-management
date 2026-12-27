@@ -46,6 +46,7 @@ export function DailyReport() {
   const queryClient = useQueryClient();
   // The confirmation renders under the long form, off screen on a phone.
   const savedRef = useRef(null);
+  const sendingRef = useRef(false);
   useEffect(() => { savedRef.current?.scrollIntoView({ block: 'center' }); }, [submitted]);
   
   const { data: metaData, isPending: metaPending, isError: metaError, refetch: retryMeta } = useQuery({
@@ -195,6 +196,7 @@ export function DailyReport() {
   
   const submit = (event) => {
     event.preventDefault();
+    if (sendingRef.current) return;
     const unansweredChecklist = meta.checklist.filter((item) => !getChecklistValue(item.id_checklist)?.jawapan);
     if (unansweredChecklist.length) {
       notifyError({ message: `Sila jawab semua checklist. ${unansweredChecklist.length} item belum ditanda.` });
@@ -209,7 +211,9 @@ export function DailyReport() {
     (form.lampiran_fail || []).forEach((file) => body.append('lampiran_fail', file));
 
     
-    submitMutation.mutate(body);
+    // isPending updates only on the next render, which a double tap can beat.
+    sendingRef.current = true;
+    submitMutation.mutate(body, { onSettled: () => { sendingRef.current = false; } });
   };
   
 
@@ -245,7 +249,7 @@ export function DailyReport() {
                   <div className="grid gap-2 sm:grid-cols-3">
                     {['Ya', 'Tidak', 'Tidak Berkaitan'].map((answer) => <ChecklistChoice key={answer} active={current === answer} aria-label={`${item.nama_checklist}: ${answer}`} onClick={() => setChecklist(item.id_checklist, 'jawapan', answer)}>{answer}</ChecklistChoice>)}
                   </div>
-                  <Input placeholder="Catatan jika perlu" value={getChecklistValue(item.id_checklist)?.catatan || ''} onChange={(e) => setChecklist(item.id_checklist, 'catatan', e.target.value)} />
+                  <Input aria-label={`Catatan: ${item.nama_checklist}`} placeholder="Catatan jika perlu" value={getChecklistValue(item.id_checklist)?.catatan || ''} onChange={(e) => setChecklist(item.id_checklist, 'catatan', e.target.value)} />
                 </div>
               );
             })}

@@ -37,7 +37,7 @@ export function AuthProvider({ children }) {
       setUser(data.user);
       return { ok: true, role: data.user.nama_peranan };
     } catch (error) {
-      return { ok: false, message: error.response?.data?.message || 'Login gagal' };
+      return { ok: false, message: error.response?.data?.message || (error.response ? 'Log masuk gagal. Cuba lagi.' : 'Pelayan tidak dapat dihubungi. Semak sambungan internet dan cuba lagi.') };
     } finally {
       setLoading(false);
     }
