@@ -253,7 +253,7 @@ export function EvidencePreview({ value }) {
   const documentPaths = paths.filter((path) => !/\.(jpe?g|png|webp)$/i.test(path));
   return (
     <section>
-      <p className="document-section-title">Bukti Bergambar</p>
+      <h5 className="document-section-title">Bukti Bergambar</h5>
       {imagePaths.length ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {imagePaths.map((path, index) => (
