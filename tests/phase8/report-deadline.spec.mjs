@@ -42,11 +42,11 @@ test('before the deadline: day, duty, deadline with time left and the next duty'
 });
 
 test('last hour: a written warning, not only a colour', async ({ page }) => {
-  const { panel } = await open(page, { at: '2026-12-28T15:20:00', duties: [duty('2026-12-28', '08:00', '16:00')]   await expect(page.getByText('tidak sepadan dengan masa')).toHaveCount(0);
-});
+  const { panel } = await open(page, { at: '2026-12-28T15:20:00', duties: [duty('2026-12-28', '08:00', '16:00')] });
   await expect(panel.getByRole('status')).toHaveText('Amaran: kurang 1 jam lagi. Hantar laporan sebelum tugasan tamat.');
   await expect(panel.getByRole('status').locator('svg')).toHaveCount(1);
   await expect(panel).toContainText('Baki masa: 40 minit');
+  await expect(page.getByText('tidak sepadan dengan masa')).toHaveCount(0);
 });
 
 test('past the deadline a late report still goes through, then shows as sent', async ({ page }) => {
