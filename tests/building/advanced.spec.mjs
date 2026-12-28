@@ -38,7 +38,7 @@ async function setup(page, role = 'Pentadbir Sistem') {
 }
 
 test('official post filters focus modeled exterior features and retain independent camera controls',async({page})=>{
-  await setup(page);const models=[];page.on('request',(r)=>{if(r.url().endsWith('.glb'))models.push(r.url());});
+  await setup(page);const models=[];page.on('request',(r)=>{if(/\.glb(\.gz)?$/.test(r.url()))models.push(r.url());});
   await page.goto('/3d-command-centre');await expect(page.locator('canvas')).toBeVisible();
   await expect(page.getByLabel('Pos keselamatan bangunan').locator('option')).toHaveCount(8);
   const initialModelRequests=models.length; // React StrictMode can abort one initial development fetch.

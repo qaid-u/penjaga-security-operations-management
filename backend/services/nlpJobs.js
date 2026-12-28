@@ -81,6 +81,22 @@ async function runOne(pool){
   }
   return true;
 }
+async function recoverLeases(pool){
+  await pool.query("update tbl_job_nlp set status=case when attempts<3 then 'pending' else 'failed' end,locked_at=null,lease_token=null,last_error='LEASE_EXPIRED' where status='processing' and locked_at<now()-interval '3 minutes'");
+}
+// Serverless hosts have no interval worker, so one call clears the queue and waits out the 10-second retry delay.
+async function drain(pool,{budgetMs=40000,pauseMs=2000}={}){
+  const deadline=Date.now()+budgetMs;let processed=0;
+  if(!await schemaReady(pool))return {processed,waiting:0};
+  await recoverLeases(pool);
+  for(;;){
+    const worked=Date.now()<deadline&&await runOne(pool);
+    if(worked){processed++;continue;}
+    const waiting=(await pool.query("select count(*)::int as n from tbl_job_nlp where status='pending'")).rows[0].n;
+    if(!waiting||Date.now()+pauseMs>=deadline)return {processed,waiting};
+    await new Promise(resolve=>setTimeout(resolve,pauseMs));
+  }
+}
 function startWorker(pool){
   if(workers.has(pool)||process.env.NLP_WORKER_ENABLED==='false')return ()=>{};
   let active=false;let stopped=false;
@@ -88,12 +104,17 @@ function startWorker(pool){
     if(active||stopped)return;active=true;
     try{
       if(!await schemaReady(pool))return;
-      await pool.query("update tbl_job_nlp set status=case when attempts<3 then 'pending' else 'failed' end,locked_at=null,lease_token=null,last_error='LEASE_EXPIRED' where status='processing' and locked_at<now()-interval '3 minutes'");
+      await recoverLeases(pool);
       await runOne(pool);
     }catch(error){if(error.code!=='42P01')console.error('NLP worker unavailable:',error.code||error.name);}finally{active=false;}
   };
   const timer=setInterval(()=>{tick();},1500);timer.unref();
   const stop=()=>{stopped=true;clearInterval(timer);workers.delete(pool);};workers.set(pool,{tick,stop});return stop;
 }
-function wakeWorker(pool){const worker=workers.get(pool);if(worker)setImmediate(worker.tick);}
-module.exports={enqueue,saveAnalysis,runOne,startWorker,wakeWorker,schemaReady,hash,inputHash,PIPELINE_VERSION};
+function wakeWorker(pool){
+  if (process.env.VERCEL === '1') {
+    require('@vercel/functions').waitUntil(drain(pool).catch(error => console.error('NLP drain', error.code || error.name)));
+    return;
+  }
+  const worker=workers.get(pool);if(worker)setImmediate(worker.tick);}
+module.exports={enqueue,saveAnalysis,runOne,drain,startWorker,wakeWorker,schemaReady,hash,inputHash,PIPELINE_VERSION};

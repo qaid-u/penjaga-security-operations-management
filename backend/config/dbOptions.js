@@ -8,7 +8,7 @@ function dbOptions(env = process.env) {
   const options = {
     connectionTimeoutMillis:5000,
     idleTimeoutMillis:30000,
-    max:10,
+    max:env.VERCEL === '1' ? 3 : 10,
     application_name:'penjaga-api',
     options:env.PGOPTIONS || '-c timezone=Asia/Kuala_Lumpur',
   };

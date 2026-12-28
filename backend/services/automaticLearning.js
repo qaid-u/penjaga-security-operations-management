@@ -117,5 +117,10 @@ function startAutoTrainer(pool){
   const tick=async()=>{if(running||stopped)return;running=true;try{await runTraining(pool);}catch(error){console.error('Automatic training unavailable:',error.code||error.name);}finally{running=false;}};
   const timer=setInterval(tick,30000);timer.unref();const stop=()=>{stopped=true;clearInterval(timer);workers.delete(pool);};workers.set(pool,{tick,stop});return stop;
 }
-function wakeAutoTrainer(pool){const worker=workers.get(pool);if(worker)setImmediate(worker.tick);}
+function wakeAutoTrainer(pool){
+  if (process.env.VERCEL === '1') {
+    require('@vercel/functions').waitUntil(runTraining(pool).catch(error => console.error('runTraining', error.code || error.name)));
+    return;
+  }
+  const worker=workers.get(pool);if(worker)setImmediate(worker.tick);}
 module.exports={ready,validationReady,confirmedCategory,captureLabel,activeModel,eligibleLabels,runTraining,startAutoTrainer,wakeAutoTrainer,digest,family,partition};

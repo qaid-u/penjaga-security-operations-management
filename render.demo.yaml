@@ -28,7 +28,7 @@ services:
       - key: PGSSLMODE
         value: disable
       - key: FRONTEND_URL
-        value: https://penjaga-security-preview.vercel.app
+        value: https://penjaga-security-preview.vercel.app,https://penjaga.seladevs.my
       - key: JWT_SECRET
         generateValue: true
 

@@ -160,8 +160,6 @@ test('security controls through real APIs on a disposable schema',async t=>{
       assert.equal((await reset(3)).status,200);
       assert.equal((await send('/api/auth/me',{token:before})).status,401);
       assert.equal((await login('guard')).status,401);
-      // Sessions from the reset's own second are rejected, so wait it out before using the new one.
-      await new Promise(resolve=>setTimeout(resolve,1100));
       const renewed=await login('guard',temporary);
       assert.equal(renewed.status,200);
       assert.equal((await send('/api/auth/me',{token:renewed.data.token})).status,200);

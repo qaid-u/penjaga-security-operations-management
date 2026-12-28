@@ -267,3 +267,23 @@ test('prefixed Malay break-in and theft wording is rated High or above without m
   assert.equal(run('Tiada sesiapa menceroboh kawasan.').riskLevel, 'Unknown');
   assert.equal(analyzeText({ text: 'Kelakuan lelaki itu mencurigakan.', categories: [{ name: 'Kehilangan Aset', priority: 'High', keywords: ['curi'] }] }).riskLevel, 'Unknown');
 });
+
+test('emergency wording always reaches an alerting risk, except when negated or a drill', () => {
+  for (const [text, risk] of [
+    ['Panggilan ugutan bom diterima, bangunan dikosongkan dan polis dimaklumkan.', 'Critical'],
+    ['Bungkusan mencurigakan disyaki bom ditemui di lobi.', 'Critical'],
+    ['Letupan kuat berlaku di bilik elektrik.', 'Critical'],
+    ['Gas bocor di dapur kafe, bau sangat kuat.', 'Critical'],
+    ['Pelawat pengsan, tidak bernafas, CPR diberikan.', 'Critical'],
+    ['Seorang wanita diserang dan cedera di tempat parkir.', 'High'],
+    ['Tiada kebakaran, tetapi pelawat pengsan di lobi.', 'Critical'],
+  ]) {
+    const result = run(text);
+    assert.equal(result.riskLevel, risk, text);
+    assert.notEqual(result.topCategory, 'Rondaan Biasa', text);
+    assert.ok(result.sourceChecks.findings.some(item => item.code === 'emergency_wording'), text);
+  }
+  for (const text of ['Tiada letupan dan tiada kecederaan dilaporkan.', 'Latihan bom dijalankan pada jam 10 pagi.', 'Bomba membuat lawatan pemeriksaan biasa.']) {
+    assert.ok(!['High', 'Critical'].includes(run(text).riskLevel), text);
+  }
+});

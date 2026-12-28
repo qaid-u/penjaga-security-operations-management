@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { fitUpload } from '../utils/uploadLimit';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api', // Dynamic backend API URL
@@ -8,7 +9,8 @@ const api = axios.create({
 });
 
 api.interceptors.request.use(
-  (config) => {
+  async (config) => {
+    if (config.data instanceof FormData) config.data = await fitUpload(config.data);
     const token = localStorage.getItem('token');
     if (token) {
       config.headers['Authorization'] = `Bearer ${token}`;

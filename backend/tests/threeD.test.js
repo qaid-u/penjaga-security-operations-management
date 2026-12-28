@@ -3,7 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-require('dotenv').config({ path: path.join(__dirname, '../.env') });
+require('../scripts/phase5-demo-config').configureDemo();
 const pool = require('../config/db');
 const { createService, period, positiveId, validDate } = require('../services/threeDService');
 

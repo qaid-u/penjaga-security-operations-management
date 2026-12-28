@@ -23,6 +23,7 @@
     "seed:demo": "node scripts/seed-demo-records.js"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.5",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",

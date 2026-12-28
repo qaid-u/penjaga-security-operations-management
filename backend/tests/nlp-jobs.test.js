@@ -161,6 +161,28 @@ test('durable analysis jobs and report intelligence use an isolated synthetic sc
       await runJob();
       assert.equal((await pool.query('select status from tbl_job_nlp where id_job=$1',[job.id_job])).rows[0].status,'completed');
     });
+    await t.test('scheduled run needs its secret, then clears stalled and retrying jobs',async()=>{
+      const cron=async authorization=>{const response=await fetch(base+'/api/cron/nlp',{headers:authorization?{Authorization:authorization}:{}});return {status:response.status,data:await response.json()};};
+      const previous=process.env.CRON_SECRET;
+      try{
+        delete process.env.CRON_SECRET;assert.equal((await cron('Bearer undefined')).status,401);assert.equal((await cron('Bearer ')).status,401);
+        process.env.CRON_SECRET='short';assert.equal((await cron('Bearer short')).status,401);
+        process.env.CRON_SECRET='synthetic-cron-secret';
+        assert.equal((await cron()).status,401);assert.equal((await cron('Bearer wrong-cron-secret-value')).status,401);
+        await pool.query("update tbl_job_nlp set status='failed' where status in ('pending','processing')");
+        const source=(await pool.query("select * from tbl_laporan_harian where tajuk_laporan='DEMO Mixed events'")).rows[0];
+        const add=async(pipeline,extra)=>(await pool.query(`insert into tbl_job_nlp(id_laporan,input_hash,pipeline_version,requested_by) values($1,$2,$3,3) returning id_job`,[source.id_laporan,jobs.inputHash(source),`${jobs.PIPELINE_VERSION}:${pipeline}`])).rows[0].id_job;
+        const waiting=await add('waiting'),retrying=await add('retrying'),stalled=await add('stalled');
+        await pool.query("update tbl_job_nlp set attempts=1,available_at=now()+interval '1 second' where id_job=$1",[retrying]);
+        await pool.query("update tbl_job_nlp set status='processing',attempts=1,locked_at=now()-interval '4 minutes',lease_token=gen_random_uuid() where id_job=$1",[stalled]);
+        assert.equal((await pool.query("select count(*)::int n from tbl_job_nlp where id_job=any($1) and status='completed'",[[waiting,retrying,stalled]])).rows[0].n,0);
+        assert.deepEqual(await cron('Bearer synthetic-cron-secret'),{status:200,data:{processed:3,waiting:0}});
+        assert.equal((await pool.query("select count(*)::int n from tbl_job_nlp where id_job=any($1) and status='completed'",[[waiting,retrying,stalled]])).rows[0].n,3);
+        assert.deepEqual((await cron('Bearer synthetic-cron-secret')).data,{processed:0,waiting:0});
+        await add('late');
+        assert.deepEqual(await jobs.drain(pool,{budgetMs:0}),{processed:0,waiting:1});
+      }finally{if(previous===undefined)delete process.env.CRON_SECRET;else process.env.CRON_SECRET=previous;}
+    });
   }finally{
     if(server)await new Promise(resolve=>server.close(resolve));
     await pool.end();

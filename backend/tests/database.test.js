@@ -9,6 +9,11 @@ const {dbOptions}=require('../config/dbOptions');
 const {loadMigrations,migrationStatus,migrate}=require('../database/migrate');
 const {clientEnvironment}=require('../scripts/backup-database');
 
+test('no module loaded by this file can point the tests back at an operational database',()=>{
+  const options=dbOptions();
+  assert.ok(['localhost','127.0.0.1','::1','[::1]'].includes(options.connectionString?new URL(options.connectionString).hostname:options.host));
+});
+
 test('connections are provider neutral, bounded and default to Malaysian civil time',()=>{
   const local=dbOptions({DATABASE_URL:'postgresql://user:fixture@localhost/db'});
   assert.equal(local.ssl,false);assert.equal(local.max,10);assert.equal(local.options,'-c timezone=Asia/Kuala_Lumpur');

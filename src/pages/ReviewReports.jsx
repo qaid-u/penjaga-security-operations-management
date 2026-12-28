@@ -176,6 +176,7 @@ export function ReviewReports({ auth }) {
                     {pinnedReports.includes(r.id_laporan) && <Badge>Dipin</Badge>}
                     <Badge tone={statusTone(r.status_laporan)}>{r.status_laporan}</Badge>
                     <Badge tone={r.tahap_risiko}>{r.tahap_risiko}</Badge>
+                    {r.lewat && <Badge tone="Medium">Lewat</Badge>}
                   </div>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">

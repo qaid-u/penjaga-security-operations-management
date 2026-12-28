@@ -26,7 +26,7 @@ async function setup(page, { role = 'Pentadbir Sistem', delayBuilding = '', noWe
   const calls = [];
   const models = [];
   page.on('request', (request) => {
-    if (new URL(request.url()).pathname.endsWith('.glb')) models.push(new URL(request.url()).pathname);
+    if (/\.glb(\.gz)?$/.test(new URL(request.url()).pathname)) models.push(new URL(request.url()).pathname.replace(/\.gz$/, ''));
   });
   const rowsFor = (building) => building.hotspots.map((post, index) => ({
     id_lokasi: 100 + modeledBuildings.indexOf(building) * 10 + index,
@@ -172,7 +172,7 @@ test('dashboard navigation opens 3D without preloading models and gallery is opt
 test('one unavailable model does not block another building or retain its error', async ({ page }) => {
   await setup(page);
   const failedPath = pathOf(getBuilding('BDARA').modelUrl);
-  await page.route(`**${failedPath}`, (route) => route.fulfill({ status: 503, body: 'unavailable' }));
+  await page.route(`**${failedPath}*`, (route) => route.fulfill({ status: 503, body: 'unavailable' }));
   await page.goto('/3d-command-centre?building=BDARA');
   await expect(page.getByRole('alert').filter({ hasText: 'HTTP 503' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Pilih bangunan', exact: true }).selectOption('UTC_JOHOR');

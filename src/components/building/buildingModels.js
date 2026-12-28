@@ -27,7 +27,7 @@ export const modeledBuildings = choices.map(([id, modelId, shortName, region, ac
     name: identity.name || identity.building,
     postCount: identity.posts.length,
     hotspots: identity.posts.map((post, index) => ({ ...post, number: index+1,
-      area: post.floor || 'Aras belum disahkan', description: `${post.section}. Kedudukan 3D belum disahkan.`,
+      area: post.floor || 'Aras belum disahkan', description: `${post.section}.`,
       position: null, positionStatus: 'unconfirmed' })),
   };
 });

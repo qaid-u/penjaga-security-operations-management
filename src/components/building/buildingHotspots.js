@@ -16,7 +16,7 @@ export const exteriorLandmarks = [
 export const buildingIdentity = catalogue;
 export const buildingHotspots = catalogue.posts.map((post, index) => ({
   ...post, number: index + 1, area: post.floor || 'Aras belum disahkan',
-  description: `${post.section}. Kedudukan 3D belum disahkan.`,
+  description: `${post.section}.`,
   position: null, positionStatus: 'unconfirmed',
 }));
 

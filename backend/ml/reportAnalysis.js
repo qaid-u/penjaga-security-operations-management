@@ -19,6 +19,11 @@ const patterns = {
   'keselamatan fizikal': ['tidak berkunci', 'pintu terbuka', 'pagar terbuka', 'laluan kecemasan terhalang', 'unlocked', 'door left open', 'blocked emergency exit'],
   'kerosakan kemudahan': ['rosak', 'tidak berfungsi', 'tidak beroperasi', 'tersekat', 'broken', 'not working', 'out of order', 'malfunction'],
 };
+// Threats to life that no incident category covers. They set a minimum risk so the chief is always alerted.
+const emergencyPatterns = {
+  Critical: ['bom', 'bomb', 'letupan', 'meletup', 'explosion', 'gas bocor', 'kebocoran gas', 'gas leak', 'pengsan', 'tidak sedarkan diri', 'tidak bernafas', 'sesak nafas', 'serangan jantung', 'cpr', 'unconscious', 'not breathing', 'heart attack', 'meninggal dunia', 'mayat', 'bersenjata', 'bersenjatakan', 'parang', 'tembakan', 'ditembak', 'menembak', 'gunshot', 'lemas', 'terkena renjatan'],
+  High: ['cedera', 'kecederaan', 'parah', 'berdarah', 'luka', 'patah kaki', 'patah tangan', 'ambulans', 'ambulance', 'injured', 'bleeding', 'diserang', 'attacked', 'ditikam', 'pisau', 'knife', 'terperangkap'],
+};
 const suspectedPattern = /\b(?:disyaki|mengesyaki|syak|dipercayai|mungkin|kemungkinan|mencurigakan|suspect|suspects|suspected|suspecting|possibly|possible|suspicious|maybe|perhaps|uncertain|unsure|unconfirmed)\b|\b(?:belum|tidak|tak|kurang)\s+pasti\b|\b(?:belum|tidak)\s+(?:(?:dapat|boleh)\s+)?(?:dipastikan|disahkan)\b|\bnot\s+(?:yet\s+)?(?:confirmed|verified|certain)\b/iu;
 
 function span(text, start, end, extra = {}) { return { text: text.slice(start, end), start, end, ...extra }; }
@@ -289,16 +294,28 @@ function analyzeText({ text = '', categories = [], locations = [], model = null 
   if (!selected && routine && events.some(item => item.category === routine.name && item.status === 'reported')) {
     selected = { ...routine, score: 10, evidence: events.filter(item => item.category === routine.name), uniqueWords: [] }; decisionSource = 'context_keyword';
   }
+  const emergencies = Object.entries(emergencyPatterns).flatMap(([risk, words]) => words.flatMap(word => matches(text, word, { kind: 'emergency', risk })))
+    .map(item => contextOf(text, item, parts)).filter(item => item.status === 'reported' || item.status === 'suspected');
+  if (emergencies.length) {
+    // A category guessed without any wording to support it would mislead the reviewer here.
+    if (selected && (!selected.evidence.length || selected.name === routine?.name)) { selected = null; decisionSource = 'unknown'; }
+    if (!affirmative.length) eventStatus = emergencies.some(item => item.status === 'reported') ? 'reported' : 'suspected';
+  }
   const topCategory = selected?.name || (eventStatus === 'negated' && routine ? routine.name : 'Unknown');
   let riskScore = selected ? Math.min(100, Math.max(0, selected.score)) : 0;
   let riskLevel = selected ? level(riskScore) : 'Unknown';
   if (['negated', 'drill', 'unclear'].includes(eventStatus) && !affirmative.length) { riskScore = 0; riskLevel = 'Unknown'; }
+  if (emergencies.length) {
+    riskScore = Math.max(riskScore, priorityScore[emergencies.some(item => item.risk === 'Critical') ? 'Critical' : 'High']);
+    riskLevel = level(riskScore);
+  }
   const extraction = { times: extractTimes(text), locations: extractLocations(text, locations), assets: extractAssets(text), actions: extractActions(text) };
   const findings = [];
   const add = (code, message, item) => findings.push({ code, message, ...(item ? { quote: item.text, start: item.start, end: item.end } : {}) });
   if (eventStatus === 'negated') add('negated_event', 'Sebutan insiden dinafikan dalam laporan; ia bukan pengesahan kejadian.', incidentEvents[0]);
   if (eventStatus === 'drill') add('drill_context', 'Laporan menyebut latihan atau simulasi. Sahkan konteks sebelum menetapkan keutamaan.', incidentEvents.find(item => item.status === 'drill'));
   if (eventStatus === 'suspected') add('suspected_event', 'Kejadian dinyatakan sebagai disyaki atau belum pasti.', uncertaintyEvidence[0] || affirmative[0]);
+  if (emergencies.length) add('emergency_wording', 'Laporan menyebut ancaman nyawa atau kecemasan. Sahkan dan bertindak segera.', emergencies[0]);
   if (eventStatus === 'unclear') add('unclear_event', 'Konteks kejadian belum dapat dipastikan daripada teks.');
   if (affirmative.length && incidentEvents.some(item => !['reported','suspected'].includes(item.status))) add('mixed_context', 'Laporan mempunyai sebutan kejadian dalam konteks berbeza. Semak petikan sebelum membuat keputusan.', incidentEvents.find(item => !['reported','suspected'].includes(item.status)));
   if (new Set(affirmative.map(item => item.category)).size > 1) add('multiple_incidents', 'Lebih daripada satu jenis kejadian disebut; kategori utama perlu disemak.');
@@ -310,7 +327,7 @@ function analyzeText({ text = '', categories = [], locations = [], model = null 
   if (!extraction.times.length) { missing.push('time'); questions.push('Pukul berapa pemeriksaan atau kejadian dilaporkan?'); }
   if (!extraction.locations.length) { missing.push('known_location'); questions.push('Adakah lokasi kejadian sepadan dengan zon yang tersedia?'); }
   if (!extraction.actions.length && affirmative.length) { missing.push('action'); questions.push('Apakah tindakan awal yang telah diambil?'); }
-  const evidence = uniqueSpans([...events, ...extraction.times, ...extraction.locations, ...extraction.actions, ...uncertaintyEvidence]).map(({ start, end, kind }) => span(text, start, end, { kind }));
+  const evidence = uniqueSpans([...events, ...emergencies, ...extraction.times, ...extraction.locations, ...extraction.actions, ...uncertaintyEvidence]).map(({ start, end, kind }) => span(text, start, end, { kind }));
   const first = parts.map(part => part.text.trim()).find(Boolean) || text.trim();
   const titleSource = selected?.evidence[0] ? parts.find(part => selected.evidence[0].start >= part.start && selected.evidence[0].start < part.end)?.text.trim() || first : first;
   const title = titleSource.split(/\s+/u).slice(0, 12).join(' ').slice(0, 120);

@@ -237,6 +237,9 @@ app.get('/api/posts', auth, requireRole(roles.admin), async (req, res) => {
 app.post('/api/posts', auth, requireRole(roles.admin), async (req, res) => {
   const { nama_pos, nama_bangunan, lokasi, waktu_operasi } = req.body;
   if (typeof nama_pos !== 'string' || !nama_pos.trim()) return res.status(400).json({ message: 'Nama pos diperlukan' });
+  if (!fits(nama_pos, 120) || [[nama_bangunan, 120], [lokasi, 1000], [waktu_operasi, 80]].some(([value, max]) => value != null && value !== '' && !fits(value, max))) {
+    return res.status(400).json({ message: 'Maklumat pos terlalu panjang atau tidak sah' });
+  }
   let client;
   try {
     client = await pool.connect();
@@ -333,6 +336,9 @@ app.use((err, req, res, _next) => {
   res.status(status).json({ message });
 });
 
+if (process.env.VERCEL === '1') {
+  module.exports = app;
+} else {
 const server = app.listen(port, host, () => console.log(`Penjaga API Server running on port ${port}`));
 const stopNlpWorker = require('./services/nlpJobs').startWorker(pool);
 server.on('close', stopNlpWorker);
@@ -340,3 +346,5 @@ const stopAutoTrainer=require('./services/automaticLearning').startAutoTrainer(p
 server.on('close',stopAutoTrainer);
 
 module.exports = server;
+
+}

@@ -51,7 +51,7 @@ test('chief has access on mobile and can select locations with keyboard', async 
   await page.screenshot({ path: 'design/3d-models/suk/djm-posts-mobile.png', fullPage: true });
 });
 test('guard is denied without fetching the model and anonymous users reach login', async ({ page }) => {
-  const requests = []; page.on('request', (r) => { if (r.url().endsWith('.glb')) requests.push(r.url()); });
+  const requests = []; page.on('request', (r) => { if (/\.glb(\.gz)?$/.test(r.url())) requests.push(r.url()); });
   await auth(page, 'Pengawal Keselamatan'); await page.goto(url);
   await expect(page.getByRole('heading', { name: 'Akses Tidak Dibenarkan' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Pusat Kawalan 3D' })).toHaveCount(0);
@@ -63,9 +63,9 @@ test('guard is denied without fetching the model and anonymous users reach login
 });
 test('download failure has a working retry', async ({ page }) => {
   await auth(page, 'Pentadbir Sistem');
-  await page.route('**/models/Bangunan_SUK.glb', (route) => route.fulfill({ status: 503, body: 'unavailable' }));
+  await page.route('**/models/Bangunan_SUK.glb*', (route) => route.fulfill({ status: 503, body: 'unavailable' }));
   await page.goto(url); await expect(page.getByRole('alert')).toContainText('HTTP 503');
-  await page.unroute('**/models/Bangunan_SUK.glb'); await page.getByRole('button', { name: 'Cuba lagi' }).click();
+  await page.unroute('**/models/Bangunan_SUK.glb*'); await page.getByRole('button', { name: 'Cuba lagi' }).click();
   await expect(page.locator('canvas')).toBeVisible();
 });
 test('unsupported WebGL produces an explanation', async ({ page }) => {
