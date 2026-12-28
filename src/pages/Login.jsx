@@ -10,7 +10,7 @@ const base=import.meta.env.BASE_URL;
 const previewOnly = import.meta.env.VITE_PREVIEW_ONLY === 'true';
 // Only for a demo server with its own dummy database; never set this on the live system.
 const demoLogin = import.meta.env.VITE_DEMO_LOGIN === 'true';
-const demoAccounts = [['Pentadbir', 'admin'], ['Ketua', 'ketua'], ['Pengawal', 'amir']];
+const demoAccounts = [['Pentadbir', 'pentadbir.razak'], ['Ketua', 'ketua.halim'], ['Pengawal', 'pengawal.aiman']];
 // The live system links to that separate demo site.
 const demoUrl = import.meta.env.VITE_DEMO_URL;
 // The 3D backdrop is decorative but costs several MB, so phones and data-saver users keep the still image.

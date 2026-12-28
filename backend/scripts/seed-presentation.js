@@ -96,8 +96,9 @@ async function insert(client, table, idColumn, values, ids) {
   return row;
 }
 
-async function seedPresentation(db, { now = new Date(), outDir = OUT_DIR } = {}) {
-  const files = [path.join(outDir, CREDENTIALS), path.join(outDir, MANIFEST)];
+// publicPassword is for the demo server only: every show account gets it and no credential or manifest file is written.
+async function seedPresentation(db, { now = new Date(), outDir = OUT_DIR, publicPassword } = {}) {
+  const files = publicPassword ? [] : [path.join(outDir, CREDENTIALS), path.join(outDir, MANIFEST)];
   if (files.some(file => fs.existsSync(file))) throw new Error(`Data persembahan sudah dimuatkan: fail wujud dalam ${outDir}`);
   const stamp = localStamp(now);
   const today = stamp.slice(0, 10);
@@ -128,7 +129,7 @@ async function seedPresentation(db, { now = new Date(), outDir = OUT_DIR } = {})
     const credentials = [];
     const users = [];
     for (const [username, name, role] of ACCOUNTS) {
-      const password = randomPassword(username);
+      const password = publicPassword || randomPassword(username);
       const { rows: [{ id_peranan }] } = await client.query('select id_peranan from tbl_peranan where nama_peranan=$1', [role]);
       const user = await insert(client, 'tbl_pengguna', 'id_pengguna', { id_peranan, nama_penuh: name, nama_pengguna: username,
         emel: `${username}@penjaga.example`, kata_laluan: await bcrypt.hash(password, 10) });
@@ -223,9 +224,10 @@ async function seedPresentation(db, { now = new Date(), outDir = OUT_DIR } = {})
     await logAudit(client, null, 'LOAD_PRESENTATION_DATA', 'Data persembahan', 'Data persembahan dimuatkan');
 
     // Written before COMMIT, so committed accounts are never left without their passwords and manifest.
-    fs.mkdirSync(outDir, { recursive: true });
-    for (const [file, content] of [[files[0], `${credentials.join('\n')}\n`], [files[1], JSON.stringify(manifest, null, 2)]]) {
-      fs.writeFileSync(file, content, { flag: 'wx', mode: 0o600 });
+    const contents = [`${credentials.join('\n')}\n`, JSON.stringify(manifest, null, 2)];
+    if (files.length) fs.mkdirSync(outDir, { recursive: true });
+    for (const [i, file] of files.entries()) {
+      fs.writeFileSync(file, contents[i], { flag: 'wx', mode: 0o600 });
       written.push(file);
     }
     await client.query('commit');

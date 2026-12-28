@@ -29,5 +29,5 @@ test('the demo site waits for its server, then logs in with one click', async ({
   await expect(chief).toBeEnabled({ timeout: 10000 });
   await page.screenshot({ path: info.outputPath('demo-login.png') });
   await chief.click();
-  await expect.poll(() => sent?.username).toBe('ketua');
+  await expect.poll(() => sent?.username).toBe('ketua.halim');
 });

@@ -53,6 +53,16 @@ Switch over in this order:
 
 To roll back, move the domain back to `penjaga-security-preview`, or promote the previous `penjaga` deployment in Vercel.
 
+## Public demo server
+
+`render.demo.yaml` runs `backend/scripts/demo-start.js` against its own dummy database. It shows the same fictional data as the official site's presentation set (`seed-presentation.js`): six show accounts, two weeks of duties, 24 reports with follow-ups and notifications. No official record is copied.
+
+On the first start of each Malaysian day the script **drops every table** in the demo database and rebuilds it in one transaction, dated to that day. A failed rebuild changes nothing and the next start tries again. Later starts on the same day keep the data, including visitors' changes. A server that stays awake past midnight rebuilds at its next restart; restarting it also does not undo same-day changes.
+
+The rebuild needs `DEMO_SEED=true` and refuses a Supabase host. Never set `DEMO_SEED` on a database that holds real records.
+
+The show accounts (`pentadbir.razak`, `ketua.halim`, `pengawal.aiman`, used by the one-click buttons, and three more guards) and the seed accounts (`admin`, `ketua`, `amir`, `siti`, `kumar`) all use the public demo password from the README.
+
 ## PostgreSQL on a separate host
 
 Express accepts either `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`, or a private `DATABASE_URL`. Use verified TLS for remote database connections. URL connections in production verify certificates by default; provide `PGSSL_CA` when your database requires a private CA. `PGSSLMODE=disable` is for an explicitly trusted internal connection. No hostname-specific connection rules are used.
