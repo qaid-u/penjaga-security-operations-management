@@ -147,7 +147,7 @@ export function ReviewReports({ auth }) {
           <Input aria-label="Cari laporan" placeholder="Cari tajuk, pengawal, pos" value={reviewFilters.search} onChange={(e) => changeFilters({ ...reviewFilters, search: e.target.value })} />
           <Button type="button" variant="ghost" disabled={isFetching} onClick={() => refetch()}><RefreshCw size={16} className={isFetching?'ops-spin':''}/><span className="ops-refresh-label">{isFetching ? 'Memuatkan...' : 'Muat semula'}</span></Button>
         </div>
-        <details className="workspace-disclosure mb-5">
+        <details className="workspace-disclosure review-filters mb-5">
           <summary><Filter size={15} className="inline mr-2"/>Penapis tambahan <span className="workspace-filter-count">{[reviewFilters.post,reviewFilters.shift,reviewFilters.risk,reviewFilters.date,attentionOnly].filter(Boolean).length || 'Tiada'} aktif</span></summary>
           <div className="workspace-filter-options">
             <Field label="Pos kawalan"><Select value={reviewFilters.post} onChange={(e) => changeFilters({ ...reviewFilters, post: e.target.value })}><option value="">Semua pos</option>{postOptions.map((post) => <option key={post.id_pos} value={post.id_pos}>{post.nama_pos}</option>)}</Select></Field>
@@ -166,20 +166,20 @@ export function ReviewReports({ auth }) {
           <>
             <p className="mb-3 text-sm text-secondary-token">{data?.meta?.total ?? reports.length} laporan · Halaman {page} daripada {totalPages}</p>
             <div data-tour="semak-senarai">{visibleReports.length ? visibleReports.map((r) => (
-              <article key={r.id_laporan} className="workspace-record">
-                <div className="flex flex-wrap justify-between gap-2">
+              <article key={r.id_laporan} className="workspace-record review-record">
+                <div className="review-head flex flex-wrap justify-between gap-2">
                   <div>
                     <h3>{r.tajuk_laporan}</h3>
                     <p className="text-data">{r.nama_penuh} - {r.nama_pos} - {r.tarikh_laporan?.slice(0, 10)} {r.masa_laporan}</p>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="review-badges flex flex-wrap gap-2">
                     {pinnedReports.includes(r.id_laporan) && <Badge>Dipin</Badge>}
                     <Badge tone={statusTone(r.status_laporan)}>{r.status_laporan}</Badge>
                     <Badge tone={r.tahap_risiko}>{r.tahap_risiko}</Badge>
                     {r.lewat && <Badge tone="Medium">Lewat</Badge>}
                   </div>
                 </div>
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div className="review-badges mt-3 flex flex-wrap gap-2">
                   {['pending', 'processing'].includes(r.analysis_status) && <Badge>Sedang dianalisis</Badge>}
                   {r.analysis_status === 'failed' && <Badge>Analisis belum selesai</Badge>}
                   {r.nlp_metadata?.sourceChecks?.status === 'needs_review' && <Badge tone="Medium">Perhatian semakan teks</Badge>}

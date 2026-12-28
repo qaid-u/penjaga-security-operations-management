@@ -36,6 +36,7 @@ test('phone user management fits the screen with fields that do not trigger zoom
   const sizes = await page.locator('main input, main select').evaluateAll((fields) => fields.map((field) => parseFloat(getComputedStyle(field).fontSize)));
   expect(sizes.length).toBeGreaterThan(0);
   expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16);
+  await page.getByRole('button', { name: 'Buka borang' }).click();
   const toggle = await page.getByRole('button', { name: 'Tunjuk kata laluan' }).boundingBox();
   // Rounded because a centred control can measure a fraction under its CSS size.
   expect(Math.round(Math.min(toggle.width, toggle.height))).toBeGreaterThanOrEqual(44);

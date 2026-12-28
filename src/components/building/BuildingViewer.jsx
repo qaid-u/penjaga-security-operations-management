@@ -13,7 +13,7 @@ import { ROLE } from '../../utils/helpers';
 import { use3DOperations } from './use3DOperations';
 import { OperationalToolbar } from './OperationalToolbar';
 import { LocationMappingPanel } from './LocationMappingPanel';
-import { indicator } from './operationalIndicators';
+import { indicator, modes } from './operationalIndicators';
 import { AdvancedFilters } from './AdvancedFilters';
 import { emptyFilters, klDay } from './operationalFilters';
 import { OperationalAnalytics } from './OperationalAnalytics';
@@ -68,6 +68,7 @@ function LoadedViewer({ onRetry, supported, building, initialPost }) {
   const operations = use3DOperations(selected, period, filters, mode, page, building.id);
   const locationIndicator = (id) => indicator(operations.overview.data?.locations.find((item) => item.hotspot_id === id), mode, operations.overview.isError || operations.overview.isPending);
   const [lost, setLost] = useState(false);
+  const [controlsOpen, setControlsOpen] = useState(false);
   const [phone] = useState(() => window.matchMedia(buildingConfig.phoneQuery).matches);
   const [command, setCommand] = useState({ reset: 0, zoom: null, preset: initialPost ? 'selected' : 'overview' });
   const viewData = data || { hotspots: building.hotspots, zones: [] };
@@ -105,6 +106,9 @@ function LoadedViewer({ onRetry, supported, building, initialPost }) {
     requestAnimationFrame(() => { const node = document.getElementById(['reports','high_critical','unmapped_reports','open_actions','completed_actions'].includes(key) ? 'incident-history' : 'building-location-list'); node?.focus({ preventScroll: true }); node?.scrollIntoView({ block:'nearest' }); });
   };
   const visibleHotspots = viewData.hotspots.filter((h) => !filters.zone || filters.zone === h.id);
+  // Phones start with the period and filters closed, so the heading has to say what is applied.
+  const showControls = controlsOpen || operations.overview.isError;
+  const activeFilter = [viewData.hotspots.find((item) => item.id === filters.zone)?.name || 'Semua pos', filters.mapping !== 'all' && (filters.mapping === 'linked' ? 'pos dipautkan' : 'pos tanpa pautan'), filters.post && `pos #${filters.post}`, ...(mode === 'incidents' || mode === 'followup' ? [filters.risk, filters.category, filters.report_status, filters.action_status] : [])].filter(Boolean).join(' · ');
   const modelState = !supported || lost || error ? 'unavailable' : data ? 'ready' : 'loading';
   const closeSheet = () => {
     if (!sheet) return;
@@ -159,8 +163,14 @@ function LoadedViewer({ onRetry, supported, building, initialPost }) {
     </div>
   </div>
   <section className="building-operations" aria-label="Data operasi bangunan"><div className="building-operations-heading"><div><p className="building-eyebrow">DATA & REKOD</p><h2>Operasi {building.shortName}</h2></div><p>Bukan pemantauan GPS atau ramalan insiden.</p></div>
+    <button type="button" className="app-surface flex min-h-11 items-center justify-between gap-2 rounded-2xl border px-4 py-2 text-left text-sm sm:hidden" aria-expanded={showControls} aria-controls="building-controls" onClick={() => setControlsOpen(!showControls)}>
+      <span className="min-w-0"><strong className="block">Tempoh & penapis</strong><span className="block">Tugas {period.date} · Laporan {period.from === period.to ? period.from : `${period.from} – ${period.to}`}</span><span className="block">{modes[mode]} · {activeFilter}</span></span>
+      <ChevronDown size={18} aria-hidden="true" className={`shrink-0 ${showControls ? 'rotate-180' : ''}`} />
+    </button>
+    <div id="building-controls" className={`grid gap-[15px] ${showControls ? '' : 'max-sm:hidden'}`}>
     <OperationalToolbar period={period} setPeriod={setPeriod} mode={mode} setMode={setMode} operations={operations} />
     <AdvancedFilters data={viewData} filters={filters} change={change} mode={mode} operations={operations} period={period} setPeriod={setPeriod} onZone={onZone} reset={resetFilters} />
+    </div>
     {user?.nama_peranan === ROLE.admin && mode === 'mapping' && <LocationMappingPanel locations={operations.overview.data?.locations} userId={user.id_pengguna} building={building} />}
   <OperationalAnalytics query={operations.overview} mode={mode} onMetric={onMetric} />
   {(mode === 'incidents' || mode === 'followup') && <IncidentHistory key={JSON.stringify([building.id,period,filters,mode])} query={operations.incidents} page={page} setPage={setPage} onLocate={(id, openPanel = false) => select(id,openPanel)} zone={filters.zone} />}

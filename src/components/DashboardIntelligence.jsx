@@ -1,8 +1,14 @@
-import {useState} from 'react';
+import {useId,useState} from 'react';
 import { Link } from 'react-router-dom';
 import { Area, Bar, BarChart, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { ArrowDownRight, ArrowUpRight, ArrowRight, BarChart3, ShieldAlert, ScanLine, FileCheck2, MapPin, Layers3, Clock3, MessageSquare } from 'lucide-react';
+import { ChevronDown, ArrowDownRight, ArrowUpRight, ArrowRight, BarChart3, ShieldAlert, ScanLine, FileCheck2, MapPin, Layers3, Clock3, MessageSquare } from 'lucide-react';
 import { EmptyState } from './ui';
+// Phones only: a closed section keeps its width (not display:none) so charts are already sized when opened or printed.
+function Fold({title,summary,icon:Icon,className='',children}) {
+  const [open,setOpen]=useState(false);
+  const id=useId();
+  return <article className={'ds-panel ds-fold '+className}><div className="ds-panel-heading"><h2><span className="max-sm:hidden">{title}</span><button type="button" className="ds-fold-toggle sm:hidden" aria-expanded={open} aria-controls={id} onClick={()=>setOpen(value=>!value)}>{title}<small>{summary}</small></button></h2><Icon size={19} className={open?'':'max-sm:hidden'}/><ChevronDown size={19} aria-hidden="true" className={open?'hidden':'sm:hidden'}/></div><div id={id} className={open?'':'ds-fold-closed'}>{children}</div></article>;
+}
 const percentage=(n,d)=>d?Math.round(n/d*1000)/10:null;
 const showRate=value=>value===null?'—':`${value}%`;
 const shortDate=value=>value?new Intl.DateTimeFormat('ms-MY',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(value+'T00:00:00Z')):'—';
@@ -21,6 +27,7 @@ export function DashboardIntelligence({data,metrics,filters}) {
   const missing=current.total-current.classified;
   const riskChange=info?.comparison?.riskShareChange;
   const period=info?.period;
+  const topCategory=[...(data.byCategory||[])].sort((a,b)=>b.value-a.value)[0];
   const range=period?`${shortDate(period.from)} – ${shortDate(info.futurePeriod?period.to:period.observedTo)}${info.futurePeriod?' (akan datang)':''}`:filters.from?`${shortDate(filters.from)} – ${shortDate(filters.to)}`:'Tempoh dipilih';
   const postUrl=id=>'/semakan?'+new URLSearchParams({post:String(id),status:'Semua',...(filters.risk?{risk:filters.risk}:{}),...(period?.days?{from:period.from,to:period.observedTo}:{})}).toString();
   const cards=[
@@ -46,16 +53,16 @@ export function DashboardIntelligence({data,metrics,filters}) {
       </article>
     {!current.total&&<p className="ds-method-note">Belum cukup data untuk dibandingkan</p>}
     <div className="ds-lower-grid">
-      <article className="ds-panel"><div className="ds-panel-heading"><h2>Pos dengan laporan Tinggi/Kritikal</h2><MapPin size={19}/></div>
+      <Fold title="Pos dengan laporan Tinggi/Kritikal" icon={MapPin} summary={info?.posts?.length?`Teratas: ${info.posts[0].name} (${info.posts[0].high})`:'Tiada data pos'}>
         {info?.posts?.length?info.posts.map((p,i)=><Link to={postUrl(p.id_pos)} className="ds-post-row" key={p.id_pos}><span className="ds-rank">{String(i+1).padStart(2,'0')}</span><div><strong>{p.name}</strong><small>{p.reports} laporan · {p.classified} dikelaskan</small></div><span className="ds-post-high">{p.high}<small>Tinggi/Kritikal</small></span><ArrowUpRight size={15}/></Link>):<EmptyState title="Tiada data pos" description="Laporan dalam tempoh dipilih akan membentuk senarai ini."/>}
-      </article>
-      <article className="ds-panel ds-backlog"><div className="ds-panel-heading"><h2>Berapa lama laporan menunggu?</h2><Clock3 size={19}/></div><div className="ds-backlog-total"><strong>{pendingKnown?pending:'—'}</strong><span>belum diputuskan</span></div>
+      </Fold>
+      <Fold title="Berapa lama laporan menunggu?" icon={Clock3} className="ds-backlog" summary={pendingKnown?`${pending} belum diputuskan`:'Data tidak tersedia'}><div className="ds-backlog-total"><strong>{pendingKnown?pending:'—'}</strong><span>belum diputuskan</span></div>
         {(info?.backlog||[]).map((b,i)=><div className="ds-age-row" key={b.age}><span>{b.age}</span><div><i style={{width:(pending?b.count/pending*100:0)+'%',background:['#55b6a5','#dba354','#c46b80'][i]}}/></div><strong>{b.count}</strong></div>)}
         <Link to={'/semakan?'+new URLSearchParams({status:'Dihantar',...(filters.location?{post:filters.location}:{}),...(filters.risk?{risk:filters.risk}:{})}).toString()} className="ds-text-link">Buka barisan semakan <ArrowRight size={15}/></Link><p className="ds-method-note">Usia sejak tarikh laporan, merentas semua tarikh.</p>
-      </article>
+      </Fold>
     </div>
-    <article className="ds-panel"><div className="ds-panel-heading"><h2>Kategori insiden</h2><BarChart3 size={19}/></div>
+    <Fold title="Kategori insiden" icon={BarChart3} summary={topCategory?`Terbanyak: ${topCategory.name} (${topCategory.value})`:'Tiada kategori'}>
       {data.byCategory?.length?<ResponsiveContainer width="100%" height={240}><BarChart data={data.byCategory} margin={{left:-22}}><CartesianGrid strokeDasharray="3 5" vertical={false} stroke="#edf0f5"/><XAxis dataKey="name" tick={{fontSize:12}}/><YAxis allowDecimals={false} tick={{fontSize:12}}/><Tooltip/><Bar dataKey="value" name="Laporan" fill="#7165e8" radius={[4,4,0,0]} isAnimationActive={false}/></BarChart></ResponsiveContainer>:<EmptyState title="Tiada kategori" description="Tiada laporan untuk penapis ini."/>}
-    </article>
+    </Fold>
   </section>;
 }

@@ -23,7 +23,7 @@ export function PageHelp({ role }) {
   const entry = PAGE_GUIDES[useLocation().pathname];
   if (!entry) return null;
   const slug = typeof entry === 'function' ? entry(role) : entry;
-  return <div className="mb-2 flex justify-end"><Link to={`/panduan/${slug}`} className="workspace-text-link inline-flex min-h-11 items-center gap-2"><CircleHelp size={16} aria-hidden="true" />Cara guna halaman ini</Link></div>;
+  return <div className="mb-2 flex justify-end max-sm:-mt-2 max-sm:mb-0"><Link to={`/panduan/${slug}`} className="workspace-text-link inline-flex min-h-11 items-center gap-2"><CircleHelp size={16} aria-hidden="true" />Cara guna halaman ini</Link></div>;
 }
 
 export function HelpTip({ label, slug, children }) {
