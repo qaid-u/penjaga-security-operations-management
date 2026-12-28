@@ -34,3 +34,6 @@
   .login-footer,
   .login-footer>span:last-child { font-size:0.6875rem; }
 }
+.login-demo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.login-demo button,.login-demo-link{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #1d4048;border-radius:7px;color:#1d4048;font-size:0.8125rem;font-weight:600}
+.login-demo button:hover,.login-demo-link:hover{background:#e6eeea}.login-demo button:disabled{opacity:.5;cursor:wait}

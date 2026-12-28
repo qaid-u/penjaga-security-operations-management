@@ -15,7 +15,7 @@ export default defineConfig({
   // API interception covers interface contracts; engine and HTTP validation have separate tests.
   webServer: {
     command: 'node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4180 --strictPort',
-    env: { VITE_API_URL: 'http://127.0.0.1:3098/api', VITE_API_ORIGIN: 'http://127.0.0.1:3098' },
+    env: { VITE_API_URL: 'http://127.0.0.1:3098/api', VITE_API_ORIGIN: 'http://127.0.0.1:3098', VITE_DEMO_URL: 'https://demo.example/login' },
     url: 'http://127.0.0.1:4180',
     reuseExistingServer: false,
     timeout: 30000,

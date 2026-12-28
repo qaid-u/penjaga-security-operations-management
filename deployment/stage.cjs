@@ -2,7 +2,7 @@ const fs = require('node:fs');
 require('node:child_process').execSync('npm run build', {
   stdio: 'inherit',
   env: {...process.env, VITE_API_URL:'/api' /* Same project, so every domain attached to it works. */,
-    VITE_DEMO_LOGIN:'false', VITE_PREVIEW_ONLY:'false', VITE_API_ORIGIN:'', VITE_MAX_UPLOAD_MB:'4'}
+    VITE_DEMO_LOGIN:'false', VITE_DEMO_URL:'https://penjaga-security-preview.vercel.app/login', VITE_PREVIEW_ONLY:'false', VITE_API_ORIGIN:'', VITE_MAX_UPLOAD_MB:'4'}
 });
 const target = '.hosting.local/penjaga';
 fs.mkdirSync(target + '/api', {recursive:true});
