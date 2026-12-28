@@ -34,6 +34,8 @@ function ContextMonitor({ onLost }) {
   useEffect(() => {
     const lost = (event) => { event.preventDefault(); onLost(); };
     gl.domElement.addEventListener('webglcontextlost', lost);
+    // The context can already be gone before this listener existed.
+    if (gl.getContext().isContextLost()) onLost();
     return () => gl.domElement.removeEventListener('webglcontextlost', lost);
   }, [gl, onLost]);
   return null;

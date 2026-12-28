@@ -401,3 +401,23 @@ test('the post list stays put under the model and nothing covers the model', asy
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(14);
   }
 });
+
+test('graphics context lost while the viewer is still starting is noticed', async ({ page }) => {
+  await setup(page);
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    let done = false;
+    HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+      const context = original.call(this, type, ...rest);
+      if (type === 'webgl2' && this.isConnected && context && !done) {
+        done = true;
+        queueMicrotask(() => context.getExtension('WEBGL_lose_context').loseContext());
+      }
+      return context;
+    };
+  });
+  await page.goto('/3d-command-centre?building=UTC_JOHOR');
+  await expect(page.getByRole('alert')).toContainText('Konteks grafik terputus');
+  await page.getByRole('button', { name: 'Cuba lagi', exact: true }).click();
+  await expect(page.locator('.building-stage-stamp')).toHaveAttribute('data-state', 'ready');
+});
