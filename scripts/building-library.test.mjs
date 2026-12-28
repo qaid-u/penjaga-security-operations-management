@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { gunzipSync } from 'node:zlib';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -69,7 +70,11 @@ for (const published of publication) {
     const manifest = JSON.parse(manifestText);
     assert.equal(bytes.length, published.bytes);
     assert.equal(digest(bytes), published.sha256);
-    assert.equal(digest(bytes), digest(sourceBytes));
+    // Served models are quantized copies: smaller than the export, same named objects, same gzip content.
+    assert.ok(bytes.length < sourceBytes.length * .6, 'served model should stay quantized');
+    assert.ok(gunzipSync(await readFile(new URL(`${published.public_file}.gz`, root))).equals(bytes), 'gzip copy is stale');
+    const source = await new GLTFLoader().parseAsync(sourceBytes.buffer.slice(sourceBytes.byteOffset, sourceBytes.byteOffset + sourceBytes.byteLength), '');
+    const names = (scene) => { const list = []; scene.traverse((object) => list.push(`${object.name}${object.isMesh ? ':mesh' : ''}`)); return list.sort(); };
     assert.equal(bytes.readUInt32LE(0), 0x46546c67);
     assert.equal(bytes.readUInt32LE(4), 2);
     assert.equal(bytes.readUInt32LE(8), bytes.length);
@@ -89,6 +94,8 @@ for (const published of publication) {
         triangles += (object.geometry.index?.count ?? object.geometry.attributes.position.count) / 3;
       });
       assert.equal(meshes, manifest.mesh_objects);
+      assert.deepEqual(names(gltf.scene), names(source.scene));
+      disposeModel(source.scene);
       assert.equal(triangles, manifest.glb_triangles ?? manifest.triangles);
       assert.equal(gltf.cameras.length, 0);
       assert.equal(gltf.animations.length, 0);

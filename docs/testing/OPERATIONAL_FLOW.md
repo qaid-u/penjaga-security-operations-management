@@ -15,6 +15,18 @@ Existing action records and operational reports are retained. No generated train
 
 Verification: 134 backend tests and 18 browser workflow checks passed. Lint and production build passed with the existing Fast Refresh and bundle-size warnings. `npm run dev:system` verified the running local frontend/API and model `nb-v2-8372800163d5`. The local API was restarted to activate the handoff fix with its background worker enabled. No public deployment was performed.
 
+## Report deadline
+
+A guard's daily report is due before the duty ends. Only duties in a confirmed or locked week count, and a night shift ends on the following day (Malaysian time). A late report is never refused.
+
+- A report sent during a duty is on time and belongs to that duty.
+- Otherwise it belongs to the latest duty that ended within the last 24 hours and has no report from that guard since the duty started. It is marked `Lewat`, keeps that deadline, and each active chief is alerted.
+- Any other report (no duty, a duty already covered, or one that ended more than 24 hours ago) is not late.
+- A duty that ends with no report alerts each active chief once, within the 48 hours after it ends. Inactive guards are skipped. These alerts are raised when a chief has the app open (checked with the notification count, at most once a minute) or at the daily run (`/api/cron/nlp`), so a duty that nobody checked within 48 hours raises none.
+- A report that belongs to another duty does not stop the missing alert for this one.
+
+Apply migration `020_laporan_lewat.sql` when releasing. It stays silent about duties that had already ended. Until it runs, reports are accepted and nothing is marked or alerted. `backend/tests/late-reports.test.js` covers these rules.
+
 ## Optional demo records
 
 `npm run seed:demo` adds one labelled local-development batch: 28 reports over four weeks (8 submitted, 16 approved, 4 rejected), 8 follow-up actions, 4 approved reports awaiting action creation, up to 14 assignments and 7 past attendance records. All titles/notes use `[DEMO OPS V1]`; analysis metadata declares the records synthetic. Reports belong to the designated `test_pengawal` account and example reviews use `test_ketua`. No accounts, passwords, active-post settings or training data are changed.

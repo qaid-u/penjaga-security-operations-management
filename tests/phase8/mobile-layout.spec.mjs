@@ -20,7 +20,7 @@ async function signIn(page) {
 
 test('phone login keeps the still image and downloads no 3D model', async ({ page }) => {
   const heavy = [];
-  page.on('request', (request) => { if (/\.glb$|LoginBuilding|useBuildingAsset/.test(new URL(request.url()).pathname)) heavy.push(request.url()); });
+  page.on('request', (request) => { if (/\.glb(\.gz)?$|LoginBuilding|useBuildingAsset/.test(new URL(request.url()).pathname)) heavy.push(request.url()); });
   await page.goto('/login', { waitUntil: 'networkidle' });
   await expect(page.locator('.login-building-preview')).toBeVisible();
   await expect(page.locator('.login-landscape canvas')).toHaveCount(0);

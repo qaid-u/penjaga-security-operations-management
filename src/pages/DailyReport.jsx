@@ -1,21 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Camera, Eye, RotateCcw, X } from 'lucide-react';
+import { Camera, Eye, RotateCcw, TriangleAlert, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { ReportDetailContent } from '../components/ReportDetailContent';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../api/axios';
 import { readStoredUser } from '../utils/sessionStorage';
 import { maxEvidenceFiles, shiftForTime, shiftTimeLabel, notifyError, notifyAction, notifySuccess, statusTone } from '../utils/helpers';
+import { dateDay, klDay, klTime, longDay, malayTime, pickDuty, reportForDuty, timeLeft } from '../utils/dutyReport';
 
 import { HelpTip } from '../components/Help';
 import { ClassificationSummary } from '../components/ClassificationSummary';
 import '../components/nlp.css';
 import { PageHeader, Card, Field, Select, Input, Textarea, ChecklistChoice, Button, AlertMessage, Badge, EmptyState, AttachmentLinks, LoadingState, Pagination } from '../components/ui';
 
-const freshForm = () => {
-  const masa_laporan = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
-  return { tarikh_laporan: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()), masa_laporan, checklist: [] };
-};
+const freshForm = () => ({ checklist: [] });
+const fetchReports = (page) => async () => (await api.get('/reports', { params: { page, limit: 10 } })).data;
 
 export function DailyReport() {
   const [view, setView] = useState('write');
@@ -32,7 +31,7 @@ export function DailyReport() {
   });
   // shortcut: draft keeps text fields only (no evidence files), so a lost signal does not lose the narrative.
   useEffect(() => {
-    const { lampiran_fail, tarikh_laporan, masa_laporan, ...draft } = form; // eslint-disable-line no-unused-vars
+    const { lampiran_fail, ...draft } = form; // eslint-disable-line no-unused-vars
     localStorage.setItem(draftKey, JSON.stringify(draft));
   }, [form, draftKey]);
   const [fileKey, setFileKey] = useState(0);
@@ -59,20 +58,39 @@ export function DailyReport() {
 
   const { data: reportsData, isPending: reportsPending, isError: reportsError, refetch: retryReports } = useQuery({
     queryKey: ['myReports', historyPage],
-    queryFn: async () => {
-      const res = await api.get('/reports', { params: { page: historyPage, limit: 10 } });
-      return res.data;
-    }
+    queryFn: fetchReports(historyPage),
   });
+  // The newest page (newest first) says whether this duty's report is already in.
+  const latestQuery = useQuery({ queryKey: ['myReports', 1], queryFn: fetchReports(1) });
 
   const scheduleQuery = useQuery({
     queryKey: ['my-schedule'],
     queryFn: async () => (await api.get('/jadual/my-schedule')).data,
     retry: false,
   });
-  const todayDuty = (Array.isArray(scheduleQuery.data) ? scheduleQuery.data : []).find((row) => row.tarikh_tugas === form.tarikh_laporan);
-  const idPos = form.id_pos ?? (todayDuty ? String(todayDuty.id_pos) : '');
-  const syif = form.syif || todayDuty?.syif || shiftForTime(form.masa_laporan);
+  // Ticks so the day, the current duty and the time left stay right while the page is open.
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => { const timer = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(timer); }, []);
+  const today = klDay(now);
+  const clock = klTime(now);
+  const schedule = Array.isArray(scheduleQuery.data) ? scheduleQuery.data : [];
+  const { duty, next } = pickDuty(schedule, now);
+  const idPos = form.id_pos ?? (duty ? String(duty.id_pos) : '');
+  const syif = form.syif || duty?.syif || shiftForTime(clock);
+  const latest = latestQuery.data?.data;
+  const sent = latest && (duty ? reportForDuty(latest, duty) : latest.find((report) => report.tarikh_laporan === today));
+  const remaining = duty ? duty.end - now : 0;
+  const deadline = duty && `${longDay(duty.end)}, ${malayTime(duty.end)}`;
+  const urgent = duty && !sent && remaining <= 3600000;
+  const dutyMessage = scheduleQuery.isPending ? 'Memuatkan jadual anda...'
+    : scheduleQuery.isError ? 'Jadual anda tidak dapat dimuatkan, jadi tempoh hantar tidak dapat dipaparkan.'
+    : sent ? `Laporan ${duty ? 'untuk tugasan ini' : 'hari ini'} sudah dihantar pada ${dateDay(sent.tarikh_laporan)}, jam ${String(sent.masa_laporan).slice(0, 5)}.`
+    : !duty ? `Tiada tugasan direkod untuk anda hari ini.${latest ? ' Laporan hari ini belum dihantar.' : ''}`
+    : remaining <= 0 ? 'Tempoh hantar telah tamat. Hantar laporan sekarang juga; laporan akan ditanda lewat.'
+    : remaining <= 3600000 ? 'Amaran: kurang 1 jam lagi. Hantar laporan sebelum tugasan tamat.'
+    : latest ? 'Laporan untuk tugasan ini belum dihantar.' : 'Status penghantaran belum dapat disemak.';
+  // The server dates a report by the day it is sent, so a night duty that began yesterday is not matched to it.
+  const unlinkedNight = duty && duty.tarikh_tugas < today && !schedule.some((row) => row.tarikh_tugas === today && String(row.id_pos) === String(idPos));
 
   const detailQuery = useQuery({
     queryKey: ['ownReportDetail', selectedReportId],
@@ -206,7 +224,7 @@ export function DailyReport() {
     const body = new FormData();
     Object.entries({ ...form, syif, id_pos: Number(idPos), id_kategori_insiden: form.id_kategori_insiden ? Number(form.id_kategori_insiden) : '' }).forEach(([key, value]) => {
       if (key === 'checklist') body.append(key, JSON.stringify(value));
-      else if (!['lampiran_fail', 'tarikh_laporan', 'masa_laporan'].includes(key) && value !== undefined && value !== null) body.append(key, value);
+      else if (key !== 'lampiran_fail' && value !== undefined && value !== null) body.append(key, value);
     });
     (form.lampiran_fail || []).forEach((file) => body.append('lampiran_fail', file));
 
@@ -224,15 +242,23 @@ export function DailyReport() {
       <div className="workspace-tabs" aria-label="Paparan laporan harian"><button aria-pressed={view === 'write'} onClick={() => setView('write')}>Tulis laporan</button><button aria-pressed={view === 'history'} onClick={() => { stopCamera(); setView('history'); }}>Laporan saya</button></div>
       <Card title="Laporan baharu" className={view === 'write' ? '' : 'hidden'}>
         {metaPending ? <LoadingState message="Memuatkan borang laporan..." /> : metaError ? <AlertMessage>Borang laporan belum dapat dimuatkan. <button type="button" className="underline" onClick={() => retryMeta()}>Cuba lagi</button></AlertMessage> : <form onSubmit={submit} className="space-y-4">
+          <section aria-label="Hari dan tempoh laporan" className="app-row space-y-2 rounded-md border p-3 text-sm">
+            <p className="text-base font-semibold text-primary-token">Hari ini: {longDay(now)}</p>
+            {duty ? <p>Tugas anda: {duty.nama_pos} · Syif {duty.syif} · {duty.masa_mula.slice(0, 5)}–{duty.masa_tamat.slice(0, 5)}{duty.tarikh_tugas !== today && ` (bermula ${dateDay(duty.tarikh_tugas)})`}</p> : null}
+            {duty && !sent && <p className="text-base"><strong>Hantar sebelum: {deadline}</strong>{remaining > 0 && <span className="block text-sm">Baki masa: {timeLeft(remaining)}</span>}</p>}
+            <p role="status" className={urgent ? 'status-error flex items-start gap-2 rounded-md border px-3 py-2 font-semibold' : sent ? 'status-success rounded-md border px-3 py-2' : ''}>{urgent && <TriangleAlert size={18} aria-hidden="true" className="shrink-0" />}<span>{dutyMessage}</span></p>
+            {unlinkedNight && !sent && <p>Laporan yang dihantar sekarang bertarikh hari ini, bukan tarikh tugasan bermula, jadi ia mungkin dipaparkan sebagai “Tiada tugasan direkod”.</p>}
+            {next && <p>Tugasan seterusnya: {dateDay(next.tarikh_tugas)} · {next.nama_pos} · Syif {next.syif}</p>}
+            <p className="text-data" data-testid="masa-automatik">Laporan ini untuk hari ini. Tarikh dan masa direkodkan automatik oleh sistem apabila dihantar.</p>
+          </section>
           <p className="nlp-step-label"><span>1</span> Tugasan dan pos</p>
           <div data-tour="laporan-pos" className="grid gap-3 sm:grid-cols-2">
             <Field label="Pos kawalan"><Select required value={idPos} onChange={(e) => { setForm({ ...form, id_pos: e.target.value }); }}><option value="">Pilih pos</option>{meta.posts.map((p) => <option key={p.id_pos} value={p.id_pos}>{p.nama_pos}</option>)}</Select></Field>
             <Field label="Syif"><Select value={syif} onChange={(e) => { setForm({ ...form, syif: e.target.value }); }}><option>Pagi</option><option>Petang</option><option>Malam</option><option>Office Hour</option></Select></Field>
-            <p className="text-data sm:col-span-2" data-testid="masa-automatik">Tarikh dan masa direkodkan automatik oleh sistem apabila laporan dihantar.</p>
           </div>
-          {idPos && todayDuty && String(todayDuty.id_pos) !== String(idPos) && <AlertMessage>Anda ditugaskan di pos lain pada tarikh ini. Pastikan pos ini betul.</AlertMessage>}
-          {idPos && !todayDuty && scheduleQuery.isSuccess && <AlertMessage>Tiada tugasan direkod untuk anda pada tarikh ini. Ketua akan melihat amaran ini.</AlertMessage>}
-          {syif !== 'Office Hour' && syif !== shiftForTime(form.masa_laporan) && <AlertMessage>Syif {syif} tidak sepadan dengan masa {form.masa_laporan}. Semak syif dan masa.</AlertMessage>}
+          {idPos && duty && String(duty.id_pos) !== String(idPos) && <AlertMessage>Anda ditugaskan di pos lain pada tarikh ini. Pastikan pos ini betul.</AlertMessage>}
+          {idPos && !duty && scheduleQuery.isSuccess && <AlertMessage>Tiada tugasan direkod untuk anda pada tarikh ini. Ketua akan melihat amaran ini.</AlertMessage>}
+          {syif !== 'Office Hour' && syif !== duty?.syif && syif !== shiftForTime(clock) && <AlertMessage>Syif {syif} tidak sepadan dengan masa {clock}. Semak syif dan masa.</AlertMessage>}
           <p className="nlp-step-label"><span>2</span> Ceritakan apa yang berlaku</p>
           <div data-tour="laporan-cerita"><Field label="Kandungan laporan (wajib)"><Textarea required maxLength={20000} placeholder="Nyatakan apa yang berlaku, lokasi dan tindakan yang telah diambil." rows={7} value={form.kandungan_laporan || ''} onChange={(e) => { setForm({ ...form, kandungan_laporan: e.target.value }); }} /></Field></div>
           <p className="workspace-note">Kategori dan tahap risiko akan dicadangkan secara automatik selepas laporan dihantar.</p>
@@ -297,7 +323,8 @@ export function DailyReport() {
           <dl className="app-row grid gap-x-4 gap-y-1 rounded-md border p-3 text-sm sm:grid-cols-2">
             <div><dt className="inline font-medium">Pos: </dt><dd className="inline">{meta.posts.find((p) => String(p.id_pos) === String(idPos))?.nama_pos || 'Belum dipilih'}</dd></div>
             <div><dt className="inline font-medium">Syif: </dt><dd className="inline">{syif} ({shiftTimeLabel(syif)})</dd></div>
-            <div><dt className="inline font-medium">Tarikh / masa: </dt><dd className="inline">Direkod automatik semasa dihantar</dd></div>
+            <div><dt className="inline font-medium">Tarikh / masa: </dt><dd className="inline">{longDay(now)} · direkod automatik semasa dihantar</dd></div>
+            {duty && <div className="sm:col-span-2"><dt className="inline font-medium">Hantar sebelum: </dt><dd className="inline">{sent ? 'Sudah dihantar untuk tugasan ini' : deadline}</dd></div>}
             <div><dt className="inline font-medium">Checklist: </dt><dd className="inline">{form.checklist.filter((item) => item.jawapan).length} / {meta.checklist.length} dijawab</dd></div>
             <div><dt className="inline font-medium">Lampiran: </dt><dd className="inline">{evidenceCount}</dd></div>
           </dl>
@@ -311,7 +338,7 @@ export function DailyReport() {
         {submitted && <div ref={savedRef} role="status"><AlertMessage type="success">Laporan berjaya disimpan. Analisis automatik diproses berasingan dan keputusan rasmi dibuat oleh Ketua Pengawal.</AlertMessage></div>}
         {submitted && <ClassificationSummary key={submitted.id_laporan} report={submitted} analysis={analysis} job={analysisJob} />}
 
-        <Card title="Laporan Saya" className={view === 'history' ? '' : 'hidden'}>{reportsPending ? <LoadingState message="Memuatkan sejarah laporan..." /> : reportsError ? <AlertMessage>Sejarah laporan belum dapat dimuatkan. <button type="button" className="underline" onClick={() => retryReports()}>Cuba lagi</button></AlertMessage> : reports.length ? reports.map((report) => <div key={report.id_laporan} className="app-row mb-2 rounded-md border p-3 text-sm"><div className="flex justify-between gap-2"><span className="font-medium text-primary-token">{report.tajuk_laporan}</span><Badge tone={report.tahap_risiko}>{report.tahap_risiko}</Badge></div><div className="mt-2 flex flex-wrap gap-2"><Badge tone={statusTone(report.status_laporan)}>{report.status_laporan}</Badge><span>{report.nama_pos}</span></div>{report.status_laporan === 'Ditolak' && <AlertMessage>Laporan ditolak. Semak catatan Ketua dan hantar laporan baharu jika pembetulan diperlukan.</AlertMessage>}{report.status_laporan === 'Diluluskan' && <AlertMessage type="success">Laporan telah diluluskan.</AlertMessage>}<div className="mt-3"><Button type="button" variant="ghost" onClick={() => setSearchParams({ report: report.id_laporan })}><Eye size={15} /> Buka laporan</Button></div><AttachmentLinks value={report.lampiran_fail} label="Lampiran" /></div>) : <EmptyState title="Tiada laporan" description="Laporan yang anda hantar akan dipaparkan di sini." />}<Pagination page={historyPage} totalPages={reportsData?.meta?.totalPages || 1} onPageChange={setHistoryPage} /></Card>
+        <Card title="Laporan Saya" className={view === 'history' ? '' : 'hidden'}>{reportsPending ? <LoadingState message="Memuatkan sejarah laporan..." /> : reportsError ? <AlertMessage>Sejarah laporan belum dapat dimuatkan. <button type="button" className="underline" onClick={() => retryReports()}>Cuba lagi</button></AlertMessage> : reports.length ? reports.map((report) => <div key={report.id_laporan} className="app-row mb-2 rounded-md border p-3 text-sm"><div className="flex justify-between gap-2"><span className="font-medium text-primary-token">{report.tajuk_laporan}</span><Badge tone={report.tahap_risiko}>{report.tahap_risiko}</Badge></div><div className="mt-2 flex flex-wrap gap-2"><Badge tone={statusTone(report.status_laporan)}>{report.status_laporan}</Badge>{report.lewat === true && <Badge tone="High">Lewat</Badge>}<span>{report.nama_pos}</span>{report.tarikh_laporan && <span>{dateDay(report.tarikh_laporan)}</span>}</div>{report.status_laporan === 'Ditolak' && <AlertMessage>Laporan ditolak. Semak catatan Ketua dan hantar laporan baharu jika pembetulan diperlukan.</AlertMessage>}{report.status_laporan === 'Diluluskan' && <AlertMessage type="success">Laporan telah diluluskan.</AlertMessage>}<div className="mt-3"><Button type="button" variant="ghost" onClick={() => setSearchParams({ report: report.id_laporan })}><Eye size={15} /> Buka laporan</Button></div><AttachmentLinks value={report.lampiran_fail} label="Lampiran" /></div>) : <EmptyState title="Tiada laporan" description="Laporan yang anda hantar akan dipaparkan di sini." />}<Pagination page={historyPage} totalPages={reportsData?.meta?.totalPages || 1} onPageChange={setHistoryPage} /></Card>
       </div>
       {selectedReportId && <div role="dialog" aria-modal="true" aria-labelledby="own-report-title" className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-0 sm:items-center sm:p-4"><div className="app-elevated max-h-[94vh] w-full overflow-y-auto rounded-t-2xl border p-4 shadow-xl sm:max-w-5xl sm:rounded-2xl lg:p-6"><div className="mb-5 flex items-start justify-between gap-3"><div><p className="label-caps">Laporan saya</p><h2 id="own-report-title">Dokumen Laporan #{selectedReportId}</h2></div><Button type="button" variant="ghost" onClick={closeDetail}><X size={16} /> Tutup</Button></div>{detailQuery.isPending ? <LoadingState message="Memuatkan laporan..." /> : detailQuery.isError ? <AlertMessage>Laporan ini belum dapat dibuka. Sila pastikan laporan tersebut milik akaun anda dan cuba sekali lagi.</AlertMessage> : detailQuery.data && <ReportDetailContent detail={detailQuery.data} />}</div></div>}
     </div>

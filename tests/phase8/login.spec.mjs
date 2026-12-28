@@ -12,7 +12,7 @@ test('login presents the PENJAGA icon and real building model',async({page},info
 });
 
 test('phone login stays usable when the background model fails',async({page},info)=>{
-  await page.route('**/models/Bangunan_SUK.glb',route=>route.abort());
+  await page.route('**/models/Bangunan_SUK.glb*',route=>route.abort());
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/login');
   for(const width of [320,390,768]){

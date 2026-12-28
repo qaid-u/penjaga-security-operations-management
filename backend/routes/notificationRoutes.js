@@ -1,8 +1,11 @@
 const express = require('express');
 const pool = require('../config/db');
 const { auth } = require('../middleware/auth');
+const roles = require('../config/roles');
+const lateReports = require('../services/lateReports');
 
 const router = express.Router();
+let lastLateCheck = 0;
 
 router.get('/', auth, async (req, res) => {
   const page = Number(req.query.page || 1);
@@ -25,6 +28,11 @@ router.get('/', auth, async (req, res) => {
 
 router.get('/unread-count', auth, async (req, res) => {
   try {
+    // Serverless hosts have no timer: a chief's 30-second poll looks for missing reports, once a minute at most.
+    if (req.user.nama_peranan === roles.chief && Date.now() - lastLateCheck >= 60000) {
+      lastLateCheck = Date.now();
+      await lateReports.alertMissingReports(pool).catch(error => console.error('Late report check error:', error.code || error.name));
+    }
     const result = await pool.query("select count(*)::int as unread from tbl_notifikasi where id_pengguna=$1 and status_bacaan='Belum Dibaca'", [req.user.id_pengguna]);
     res.json(result.rows[0]);
   } catch (error) {

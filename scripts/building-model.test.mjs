@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Box3, Group, Vector3, PerspectiveCamera } from 'three';
 import { inspectBuilding, focusPose, overviewPose, presetPose, disposeModel } from '../src/components/building/modelGeometry.js';
@@ -31,9 +31,14 @@ test('seven official posts retain stated floor labels without reusing exterior c
   assert.equal(matchingOfficialPost(record, data.hotspots[1].id), false);
 });
 
-test('approved public asset exactly preserves the current Blender export', async () => {
+test('public asset keeps every named node of the current Blender export, and its gzip copy matches', async () => {
   const original = await readFile(new URL('../design/3d-models/suk/Bangunan_SUK_Exterior.glb', import.meta.url));
-  assert.equal(createHash('sha256').update(bytes).digest('hex'), createHash('sha256').update(original).digest('hex'));
+  const source = await new GLTFLoader().parseAsync(original.buffer.slice(original.byteOffset, original.byteOffset + original.byteLength), '');
+  const names = (root) => { const list = []; root.traverse((object) => list.push(`${object.name}${object.isMesh ? ':mesh' : ''}`)); return list.sort(); };
+  assert.deepEqual(names(scene), names(source.scene));
+  assert.ok(bytes.length < original.length * .6, 'served model should stay quantized');
+  assert.ok(gunzipSync(await readFile(new URL('../public/models/Bangunan_SUK.glb.gz', import.meta.url))).equals(bytes));
+  disposeModel(source.scene);
 });
 test('GLB contains real geometry, materials, ground and all seven world-space anchors', () => {
   let meshCount = 0;

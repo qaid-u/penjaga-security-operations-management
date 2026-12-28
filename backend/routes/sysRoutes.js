@@ -2,6 +2,7 @@ const crypto = require('node:crypto');
 const express = require('express');
 const pool = require('../config/db');
 const { drain } = require('../services/nlpJobs');
+const { alertMissingReports } = require('../services/lateReports');
 
 const router = express.Router();
 
@@ -28,6 +29,7 @@ const cronAllowed = header => {
 
 router.get('/cron/nlp', async (req, res) => {
   if (!cronAllowed(req.headers.authorization)) return res.status(401).json({ message: 'Akses tidak dibenarkan' });
+  await alertMissingReports(pool).catch(error => console.error('Late report cron error:', error.code || error.name));
   try {
     res.json(await drain(pool));
   } catch (error) {

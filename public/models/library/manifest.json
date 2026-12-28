@@ -3,48 +3,48 @@
     "model_id": "DJM",
     "source": "design/3d-models/suk/Bangunan_SUK_Exterior.glb",
     "public_file": "public/models/Bangunan_SUK.glb",
-    "bytes": 8808384,
-    "sha256": "58711f96ef5c752df6d365ff5dca30efb90e6dccbe985dbffbf2dcf76bfb06c2",
+    "bytes": 4421612,
+    "sha256": "d94b72fd9905a22697f10d0c5109fe3daa62b8562a039644bc2373a80ba4c3c7",
     "preview": "public/models/library/previews/djm.webp"
   },
   {
     "model_id": "BDARA",
     "source": "design/3d-models/bdara/Bangunan_Dato_Abdul_Rahman_Andak.glb",
     "public_file": "public/models/library/bdara.glb",
-    "bytes": 10497372,
-    "sha256": "7ee878a11fd02f52b1a728e3a1508db4022c278e6b74840cf87a190653f0ae26",
+    "bytes": 4179004,
+    "sha256": "490e8d0e1ee76755f44363586227625b0cb864c936cf83c5a5fe7a0ddd89e2dd",
     "preview": "public/models/library/previews/bdara.webp"
   },
   {
     "model_id": "BDMSP",
     "source": "design/3d-models/bdmsp/Bangunan_Dato_Mohamad_Salleh_Perang.glb",
     "public_file": "public/models/library/bdmsp.glb",
-    "bytes": 5742048,
-    "sha256": "67a4cff9768b5604c1280d8c8c1afe24afcc11c5aa97b43bc7fa55310eeb6234",
+    "bytes": 3173224,
+    "sha256": "bddf66eb4359dae5fc685e4330b95dded8126c41b2f7b56c03d105a18aac93a0",
     "preview": "public/models/library/previews/bdmsp.webp"
   },
   {
     "model_id": "BSI_KOTA_ISKANDAR",
     "source": "design/3d-models/bsi/Bangunan_Sultan_Ismail_Kota_Iskandar.glb",
     "public_file": "public/models/library/bsi-kota-iskandar.glb",
-    "bytes": 16283000,
-    "sha256": "b82e49c59b7fbf9000ad7a61e4571ef516d64a621917f2b6ac08f1010b6e3925",
+    "bytes": 8206652,
+    "sha256": "e83148d925fc035313ef817a64aab6036d409d94cdb8f2dbb4dacfda02cd56d0",
     "preview": "public/models/library/previews/bsi-kota-iskandar.webp"
   },
   {
     "model_id": "RUMAH_SS_VIP",
     "source": "design/3d-models/rumah_ss_vip/Rumah_SS_VIP_Shared_Exterior.glb",
     "public_file": "public/models/library/rumah-ss-vip.glb",
-    "bytes": 5517040,
-    "sha256": "0e122c1e6a978f3dfeeaee8739e5609daad1a44e9a37c6c7c25c1c7f42e2bb87",
+    "bytes": 2883376,
+    "sha256": "0d22d7545f9a9f3dd74c70b4dca8ceea65b0edf0c9f507201b31b9dc4ad192b9",
     "preview": "public/models/library/previews/rumah-ss-vip.webp"
   },
   {
     "model_id": "UTC_JOHOR",
     "source": "design/3d-models/utc/UTC_Johor_Exterior.glb",
     "public_file": "public/models/library/utc-johor.glb",
-    "bytes": 2895524,
-    "sha256": "fd72e90147d75884012a56ad0bceb0a1df7ae97896242682de14aa2bc44bdfb9",
+    "bytes": 1582736,
+    "sha256": "9858f0ab3b1ef20b50254aeff8e28a8341008f3441d8854bd51fc863c01f2fad",
     "preview": "public/models/library/previews/utc-johor.webp"
   }
 ]

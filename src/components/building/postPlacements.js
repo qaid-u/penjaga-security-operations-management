@@ -1,38 +1,41 @@
 import { Box3, Vector3 } from 'three';
 
-// Display estimates only. These rules do not establish surveyed/indoor positions.
+// Marker positions are inferred from public exterior photos and each post's name and floor.
+// They are not surveyed or indoor positions; docs/testing/ESTIMATED_POST_PLACEMENT.md records why.
 // Fractions refer to a named mesh's world bounding box; offsets use model units.
+// `facing` is the outward direction of the surface (default +z), used to dim markers behind it.
+const porch = { anchors:['BDMSP_EntryTiledRoof'], fraction:[.5,0,1], offset:[0,-1.9,0] };
 const rules = {
   DJM: {
-    POST_DJM_MAIN_LOBBY: { anchors:['Entrance_Platform'], fraction:[.5,.5,1], offset:[0,2,2], basis:'Proksi lobi pada pendekatan anjung utama yang kelihatan. Pintu dan bilik lobi sebenar belum disahkan.' },
-    POST_DJM_CCTV_CONTROL: { anchors:['SUK_Main_Body'], fraction:[.70,.22,1], offset:[0,0,6], basis:'Cadangan ruang kawalan berdekatan teras/lobi. Gambar eksterior tidak menunjukkan bilik CCTV; lokasi ini andaian untuk visualisasi.' },
-    POST_DJM_SS_LEVEL_3: { anchors:['SUK_Main_Body'], fraction:[.28,.70,1], offset:[0,0,4], basis:'Label Tingkat 3 dibekalkan. Ketinggian diinterpolasi pada fasad; andaian pejabat SS di bahagian kiri belum disahkan.' },
-    POST_DJM_MB_LEVEL_4_FRONT: { anchors:['SUK_Main_Body'], fraction:[.72,.92,1], offset:[0,0,5], basis:'Label Tingkat 4 dan hadapan dibekalkan. Proksi fasad atas kanan; susunan pejabat MB dan ketinggian sebenar belum disahkan.' },
-    POST_DJM_MB_LEVEL_4_REAR: { anchors:['SUK_Main_Body'], fraction:[.72,.92,0], offset:[0,0,-3], viewDirection:[.5,.45,-1], basis:'Label Tingkat 4 dan belakang dibekalkan. Proksi fasad belakang pada sisi MB yang diandaikan; tiada pelan pejabat dalaman.' },
-    POST_DJM_SS_LG_LIFT: { anchors:['SUK_Left_Tower'], fraction:[.5,.05,1], offset:[0,0,2.5], basis:'Label LG dibekalkan. Penanda di kaki menara kiri sebagai proksi teras lif SS; model tidak mempunyai geometri LG dan teras lif sebenar belum diketahui.' },
-    POST_DJM_MB_LG_LIFT: { anchors:['SUK_Right_Tower'], fraction:[.5,.05,1], offset:[0,0,2.5], basis:'Label LG dibekalkan. Penanda di kaki menara kanan sebagai proksi teras lif MB; pembahagian sisi dan kedudukan lif ialah andaian.' },
+    POST_DJM_MAIN_LOBBY: { anchors:['Entrance_Platform'], fraction:[.5,1,1], offset:[0,2.6,.8], basis:'Pintu lobi di anjung tiga gerbang di tengah fasad hadapan. Bilik pos sebenar tidak kelihatan.' },
+    POST_DJM_CCTV_CONTROL: { anchors:['SUK_Main_Body'], fraction:[.75,.15,1], offset:[0,0,1], basis:'Aras bawah berhampiran lobi. Bilik kawalan CCTV tidak dapat dilihat dari luar; ini andaian.' },
+    POST_DJM_SS_LEVEL_3: { anchors:['SUK_Main_Body'], fraction:[.25,.688,1], offset:[0,0,1], basis:'Ketinggian Tingkat 3 pada fasad hadapan. Sisi kiri bagi pejabat SUK ialah andaian.' },
+    POST_DJM_MB_LEVEL_4_FRONT: { anchors:['SUK_Main_Body'], fraction:[.75,.889,1], offset:[0,0,1], basis:'Ketinggian Tingkat 4 pada fasad hadapan. Sisi kanan bagi pejabat Menteri Besar ialah andaian.' },
+    POST_DJM_MB_LEVEL_4_REAR: { anchors:['SUK_Main_Body'], fraction:[.75,.889,0], offset:[0,0,-1], facing:[0,0,-1], viewDirection:[.5,.45,-1], basis:'Ketinggian Tingkat 4 pada fasad belakang, sisi kanan yang diandaikan.' },
+    POST_DJM_SS_LG_LIFT: { anchors:['SUK_Left_Tower'], fraction:[.5,.05,1], offset:[0,0,1], basis:'Kaki menara kiri sebagai teras lif SUK. Lif sebenar tidak kelihatan.' },
+    POST_DJM_MB_LG_LIFT: { anchors:['SUK_Right_Tower'], fraction:[.5,.05,1], offset:[0,0,1], basis:'Kaki menara kanan sebagai teras lif Menteri Besar. Lif sebenar tidak kelihatan.' },
   },
   BDARA: {
-    POST_BDARA: { anchors:['BDARA_EntryPlatform','BDARA_MainEntry_GlassDoors'], fraction:[.5,.5,1], offset:[0,1.7,5], basis:'Proksi pos pada pendekatan pintu masuk utama/anjung berdasarkan geometri ketibaan. Bilik pos sebenar tidak kelihatan.' },
+    POST_BDARA: { anchors:['BDARA_EntryPlatform','BDARA_MainEntry_GlassDoors'], fraction:[.5,1,1], offset:[0,3.5,2], basis:'Anjung pintu masuk utama yang menganjur di tengah fasad.' },
   },
   BDMSP: {
-    POST_BDMSP: { anchors:['BDMSP_EntryTiledRoof'], fraction:[.5,0,1], offset:[0,-2.8,2.5], basis:'Proksi pos pada pendekatan anjung rangka A. Nama bangunan diketahui; kedudukan dalaman pos belum dibekalkan.' },
+    POST_BDMSP: { ...porch, basis:'Pintu masuk di bawah anjung rangka A.' },
   },
   BDMIM: {
-    POST_BDMIM: { anchors:['BDMSP_EntryTiledRoof'], fraction:[.5,0,1], offset:[0,-2.8,2.5], basis:'Menggunakan proksi pendekatan anjung pada model yang dikongsi dengan BDMSP. Kesamaan geometri tidak membuktikan susunan pos sebenar BDMIM.' },
+    POST_BDMIM: { ...porch, basis:'Model dikongsi dengan BDMSP; pintu masuk di bawah anjung rangka A.' },
   },
   BSI_KOTA_ISKANDAR: {
-    POST_BSI_CLERK: { anchors:['BSI_AxialEntryGallery'], fraction:[1,0,.65], offset:[2.5,-6.5,0], basis:'Proksi sisi galeri masuk bagi Pejabat Jurutulis. Gambar tidak menentukan lokasi pejabat atau arasnya.' },
-    POST_BSI_DUN: { anchors:['BSI_MainHall'], fraction:[1,.58,.58], offset:[3,0,0], viewDirection:[1,.55,.45], basis:'Dewan utama digunakan sebagai perkaitan visual DUN. Identiti dewan, pintu masuk DUN dan kedudukan pos tidak dapat dipastikan daripada foto.' },
+    POST_BSI_CLERK: { anchors:['BSI_AxialEntryGallery'], fraction:[1,0,.65], offset:[1,-6.5,0], facing:[1,0,0], basis:'Sisi galeri masuk. Lokasi pejabat jurutulis tidak kelihatan dari luar; ini andaian.' },
+    POST_BSI_DUN: { anchors:['BSI_EntryLanding'], fraction:[.5,1,.5], offset:[0,3.5,0], basis:'Pintu masuk utama awam di kaki menara, di atas anak tangga.' },
   },
   RUMAH_SS: {
-    POST_RUMAH_SS: { anchors:['RUMAH_EntrancePavilion_Floor'], fraction:[.5,1,1], offset:[0,1,2], basis:'Proksi pendekatan anjung/akses kediaman. Foto tidak menunjukkan kedudukan pos atau rumah pengawal yang sebenar.' },
+    POST_RUMAH_SS: { anchors:['RUMAH_EntranceWallPanels'], fraction:[.5,.65,.5], offset:[0,0,0], basis:'Pintu pagar kediaman, tempat pos kawalan lazimnya berada. Pondok pengawal tidak kelihatan.' },
   },
   RUMAH_VIP: {
-    POST_RUMAH_VIP: { anchors:['RUMAH_EntrancePavilion_Floor'], fraction:[.5,1,1], offset:[0,1,2], basis:'Proksi anjung pada model kediaman yang dikongsi. Identiti Rumah VIP berasingan; posisi pos sebenar tidak ditentukan oleh model Rumah SS.' },
+    POST_RUMAH_VIP: { anchors:['RUMAH_EntranceWallPanels'], fraction:[.5,.65,.5], offset:[0,0,0], basis:'Model dikongsi dengan Rumah SS; pintu pagar kediaman.' },
   },
   UTC_JOHOR: {
-    POST_UTC: { anchors:['UTC_StreetEntranceCanopy'], fraction:[0,0,.5], offset:[-2,-3,0], viewDirection:[-1,.30,.25], basis:'Proksi pintu masuk awam sebelah barat fasad UTC. Pos ialah kaunter dalaman; aras dan lokasi kaunter tidak dapat disimpulkan daripada eksterior.' },
+    POST_UTC: { anchors:['UTC_StreetEntranceCanopy'], fraction:[0,0,.5], offset:[-.5,-2,0], facing:[-1,0,0], viewDirection:[-1,.30,.25], basis:'Pintu masuk awam di bawah kanopi jalan. Kaunter dalaman tidak kelihatan.' },
   },
 };
 
@@ -57,6 +60,7 @@ export function resolvePostPlacements(scene, building) {
         buildingId:building.id, modelId:building.modelId, anchorNode:anchorNode.name,
         anchorFound:true, knownFloor:post.floor || null,
         viewDirection:rule.viewDirection || building.viewDirection,
+        facing:rule.facing || [0,0,1],
         basis:rule.basis,
       },
     };

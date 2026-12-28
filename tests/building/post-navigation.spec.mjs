@@ -185,13 +185,14 @@ test('the viewer shows the model and post controls without estimated overlays', 
   await setup(page);
   await page.goto('/3d-command-centre?building=DJM');
   await expect(page.locator('.building-stage-stamp')).toHaveAttribute('data-state', 'ready');
-  await expect(page.locator('.building-canvas').getByRole('button')).toHaveCount(3);
+  // Three view tools plus one marker for each of the seven posts.
+  await expect(page.locator('.building-canvas').getByRole('button')).toHaveCount(10);
   const level3 = getBuilding('DJM').hotspots.find((post) => post.floor === 'Tingkat 3');
   await listButton(page, level3).click();
   await expect(listButton(page, level3)).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByLabel('Pratetap kamera')).toHaveValue('selected');
   await expect(page.getByLabel('Panel lokasi')).toContainText('Aras: Tingkat 3');
-  await expect(page.getByText(/anggaran/iu)).toHaveCount(0);
+  await expect(page.getByText(/anggaran|Kedudukan 3D/iu)).toHaveCount(0);
 });
 
 test('shared geometry keeps residence post lists and record identities separate', async ({ page }) => {
@@ -262,7 +263,7 @@ test('keyboard users can reach each post and return from its panel on desktop an
 test('missing model features use the overview and keep post records available', async ({ page }) => {
   const body = await modelWithoutReferences();
   await setup(page);
-  await page.route('**/models/Bangunan_SUK.glb', (route) => route.fulfill({ contentType: 'model/gltf-binary', body }));
+  await page.route('**/models/Bangunan_SUK.glb*', (route) => route.fulfill({ contentType: 'model/gltf-binary', body }));
   await page.goto('/3d-command-centre?building=DJM');
   await expect(page.locator('canvas')).toBeVisible();
   await expect(page.locator('.building-stage-stamp')).toHaveAttribute('data-state', 'ready');
@@ -306,7 +307,7 @@ test('pending model download keeps truthful status and keyboard access to operat
   await setup(page);
   let release;
   const pending = new Promise((resolve) => { release = resolve; });
-  await page.route('**/models/Bangunan_SUK.glb', async (route) => { await pending; await route.continue(); });
+  await page.route('**/models/Bangunan_SUK.glb*', async (route) => { await pending; await route.continue(); });
   try {
     await page.goto('/3d-command-centre?building=DJM');
     await expect(page.locator('.building-stage-stamp')).toHaveAttribute('data-state', 'loading');
@@ -325,5 +326,78 @@ test('pending model download keeps truthful status and keyboard access to operat
     await expect(page.getByLabel('Pratetap kamera')).toHaveValue('selected');
   } finally {
     release();
+  }
+});
+
+test('every building shows one separate, named marker per post in the default view', async ({ page }) => {
+  await setup(page);
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
+    for (const building of modeledBuildings) {
+      await page.goto(`/3d-command-centre?building=${building.id}`);
+      await expect(page.locator('.building-stage-stamp')).toHaveAttribute('data-state', 'ready');
+      const markers = page.locator('.building-hotspot');
+      await expect(markers).toHaveCount(building.postCount);
+      const canvas = await page.locator('.building-canvas').boundingBox();
+      const boxes = [];
+      for (const [index, post] of building.hotspots.entries()) {
+        await expect(markers.nth(index)).toHaveAccessibleName(`Penanda ${post.number}: ${post.name}`);
+        await expect(markers.nth(index)).toBeVisible();
+        const box = await markers.nth(index).boundingBox();
+        expect(box.width).toBeGreaterThan(43.9);
+        expect(box.x >= canvas.x && box.x + box.width <= canvas.x + canvas.width && box.y >= canvas.y && box.y + box.height <= canvas.y + canvas.height, `${post.id} inside canvas at ${width}`).toBe(true);
+        for (const other of boxes) expect(Math.abs(box.x - other.x) >= 44 || Math.abs(box.y - other.y) >= 44, `${post.id} overlaps at ${width}`).toBe(true);
+        boxes.push(box);
+      }
+      expect(await page.locator('body').innerText()).not.toMatch(/anggaran|keyakinan rendah|Kedudukan 3D/i);
+    }
+  }
+});
+
+test('a marker selects its post like the list does, without scrolling away from the model', async ({ page }) => {
+  await setup(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/3d-command-centre?building=DJM');
+  await expect(page.locator('.building-stage-stamp')).toHaveAttribute('data-state', 'ready');
+  const post = getBuilding('DJM').hotspots[1];
+  const marker = page.getByRole('button', { name: `Penanda ${post.number}: ${post.name}`, exact: true });
+  await marker.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => window.scrollY);
+  await marker.focus();
+  await expect(marker.locator('.building-hotspot-label')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(marker).toHaveAttribute('aria-pressed', 'true');
+  await expect(listButton(page, post)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByLabel('Panel lokasi').getByRole('heading', { name: post.name, exact: true })).toBeVisible();
+  await expect(marker).toBeFocused();
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  await page.keyboard.press('Escape');
+  await expect(page.getByLabel('Panel lokasi')).toHaveAttribute('data-sheet', 'false');
+});
+
+test('the post list stays put under the model and nothing covers the model', async ({ page }) => {
+  await setup(page);
+  for (const width of [390, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/3d-command-centre?building=DJM');
+    await expect(page.locator('.building-stage-stamp')).toHaveAttribute('data-state', 'ready');
+    const boxes = () => page.evaluate(() => Object.fromEntries(['.building-stage', '.building-canvas', '.building-post-list', '.building-info-panel'].map((selector) => {
+      const box = document.querySelector(selector).getBoundingClientRect();
+      return [selector.slice(10), { x: box.x, y: box.y + window.scrollY, width: box.width, height: box.height }];
+    })));
+    const before = await boxes();
+    await listButton(page, getBuilding('DJM').hotspots[2]).click();
+    await expect(page.getByLabel('Panel lokasi')).toBeFocused();
+    const after = await boxes();
+    expect([after['post-list'].x, after['post-list'].y], `list moved at ${width}`).toEqual([before['post-list'].x, before['post-list'].y]);
+    expect(after['post-list'].y).toBeGreaterThanOrEqual(after.stage.y + after.stage.height);
+    expect(after['info-panel'].y).toBeGreaterThanOrEqual(after.canvas.y + after.canvas.height);
+    expect(after.canvas.width).toBeGreaterThanOrEqual(after.stage.width - 2);
+    if (width >= 1024) {
+      expect(after['info-panel'].x).toBeGreaterThan(after['post-list'].x + after['post-list'].width);
+      expect(after['info-panel'].width).toBeGreaterThan(after['post-list'].width * 1.4);
+    } else expect(after['info-panel'].y).toBeGreaterThanOrEqual(after['post-list'].y + after['post-list'].height);
+    const sizes = await page.locator('.building-info-panel p').evaluateAll((nodes) => nodes.map((node) => parseFloat(getComputedStyle(node).fontSize)));
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(14);
   }
 });

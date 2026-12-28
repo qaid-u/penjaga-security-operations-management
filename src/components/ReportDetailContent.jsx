@@ -53,6 +53,7 @@ export function ReportDetailContent({ detail, classificationValidation }) {
           <div>
             <span>No. Laporan: {id}</span>
             <Badge tone={statusTone(detail.report.status_laporan)}>{detail.report.status_laporan}</Badge>
+            {detail.report.lewat && <Badge tone="Medium">Lewat</Badge>}
           </div>
         </div>
 
@@ -64,6 +65,7 @@ export function ReportDetailContent({ detail, classificationValidation }) {
             <tr><th scope="row">Pos Kawalan</th><td>{detail.report.nama_pos || '-'}</td></tr>
             <tr><th scope="row">Syif</th><td>{detail.report.syif || '-'}</td></tr>
             <tr><th scope="row">Tarikh / Masa</th><td>{detail.report.tarikh_laporan?.slice(0, 10) || '-'} {detail.report.masa_laporan || ''}</td></tr>
+            {detail.report.tarikh_akhir_hantar && <tr><th scope="row">Tarikh akhir hantar</th><td>{new Date(`${detail.report.tarikh_akhir_hantar}+08:00`).toLocaleString('ms-MY', { timeZone: 'Asia/Kuala_Lumpur', dateStyle: 'long', timeStyle: 'short' })}</td></tr>}
           </tbody>
         </table>
 

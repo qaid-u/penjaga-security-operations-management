@@ -15,7 +15,6 @@ const modelEntrances = {
 const postFacades = {
   POST_DJM_MB_LEVEL_4_REAR: 'rear',
   POST_BSI_CLERK: 'right',
-  POST_BSI_DUN: 'right',
 };
 
 // Use named exterior geometry to frame model areas for official posts.
@@ -31,9 +30,9 @@ const postFeatures = {
   POST_BDMSP: ['BDMSP_EntryTiledRoof'],
   POST_BDMIM: ['BDMSP_EntryTiledRoof'],
   POST_BSI_CLERK: ['BSI_AxialEntryGallery'],
-  POST_BSI_DUN: ['BSI_MainHall'],
-  POST_RUMAH_SS: ['RUMAH_EntrancePavilion_Floor'],
-  POST_RUMAH_VIP: ['RUMAH_EntrancePavilion_Floor'],
+  POST_BSI_DUN: ['BSI_EntryLanding'],
+  POST_RUMAH_SS: ['RUMAH_EntranceWallPanels'],
+  POST_RUMAH_VIP: ['RUMAH_EntranceWallPanels'],
   POST_UTC: ['UTC_StreetEntranceCanopy'],
 };
 

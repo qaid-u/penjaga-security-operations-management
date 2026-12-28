@@ -2,6 +2,7 @@ const fs = require('fs/promises');
 const pool = require('../config/db');
 const roles = require('../config/roles');
 const { enqueue, wakeWorker, schemaReady } = require('../services/nlpJobs');
+const { markLateness } = require('../services/lateReports');
 const { logAudit } = require('../utils/audit');
 const { saveUploads } = require('../utils/storedFiles');
 const { processNLP } = require('../ml/nlpService');
@@ -14,6 +15,7 @@ const reportSelect = `
   select l.id_laporan,l.id_pengguna,l.id_pos,l.id_kategori_insiden,l.tajuk_laporan,l.syif,
          l.tarikh_laporan,l.masa_laporan,l.kandungan_laporan,l.status_laporan,l.perlu_tindakan_susulan,
          l.lampiran_fail,l.tarikh_dicipta,l.tarikh_kemaskini,to_jsonb(l)->'nlp_context' as nlp_context,p.nama_penuh,pos.nama_pos,
+         coalesce((to_jsonb(l)->>'lewat')::boolean,false) as lewat, to_jsonb(l)->>'tarikh_akhir_hantar' as tarikh_akhir_hantar,
          nlp.kategori_dikesan, case when nlp.tahap_risiko in ('Low','Medium','High','Critical') then nlp.tahap_risiko else 'Unknown' end as tahap_risiko, nlp.skor_risiko,
          nlp.kata_kunci_dikesan, nlp.ringkasan_automatik, nlp.tahap_keyakinan,
          nlp.id_nlp, nlp.metadata as nlp_metadata,
@@ -45,9 +47,9 @@ const getReports = async (req, res) => {
     const total = countResult.rows[0].total;
     if (isCsv && total > 10000) return res.status(400).json({ message: 'Eksport maksimum 10000 laporan. Sila kecilkan penapis.' });
     const columns = isCsv
-      ? 'id_laporan, masa_laporan, tajuk_laporan, nama_penuh, nama_pos, syif, status_laporan, kategori_dikesan, tahap_risiko, kandungan_laporan'
+      ? 'id_laporan, masa_laporan, tajuk_laporan, nama_penuh, nama_pos, syif, status_laporan, kategori_dikesan, tahap_risiko, kandungan_laporan, lewat'
       : `id_laporan, id_pengguna, id_pos, masa_laporan, tajuk_laporan, nama_penuh, nama_pos, syif, status_laporan,
-         kategori_dikesan, tahap_risiko, lampiran_fail, ada_tindakan_susulan, ada_tugasan, perlu_tindakan_susulan, analysis_status,
+         kategori_dikesan, tahap_risiko, lampiran_fail, ada_tindakan_susulan, ada_tugasan, perlu_tindakan_susulan, analysis_status, lewat, tarikh_akhir_hantar,
          jsonb_build_object('sourceChecks', jsonb_build_object('status', nlp_metadata#>>'{sourceChecks,status}')) as nlp_metadata`;
     const result = await client.query(
       `${base} select ${columns}, to_char(tarikh_laporan, 'YYYY-MM-DD') as tarikh_laporan from report_rows${where}
@@ -58,8 +60,8 @@ const getReports = async (req, res) => {
       [...params, isCsv ? 10000 : limit, isCsv ? 0 : offset]
     );
     if (isCsv) {
-      const rows = [['ID', 'Tarikh', 'Masa', 'Tajuk', 'Pengawal', 'Pos', 'Syif', 'Status', 'Kategori', 'Risiko', 'Laporan'],
-        ...result.rows.map(r => [r.id_laporan, r.tarikh_laporan, r.masa_laporan, r.tajuk_laporan, r.nama_penuh, r.nama_pos, r.syif, r.status_laporan, r.kategori_dikesan, r.tahap_risiko, r.kandungan_laporan])];
+      const rows = [['ID', 'Tarikh', 'Masa', 'Tajuk', 'Pengawal', 'Pos', 'Syif', 'Status', 'Kategori', 'Risiko', 'Laporan', 'Lewat'],
+        ...result.rows.map(r => [r.id_laporan, r.tarikh_laporan, r.masa_laporan, r.tajuk_laporan, r.nama_penuh, r.nama_pos, r.syif, r.status_laporan, r.kategori_dikesan, r.tahap_risiko, r.kandungan_laporan, r.lewat ? 'Ya' : 'Tidak'])];
       res.type('text/csv'); res.attachment('laporan-harian.csv');
       return res.send('\uFEFF' + rows.map(row => row.map(escapeCSV).join(',')).join('\r\n'));
     }
@@ -177,6 +179,7 @@ const createReport = async (req, res) => {
     await saveUploads(client,uploads);
     const reportId=reportResult.rows[0].id_laporan;
     const job=await enqueue(client,reportResult.rows[0],req.user.id_pengguna);
+    await markLateness(client, reportId);
     for (const item of checklist) {
       await client.query(
         `insert into tbl_jawapan_checklist (id_laporan, id_checklist, jawapan, catatan)
