@@ -13,6 +13,9 @@ export function UsersPage({ auth }) {
   const [confirmUser, setConfirmUser] = useState(null);
   const [roleChange, setRoleChange] = useState(null);
   const [reset, setReset] = useState(null);
+  // Phones only: the add form and each row's controls start closed.
+  const [addOpen, setAddOpen] = useState(false);
+  const [managing, setManaging] = useState(null);
   const roleName = (id) => meta.roles.find((r) => r.id_peranan === Number(id))?.nama_peranan || '-';
   
   const load = useCallback(() => Promise.all([api.get('/meta'), api.get('/users')]).then(([m, u]) => { setMeta(m.data); setUsers(u.data); }), []);
@@ -28,6 +31,7 @@ export function UsersPage({ auth }) {
       load();
     } catch (err) {
       setError(err.response?.data?.message || 'Pengguna gagal ditambah');
+      setAddOpen(true);
       notifyError(err, 'Pengguna gagal ditambah');
     }
   };
@@ -60,8 +64,8 @@ export function UsersPage({ auth }) {
   
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[0.8fr_1.2fr]">
-      <div data-tour="pengguna-baharu"><Card title="Tambah Pengguna">
-        <form onSubmit={create} className="space-y-3">
+      <div data-tour="pengguna-baharu"><Card title="Tambah Pengguna" className={addOpen ? '' : 'max-sm:[&>div]:mb-0 max-sm:[&>div]:flex-nowrap'} action={<Button type="button" variant="ghost" className="sm:hidden" aria-expanded={addOpen} aria-controls="borang-pengguna" onClick={() => setAddOpen((open) => !open)}>{addOpen ? 'Tutup borang' : 'Buka borang'}</Button>}>
+        <form id="borang-pengguna" onSubmit={create} className={`space-y-3 ${addOpen ? '' : 'max-sm:hidden'}`}>
           <Field label="Peranan">
             <Select required value={form.id_peranan || ''} onChange={(e) => setForm({ ...form, id_peranan: Number(e.target.value) })}>
               <option value="">Pilih peranan</option>
@@ -81,13 +85,19 @@ export function UsersPage({ auth }) {
       <div data-tour="pengguna-senarai"><Card title="Senarai Pengguna" action={<Input aria-label="Cari pengguna" placeholder="Cari nama / username" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="sm:min-w-64" />}>
         {filteredUsers.length ? filteredUsers.slice((currentPage - 1) * 10, currentPage * 10).map((u) => { 
           const isSelf = Number(u.id_pengguna) === Number(auth.user?.id_pengguna); 
+          const open = managing === u.id_pengguna || reset?.id === u.id_pengguna;
           return (
-            <div key={u.id_pengguna} className="app-row mb-2 grid gap-2 rounded-md border p-3 text-sm">
-              <span className="min-w-0 break-words">
+            <div key={u.id_pengguna} className="app-row mb-2 grid gap-2 rounded-md border p-3 text-sm max-sm:mb-1.5 max-sm:p-2 max-sm:text-[14px] max-sm:leading-snug">
+              <div className="flex min-w-0 items-center gap-2">
+              <span className="min-w-0 flex-1 break-words max-sm:[overflow-wrap:anywhere]">
                 <span className="font-medium text-primary-token">{u.nama_penuh}</span>
                 {isSelf && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-amber-800">Akaun saya</span>}<br />
                 {u.nama_pengguna} - {u.emel}
+                <span className="block font-medium text-primary-token sm:hidden">{u.nama_peranan || roleName(u.id_peranan)} · {u.status_akaun}</span>
               </span>
+              <Button type="button" variant="ghost" className="shrink-0 sm:hidden max-sm:px-3" aria-label={`Urus ${u.nama_penuh}`} aria-expanded={open} aria-controls={`urus-pengguna-${u.id_pengguna}`} onClick={() => { setManaging(open ? null : u.id_pengguna); if (open) setReset(null); }}>Urus</Button>
+              </div>
+              <div id={`urus-pengguna-${u.id_pengguna}`} className={`grid gap-2 ${open ? '' : 'max-sm:hidden'}`}>
               <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
                 <div className="min-w-0">
                 <Select aria-label={`Peranan ${u.nama_penuh}`} value={u.id_peranan} disabled={isSelf} onChange={(e) => setRoleChange({ user: u, id_peranan: Number(e.target.value) })}>
@@ -109,6 +119,7 @@ export function UsersPage({ auth }) {
               ) : (
                 <Button variant="ghost" className="justify-self-start" onClick={() => setReset({ id: u.id_pengguna, password: '' })}>Set semula kata laluan</Button>
               ))}
+              </div>
             </div>
           ); 
         }) : <EmptyState title="Tiada pengguna" description="Tiada pengguna sepadan dengan carian semasa." />}

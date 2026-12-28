@@ -276,3 +276,41 @@
 .ops-status-chips button[data-status]:not([data-status=""])[aria-pressed=true] { background:var(--status); color:#fff; }
 .ops-status-chips button[data-status]:not([data-status=""])[aria-pressed=true] strong { color:var(--status); }
 @media(prefers-reduced-motion:reduce) { .ops-status-actions button { transition:none; } }
+
+/* Phones: tighter spacing so pages scroll less. Touch targets stay 44px. */
+@media screen and (max-width:639px) {
+  .workspace-shell .workspace-main { padding:14px 12px 12px; }
+  .workspace-shell .app-surface, .workspace-shell .desktop-ops .app-surface { padding:14px; }
+  .workspace-shell .workspace-page-heading { margin-bottom:12px; }
+  .workspace-shell .workspace-page-heading p { margin-top:4px; line-height:1.45; }
+  .workspace-shell .workspace-tabs { margin-bottom:12px; }
+  .workspace-footer { padding:8px 16px; }
+  .workspace-daily-form form > .nlp-step-label { margin-top:6px; padding-top:6px; }
+  .workspace-daily-form .text-sm, .workspace-shell .workspace-daily-form .text-data, .workspace-daily-form p, .workspace-daily-form .workspace-note { font-size:14px; line-height:1.35; }
+  .workspace-daily-form .app-surface > div:first-child { margin-bottom:8px; }
+  .workspace-daily-form .nlp-disclosure { margin-top:8px; padding-top:4px; }
+  .workspace-daily-form .workspace-tabs { margin-bottom:0; }
+
+  .workspace-shell .review-record { display:flex; flex-wrap:wrap; align-items:center; gap:4px; padding:8px 0; }
+  .review-record > .review-head, .review-record .review-badges { display:contents; }
+  .review-head > div:first-child, .review-record > p { width:100%; margin:0; }
+  .review-record > .workspace-record-actions { margin:0 0 0 auto; gap:2px; }
+  .review-record .review-badges > span { padding:0 7px; }
+  .review-record h3, .review-record .text-data { line-height:1.35; }
+  .review-record h3 { font-size:14px; }
+  .workspace-shell .review-record .text-data, .review-record > p { font-size:14px; }
+  .review-record .workspace-record-actions button { padding-inline:10px; }
+  .workspace-shell .review-filters { margin-bottom:8px; }
+  .workspace-shell .review-filters > summary { min-height:44px; padding-block:12px; }
+
+  .workspace-shell .notification-record { padding-block:2px; }
+  .notification-record > div:first-child { position:relative; }
+  .notification-record > div:first-child > span { position:absolute; top:0; right:0; padding-block:0; }
+  .notification-record h3 { padding-right:72px; font-size:14px; line-height:1.35; min-height:24px; }
+  .workspace-shell .notification-record p { margin-top:2px; font-size:14px; line-height:1.35; }
+  .notification-actions { margin-top:2px; gap:6px; }
+  .notification-page .workspace-tabs { margin-bottom:4px; }
+  .notification-page .workspace-page-heading .flex-col { gap:6px; }
+  .notification-actions button { padding-inline:10px; }
+  .notification-actions svg { display:none; }
+}

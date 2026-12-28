@@ -115,6 +115,7 @@ test('tablet and mobile keyboard controls, sheet close and reduced motion work',
   expect(await page.getByLabel('Panel lokasi').evaluate(panel => getComputedStyle(panel).position)).toBe('static');
   await page.keyboard.press('Escape');await expect(button).toBeFocused();
   await expect(page.getByRole('button',{name:'Tutup maklumat lokasi'})).toBeHidden();
+  await page.getByRole('button',{name:/^Tempoh & penapis/}).click();
   await page.getByLabel('Paparan operasi').selectOption('followup');await expect(page.getByLabel('Petunjuk operasi')).toContainText('Selesai');
   await page.getByText('Penapis lanjutan & julat pantas',{exact:true}).click();
   await page.getByLabel('Status tindakan').selectOption('Selesai');await expect(page.getByText('Tiada laporan sepadan dengan penapis ini.')).toBeVisible();

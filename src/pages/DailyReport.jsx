@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Camera, Eye, RotateCcw, TriangleAlert, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { ReportDetailContent } from '../components/ReportDetailContent';
@@ -35,6 +36,9 @@ export function DailyReport() {
     localStorage.setItem(draftKey, JSON.stringify(draft));
   }, [form, draftKey]);
   const [fileKey, setFileKey] = useState(0);
+  // Phones hide an empty note field until asked for.
+  const [openNotes, setOpenNotes] = useState([]);
+  const openNote = (id) => setOpenNotes((current) => current.includes(id) ? current : [...current, id]);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [cameraReady, setCameraReady] = useState(false);
   const [cameraError, setCameraError] = useState('');
@@ -118,6 +122,7 @@ export function DailyReport() {
       setHistoryPage(1);
       localStorage.removeItem(draftKey);
       setForm(freshForm());
+      setOpenNotes([]);
       clearEvidenceFiles();
       setFileKey((prev) => prev + 1);
       notifySuccess('Laporan berjaya dihantar');
@@ -237,55 +242,61 @@ export function DailyReport() {
 
 
   return (
-    <div className="workspace-daily-form space-y-6">
+    <div className="workspace-daily-form space-y-6 max-sm:space-y-3">
       <PageHeader title="Laporan harian" description="Rekodkan pemeriksaan dan kejadian semasa bertugas." />
       <div className="workspace-tabs" aria-label="Paparan laporan harian"><button aria-pressed={view === 'write'} onClick={() => setView('write')}>Tulis laporan</button><button aria-pressed={view === 'history'} onClick={() => { stopCamera(); setView('history'); }}>Laporan saya</button></div>
       <Card title="Laporan baharu" className={view === 'write' ? '' : 'hidden'}>
-        {metaPending ? <LoadingState message="Memuatkan borang laporan..." /> : metaError ? <AlertMessage>Borang laporan belum dapat dimuatkan. <button type="button" className="underline" onClick={() => retryMeta()}>Cuba lagi</button></AlertMessage> : <form onSubmit={submit} className="space-y-4">
-          <section aria-label="Hari dan tempoh laporan" className="app-row space-y-2 rounded-md border p-3 text-sm">
+        {metaPending ? <LoadingState message="Memuatkan borang laporan..." /> : metaError ? <AlertMessage>Borang laporan belum dapat dimuatkan. <button type="button" className="underline" onClick={() => retryMeta()}>Cuba lagi</button></AlertMessage> : <form onSubmit={submit} className="space-y-4 max-sm:space-y-2">
+          <section aria-label="Hari dan tempoh laporan" className="app-row space-y-2 rounded-md border p-3 text-sm max-sm:space-y-0.5 max-sm:p-2 max-sm:[&_p]:leading-snug">
             <p className="text-base font-semibold text-primary-token">Hari ini: {longDay(now)}</p>
             {duty ? <p>Tugas anda: {duty.nama_pos} · Syif {duty.syif} · {duty.masa_mula.slice(0, 5)}–{duty.masa_tamat.slice(0, 5)}{duty.tarikh_tugas !== today && ` (bermula ${dateDay(duty.tarikh_tugas)})`}</p> : null}
-            {duty && !sent && <p className="text-base"><strong>Hantar sebelum: {deadline}</strong>{remaining > 0 && <span className="block text-sm">Baki masa: {timeLeft(remaining)}</span>}</p>}
+            {duty && !sent && <p className="text-base"><strong>Hantar sebelum: {deadline}</strong>{remaining > 0 && <span className="block text-sm max-sm:font-normal">Baki masa: {timeLeft(remaining)}</span>}</p>}
             <p role="status" className={urgent ? 'status-error flex items-start gap-2 rounded-md border px-3 py-2 font-semibold' : sent ? 'status-success rounded-md border px-3 py-2' : ''}>{urgent && <TriangleAlert size={18} aria-hidden="true" className="shrink-0" />}<span>{dutyMessage}</span></p>
             {unlinkedNight && !sent && <p>Laporan yang dihantar sekarang bertarikh hari ini, bukan tarikh tugasan bermula, jadi ia mungkin dipaparkan sebagai “Tiada tugasan direkod”.</p>}
             {next && <p>Tugasan seterusnya: {dateDay(next.tarikh_tugas)} · {next.nama_pos} · Syif {next.syif}</p>}
-            <p className="text-data" data-testid="masa-automatik">Laporan ini untuk hari ini. Tarikh dan masa direkodkan automatik oleh sistem apabila dihantar.</p>
+            <p className="text-data max-sm:!leading-snug" data-testid="masa-automatik">Laporan ini untuk hari ini. Tarikh dan masa direkodkan automatik<span className="max-sm:hidden"> oleh sistem apabila dihantar</span>.</p>
           </section>
           <p className="nlp-step-label"><span>1</span> Tugasan dan pos</p>
           <div data-tour="laporan-pos" className="grid gap-3 sm:grid-cols-2">
             <Field label="Pos kawalan"><Select required value={idPos} onChange={(e) => { setForm({ ...form, id_pos: e.target.value }); }}><option value="">Pilih pos</option>{meta.posts.map((p) => <option key={p.id_pos} value={p.id_pos}>{p.nama_pos}</option>)}</Select></Field>
-            <Field label="Syif"><Select value={syif} onChange={(e) => { setForm({ ...form, syif: e.target.value }); }}><option>Pagi</option><option>Petang</option><option>Malam</option><option>Office Hour</option></Select></Field>
+            <div className="max-sm:[&>label]:flex max-sm:[&>label]:items-center max-sm:[&>label]:gap-3 max-sm:[&>label>span]:mb-0"><Field label="Syif"><Select value={syif} onChange={(e) => { setForm({ ...form, syif: e.target.value }); }}><option>Pagi</option><option>Petang</option><option>Malam</option><option>Office Hour</option></Select></Field></div>
           </div>
           {idPos && duty && String(duty.id_pos) !== String(idPos) && <AlertMessage>Anda ditugaskan di pos lain pada tarikh ini. Pastikan pos ini betul.</AlertMessage>}
           {idPos && !duty && scheduleQuery.isSuccess && <AlertMessage>Tiada tugasan direkod untuk anda pada tarikh ini. Ketua akan melihat amaran ini.</AlertMessage>}
           {syif !== 'Office Hour' && syif !== duty?.syif && syif !== shiftForTime(clock) && <AlertMessage>Syif {syif} tidak sepadan dengan masa {clock}. Semak syif dan masa.</AlertMessage>}
           <p className="nlp-step-label"><span>2</span> Ceritakan apa yang berlaku</p>
-          <div data-tour="laporan-cerita"><Field label="Kandungan laporan (wajib)"><Textarea required maxLength={20000} placeholder="Nyatakan apa yang berlaku, lokasi dan tindakan yang telah diambil." rows={7} value={form.kandungan_laporan || ''} onChange={(e) => { setForm({ ...form, kandungan_laporan: e.target.value }); }} /></Field></div>
+          <div data-tour="laporan-cerita"><Field label="Kandungan laporan (wajib)"><Textarea required maxLength={20000} placeholder="Nyatakan apa yang berlaku, lokasi dan tindakan yang telah diambil." rows={7} className="max-sm:h-24" value={form.kandungan_laporan || ''} onChange={(e) => { setForm({ ...form, kandungan_laporan: e.target.value }); }} /></Field></div>
           <p className="workspace-note">Kategori dan tahap risiko akan dicadangkan secara automatik selepas laporan dihantar.</p>
           <Field label="Tajuk laporan (wajib)"><Input maxLength={160} required value={form.tajuk_laporan || ''} onChange={(e) => setForm({ ...form, tajuk_laporan: e.target.value })} /></Field>
           <details className="nlp-disclosure"><summary>Nyatakan kategori sendiri (pilihan)</summary><p className="nlp-helper-hint mb-2">Sistem akan menganalisis kandungan secara automatik. Pilih kategori jika anda sudah mengenal pasti jenis laporan.</p><Field label="Kategori insiden pilihan"><Select value={form.id_kategori_insiden || ''} onChange={(e) => setForm({ ...form, id_kategori_insiden: e.target.value })}><option value="">Analisis secara automatik</option>{meta.categories.map((c) => <option key={c.id_kategori_insiden} value={c.id_kategori_insiden}>{c.nama_kategori}</option>)}</Select></Field></details>
-          <div data-tour="laporan-checklist" className="space-y-2">
+          <div data-tour="laporan-checklist" className="space-y-2 max-sm:space-y-1.5">
             <p className="nlp-step-label"><span>3</span> Checklist pemeriksaan</p>
             <p className="text-sm">Tekan satu pilihan untuk setiap pemeriksaan. Checklist bermula kosong supaya setiap jawapan dibuat secara sengaja.</p>
             {meta.checklist.map((item) => {
               const current = getChecklistValue(item.id_checklist)?.jawapan || '';
+              const note = getChecklistValue(item.id_checklist)?.catatan || '';
+              const noteShown = Boolean(note) || current === 'Tidak' || openNotes.includes(item.id_checklist);
+              const noteId = `catatan-${item.id_checklist}`;
               return (
-                <div key={item.id_checklist} className="app-row grid gap-3 rounded-md border p-3">
-                  <span className="text-sm font-medium text-primary-token">{item.nama_checklist}</span>
-                  <div className="grid gap-2 sm:grid-cols-3">
+                <div key={item.id_checklist} className="app-row grid gap-3 rounded-md border p-3 max-sm:gap-1.5 max-sm:px-2 max-sm:py-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="min-w-0 text-sm font-medium text-primary-token max-sm:leading-snug">{item.nama_checklist}</span>
+                    {!noteShown && <Button type="button" variant="ghost" className="shrink-0 underline underline-offset-4 sm:hidden max-sm:-my-2 max-sm:!border-0 max-sm:!bg-transparent max-sm:px-1" aria-label={`Tambah catatan: ${item.nama_checklist}`} aria-expanded={false} aria-controls={noteId} onClick={() => { flushSync(() => openNote(item.id_checklist)); document.getElementById(noteId).focus(); }}>Tambah catatan</Button>}
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 max-sm:grid-cols-[1fr_1fr_1.8fr] max-sm:gap-1.5 max-sm:[&>button]:px-1 max-sm:[&>button]:leading-tight">
                     {['Ya', 'Tidak', 'Tidak Berkaitan'].map((answer) => <ChecklistChoice key={answer} active={current === answer} aria-label={`${item.nama_checklist}: ${answer}`} onClick={() => setChecklist(item.id_checklist, 'jawapan', answer)}>{answer}</ChecklistChoice>)}
                   </div>
-                  <Input aria-label={`Catatan: ${item.nama_checklist}`} placeholder="Catatan jika perlu" value={getChecklistValue(item.id_checklist)?.catatan || ''} onChange={(e) => setChecklist(item.id_checklist, 'catatan', e.target.value)} />
+                  <Input id={noteId} className={noteShown ? '' : 'max-sm:hidden'} aria-label={`Catatan: ${item.nama_checklist}`} placeholder="Catatan jika perlu" value={note} onFocus={() => openNote(item.id_checklist)} onChange={(e) => setChecklist(item.id_checklist, 'catatan', e.target.value)} />
                 </div>
               );
             })}
           </div>
-          <div data-tour="laporan-bukti" className="gov-upload-panel space-y-3 rounded-2xl p-4">
+          <div data-tour="laporan-bukti" className="gov-upload-panel space-y-3 rounded-2xl p-4 max-sm:space-y-2 max-sm:p-2.5">
             <p className="nlp-step-label"><span>4</span> Lampiran bukti</p>
             <p className="text-sm">Muat naik sehingga {maxEvidenceFiles} gambar/PDF, atau gunakan kamera beberapa kali jika terdapat lebih daripada satu isu.</p>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-2 items-start gap-2">
               <Button type="button" variant="ghost" onClick={openCamera}><Camera size={16} /> Guna kamera</Button>
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3 max-sm:flex-col max-sm:items-stretch max-sm:gap-1 max-sm:text-center">
                 <label className="app-button-ghost inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border px-4 py-2 text-sm font-medium focus-within:ring-2">
                   Pilih fail
                   <input key={fileKey} className="sr-only" type="file" multiple accept="image/png,image/jpeg,image/webp,application/pdf" onChange={(e) => { addEvidenceFiles(e.target.files || []); setFileKey((prev) => prev + 1); }} />
@@ -320,11 +331,11 @@ export function DailyReport() {
             {(form.lampiran_fail || []).length > 0 && <p className="text-data">{form.lampiran_fail.length} lampiran dipilih.</p>}
           </div>
           <p className="nlp-step-label"><span>5</span> Semak dan hantar</p>
-          <dl className="app-row grid gap-x-4 gap-y-1 rounded-md border p-3 text-sm sm:grid-cols-2">
-            <div><dt className="inline font-medium">Pos: </dt><dd className="inline">{meta.posts.find((p) => String(p.id_pos) === String(idPos))?.nama_pos || 'Belum dipilih'}</dd></div>
-            <div><dt className="inline font-medium">Syif: </dt><dd className="inline">{syif} ({shiftTimeLabel(syif)})</dd></div>
-            <div><dt className="inline font-medium">Tarikh / masa: </dt><dd className="inline">{longDay(now)} · direkod automatik semasa dihantar</dd></div>
-            {duty && <div className="sm:col-span-2"><dt className="inline font-medium">Hantar sebelum: </dt><dd className="inline">{sent ? 'Sudah dihantar untuk tugasan ini' : deadline}</dd></div>}
+          <dl className="app-row grid gap-x-4 gap-y-1 max-sm:gap-y-0 rounded-md border p-3 text-sm max-sm:grid-cols-2 sm:grid-cols-2">
+            <div className="max-sm:col-span-2"><dt className="inline font-medium">Pos: </dt><dd className="inline">{meta.posts.find((p) => String(p.id_pos) === String(idPos))?.nama_pos || 'Belum dipilih'}</dd></div>
+            <div className="max-sm:col-span-2"><dt className="inline font-medium">Syif: </dt><dd className="inline">{syif} ({shiftTimeLabel(syif)})</dd></div>
+            <div className="max-sm:hidden"><dt className="inline font-medium">Tarikh / masa: </dt><dd className="inline">{longDay(now)} · direkod automatik semasa dihantar</dd></div>
+            {duty && <div className="col-span-full sm:col-span-2"><dt className="inline font-medium">Hantar sebelum: </dt><dd className="inline">{sent ? 'Sudah dihantar untuk tugasan ini' : deadline}</dd></div>}
             <div><dt className="inline font-medium">Checklist: </dt><dd className="inline">{form.checklist.filter((item) => item.jawapan).length} / {meta.checklist.length} dijawab</dd></div>
             <div><dt className="inline font-medium">Lampiran: </dt><dd className="inline">{evidenceCount}</dd></div>
           </dl>

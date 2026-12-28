@@ -101,3 +101,12 @@
   .ds-method-note { font-size:0.6875rem !important; }
 }
 @media (max-width:767px), (pointer:coarse) { .ds-text-link { min-height:44px; } }
+
+@media screen and (max-width:639px) {
+  .ds-fold .ds-panel-heading { margin-bottom:0; }
+  .ds-fold h2 { flex:1; min-width:0; }
+  .insights-dashboard .ds-fold-toggle { display:block; width:100%; min-height:44px; text-align:left; font:inherit; color:inherit; }
+  .ds-fold-toggle small { display:block; margin-top:2px; font-size:0.875rem; font-weight:500; letter-spacing:0; color:var(--ds-muted); overflow-wrap:anywhere; }
+  .ds-fold [aria-expanded=true] { margin-bottom:8px; }
+  .ds-fold-closed { height:0; overflow:hidden; visibility:hidden; }
+}

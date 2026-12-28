@@ -154,3 +154,17 @@
 }
 /* Icon-only keeps the 44px tools in one row; font-size 0 preserves their accessible names. */
 @media (max-width:479px) { .building-stage-tools { left:8px; } .building-stage-tools button { font-size:0; gap:0; } .building-stage-stamp { max-width:calc(100% - 190px); } .building-stage-stamp small { display:none; } }
+
+/* Phones: tighter post rows and counters; nothing under 12px in the list. */
+@media screen and (max-width:639px) {
+  .building-post-list { padding:10px; }
+  .building-post-list > div { gap:4px; }
+  .building-post-list button { padding:3px 8px; gap:8px; line-height:1.3; }
+  .building-post-list button > span:last-child, .building-post-list small { font-size:0.6875rem; line-height:1.35; }
+  .building-post-list small { margin-top:0; }
+  .building-workspace { gap:14px; }
+  .building-stage-layout { gap:10px; }
+  .building-operations { gap:10px; }
+  .building-operations [aria-label="Analitik operasi"] > div { gap:8px; }
+  .building-operations [aria-label="Analitik operasi"] button { padding:8px 10px; line-height:1.35; }
+}
